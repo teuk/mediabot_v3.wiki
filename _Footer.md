@@ -19,14 +19,17 @@ $ sudo useradd -m -s /bin/bash mediabot
 
 Now, give sudo rights to mediabot user and keep it mind that you MUST remove this file after the installation !
 If you don't you let an irc bot running with root privileges (trust me you don't want that).
+
 $ sudo echo 'mediabot ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/mediabot
 
 
 Install needed packages :
+
 $ sudo apt install build-essential mariadb-server git curl
 
 
 Now get the bot as mediabot user and run configure script :
+
 $ sudo -iu mediabot
 
 (mediabot)$ git clone https://github.com/teuk/mediabot_v3
