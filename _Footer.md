@@ -48,6 +48,8 @@ The following script is supposed to do all the work for DB creation and Perl mod
 (mediabot)$ ./configure
 
 
+### Running the bot
+
 If everything's ok then test in foreground using your config file e.g :
 
 
