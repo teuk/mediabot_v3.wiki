@@ -14,6 +14,7 @@ TeuK
 This is an installation example on Debian GNU/Linux 11 (bullseye)
 
 Add a mediabot user :
+
 $ sudo useradd -m -s /bin/bash mediabot
 
 
