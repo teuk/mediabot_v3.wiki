@@ -11,6 +11,8 @@ TeuK
 
 ## Installation
 
+### Creating a dedicated user
+
 This is an installation example on Debian GNU/Linux 11 (bullseye)
 
 Add a mediabot user :
@@ -24,10 +26,14 @@ If you don't, you let an irc bot running with root privileges (trust me you don'
 $ sudo echo 'mediabot ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/mediabot
 
 
+### Required packages installation
+
 Install needed packages :
 
 $ sudo apt install build-essential mariadb-server git curl
 
+
+### Bot installation
 
 Now get the bot as mediabot user and run configure script :
 
@@ -36,6 +42,8 @@ $ sudo -iu mediabot
 (mediabot)$ git clone https://github.com/teuk/mediabot_v3
 
 (mediabot)$ cd mediabot_v3
+
+The following script is supposed to do all the work for DB creation and Perl modules installation (but you may have to do manual actions sometimes) :
 
 (mediabot)$ ./configure
 
