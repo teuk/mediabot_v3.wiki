@@ -3,6 +3,7 @@
 The configure script should have generated a configuration file like this (default mediabot.conf):
 
 [main]
+
 MAIN_PROG_NAME=Mediabot
 
 MAIN_PROG_NAME_LOWER=mediabot
