@@ -1,9 +1,8 @@
 
-***
 # Configuration file
 
 The configure script should have generated a configuration file like this (default mediabot.conf):
-
+***
 [main]
 
 MAIN_PROG_NAME=Mediabot
@@ -72,8 +71,3 @@ UNET_CSERVICE_USERNAME=
 UNET_CSERVICE_PASSWORD=
 
 UNET_CSERVICE_HOSTMASK=users.undernet.org
-
-
-***
-l
-
