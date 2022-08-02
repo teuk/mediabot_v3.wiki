@@ -1,4 +1,4 @@
-# Documentation
+## Introduction
 
 I've been coding this bot for a while, and it's time to write documentation (about time)
 
