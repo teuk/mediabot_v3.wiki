@@ -1,6 +1,6 @@
 # Configuration file
 
-The configure script should have generated a configuration file like this :
+The configure script should have generated a configuration file like this (default mediabot.conf):
 
 [main]
 
