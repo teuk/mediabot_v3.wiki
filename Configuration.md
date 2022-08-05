@@ -70,3 +70,9 @@ UNET_CSERVICE_USERNAME=
 UNET_CSERVICE_PASSWORD=
 
 UNET_CSERVICE_HOSTMASK=users.undernet.org
+
+***
+
+# Sample configuration file
+
+Have a look at https://github.com/teuk/mediabot_v3/blob/master/mediabot.sample.conf to see what you can add in this file
