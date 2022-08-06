@@ -78,9 +78,9 @@ In mediabot there are two types of levels.
 
 Global ones :
 
-- Owner (there should be only one user with this level, the one who registered it)
+- Owner (there should be only one user with this level, the one who registered the bot)
 
-- Master (this one is the maximum level you should give to a user)
+- Master (this one is the maximum level you should give to a user and that gives a lot of power)
 
 - Administrator
 
