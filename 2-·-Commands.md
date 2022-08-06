@@ -1,6 +1,6 @@
 # Registering, authenticating and levels
 
-## Register the bot at first use
+## Register the bot at first use (register)
 
 The bot connects to a random irc server attached to defined network in config file.
 
@@ -109,7 +109,7 @@ For example a user with a Global level "User" can have a channel level of 500 wh
 
 # User managment
 
-## Adding user
+## Adding user (adduser)
 
 To add a user you need to have at least a Master global level. When you register the bot, a user is created for you with Owner level.
 
@@ -191,7 +191,7 @@ m userinfo foo
 [21:54:41] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command userinfo Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
 
 
-## Deleting user
+## Deleting user (*deluser has to ben done*)
 
 *you can't currently delete a user using a bot commmand, you can do it manually in the database*
 
