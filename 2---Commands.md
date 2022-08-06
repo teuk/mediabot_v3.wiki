@@ -1,4 +1,6 @@
-# Register the bot at first use
+# Registering, logging and access
+
+## Register the bot at first use
 
 The bot connects to a random irc server attached to defined network in config file
 
@@ -17,4 +19,5 @@ Once you had the bot running, the USER table his empty. You have to send it a me
 /msg mediabot register username password
 
 
-You'll be known as "username" and will be Owner
+You'll be known as "username" and will be Owner and command register cannot be user anymore (unless you flush USER table...)
+
