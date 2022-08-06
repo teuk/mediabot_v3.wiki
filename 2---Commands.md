@@ -1,4 +1,4 @@
-# Registering, logging and access
+# Registering, authenticating and access
 
 ## Register the bot at first use
 
