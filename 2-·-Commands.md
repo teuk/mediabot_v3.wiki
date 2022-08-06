@@ -86,3 +86,21 @@ Global ones :
 
 - User (this is the basic level you should use if yo don't know which one to choose, see adduser command)
 
+
+Channels one (from 0 to 500), those levels are assigned for a channel and are quite similar with cservice X ones on Undernet :
+
+500: part
+
+450: join chanset
+
+400: add del modinfo
+
+100: op deop invite
+
+50: kick topic
+
+25: voice devoice
+
+0: access chaninfo login pass newpass ident showcommands
+
+
