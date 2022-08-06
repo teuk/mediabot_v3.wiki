@@ -174,3 +174,24 @@ You can see that the bot noticed the user foo, and asked him to set a password u
 ## Deleting user
 
 *you can't currently delete a user using a bot commmand, you can do it manually in the database*
+
+
+## Checking use record (userinfo)
+
+Got to the console chan (or whatever channel the bot is on) and use userinfo command 👍 
+
+m userinfo foo
+
+[21:54:39] -mediabot- User : foo (Id: 3 - User) - created 2022-08-06 21:05:04 - last login 
+
+[21:54:39] -mediabot- Password is not set (not logged in) Force AUTOLOGIN : OFF
+
+[21:54:39] -mediabot- Hostmasks : *foo@bar.mediabot.rules
+
+[21:54:39] -mediabot- Infos : N/A - N/A
+
+[21:54:39] -mediabot:#mediabot- Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
+
+[21:54:41] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command userinfo Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
+
+
