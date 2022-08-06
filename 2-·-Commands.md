@@ -106,3 +106,16 @@ Channels ones (from 0 to 500), those levels are assigned for a channel and are q
 For example a user with a Global level "User" can have a channel level of 500 which means he'll be the owner of the chan.
 
 
+## Adding a user
+
+To add a user you need to have at least a Master global level. When you register the bot, a user is created for you with Owner level.
+
+To add a user :
+
+/msg mediabot adduser [-n] <username> <ident@host> <level>
+
+The -n option will notice <uername> that he has been added (be carefull no check is made between the <username> you choose and the actuel user's nickname)
+
+
+Example :
+
