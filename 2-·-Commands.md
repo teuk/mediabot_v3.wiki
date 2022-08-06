@@ -19,6 +19,31 @@ Once you had the bot running, the USER table his empty. You have to send it a me
 /msg mediabot register username password
 
 
+Example :
+
+[06:47:35] -> *mediabot* register teuk MediabotDemoPassword
+
+[06:47:35] -mediabot- You just registered as teuk (id_user : 2) as Owner with hostmask *teuk@teuk.mediabot.rules
+
+[06:47:35] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command register Success
+
+[06:47:35] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command registerChannel Te[u]K registered user : 2 level 500 on channel : 1
+
+And in the mediabot.log :
+
+[06/08/2022 06:47:35] Te[u]K!teuk@teuk.mediabot.rules wants to register
+
+[06/08/2022 06:47:35] Registered teuk (id_user : 2) as Owner with hostmask *teuk@teuk.mediabot.rules
+
+[06/08/2022 06:47:35] -> -Te[u]K- You just registered as teuk (id_user : 2) as Owner with hostmask *teuk@teuk.mediabot.rules
+
+[06/08/2022 06:47:35] -> -#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command register Success
+
+[06/08/2022 06:47:35] -> -#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command registerChannel Te[u]K registered user : 2 level 500 on channel : 1
+
+[06/08/2022 06:47:35] registerChan successfull #mediabot teuk
+
+
 You'll be known as "username" and will be Owner and command register cannot be user anymore (unless you flush USER table...)
 
 ***
