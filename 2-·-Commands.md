@@ -68,4 +68,4 @@ Example :
 
 Now you're logged into the bot and will be able to use commands with Owner global level.
 
-Note : if you have an undernet hidden host (+x), you'll be logged in the bot without to issue a login when you first use a command.
+Note : if you have an undernet hidden host (+x), you'll be logged in the bot without using login command. This behavior can be set for other hostmasks by setting autologin to on for a user (see moduser command).
