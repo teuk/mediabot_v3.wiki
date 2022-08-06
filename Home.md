@@ -68,6 +68,7 @@ To run the bot in daemon mode :
 Example with #mediabot as a console channel :
 
 [06:26:45] * Now talking in #mediabot
+
 [06:26:48] * Joins: mediabot (~mediabot@mediabot.mediabot.rules)
 
 Always have a look at what is going on :
