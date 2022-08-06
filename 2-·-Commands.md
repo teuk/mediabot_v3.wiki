@@ -191,7 +191,7 @@ Got to the console chan (or whatever channel the bot is on) and use userinfo com
 [21:54:41] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command userinfo Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
 
 
-## Deleting user (*deluser has to ben done*)
+## Deleting user (*deluser has to be done*)
 
 *you can't currently delete a user using a bot commmand, you can do it manually in the database*
 
