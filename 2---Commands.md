@@ -16,7 +16,7 @@ At the begining the database USER table is empty and you have to register an Own
 
 Once you had the bot running, the USER table his empty. You have to send it a message to be the Owner :
 
-/msg mediabot register <username> <password>
+/msg mediabot register username password
 
 
 You'll be known as "username" and will be Owner and command register cannot be user anymore (unless you flush USER table...)
@@ -27,4 +27,4 @@ You'll be known as "username" and will be Owner and command register cannot be u
 
 Now you can login to the bot using
 
-/msg mediabot login <username> <password>
+/msg mediabot login username password
