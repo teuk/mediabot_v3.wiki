@@ -171,6 +171,6 @@ You can see that the bot noticed the user foo, and asked him to set a password u
 
 │21:05:06     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): replace 'password' with something strong and that you won't forget :p
 
+## Deleting user
 
-
-
+*you can't currently delete a user using a bot commmand, you can do it manually in the database*
