@@ -44,7 +44,7 @@ And in mediabot.log :
 [06/08/2022 06:47:35] registerChan successfull #mediabot teuk
 
 
-You'll be known as "username" and will be Owner and command register cannot be user anymore (unless you flush USER table...). You can see that the bot notices its actions on the console channel.
+You'll be known as "username" and will be Owner. The command register cannot be user anymore (unless you flush USER table...). You can see that the bot notices its actions on the console channel.
 
 ***
 
@@ -53,3 +53,16 @@ You'll be known as "username" and will be Owner and command register cannot be u
 Now you can login to the bot using :
 
 /msg mediabot login username password
+
+
+Example :
+
+[06:53:32] -> *mediabot* login teuk MediabotDemoPassword
+
+[06:53:32] -mediabot- Login successfull as teuk (Level : Owner)
+
+[06:53:32] -mediabot:#mediabot- Te[u]K!teuk@teuk.mediabot.rules Successfull login as teuk (Level : Owner)
+
+[06:53:32] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command login teuk Success
+
+Now you're logged into the bot and will be able to use commands with Owner global level.
