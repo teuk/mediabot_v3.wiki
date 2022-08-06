@@ -1,4 +1,4 @@
-# Registering, authenticating and access
+# Registering, authenticating and global levels
 
 ## Register the bot at first use
 
@@ -69,3 +69,20 @@ Example :
 Now you're logged into the bot and will be able to use commands with Owner global level.
 
 Note : if you have an undernet hidden host (+x), you'll be logged in the bot without using login command. This behavior can be set for other hostmasks by setting autologin to on for a user (see moduser command).
+
+***
+
+## Global levels
+
+In mediabot there are two types of levels.
+
+Global ones :
+
+- Owner (there should be only one user with this level, the one who registered it)
+
+- Master (this one is the maximum level you should give to a user)
+
+- Administrator
+
+- User (this is the basic level you should use if yo don't know which one to choose, see adduser command)
+
