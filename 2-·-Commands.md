@@ -174,9 +174,9 @@ You can see that the bot noticed the user foo, and asked him to set a password u
 
 ## Checking user record (userinfo)
 
-Got to the console chan (or whatever channel the bot is on) and use userinfo command 👍 
+Got to the console chan (or whatever channel the bot is on) and use userinfo command :
 
-m userinfo foo
+<@Te[u]K> m userinfo foo
 
 [21:54:39] -mediabot- User : foo (Id: 3 - User) - created 2022-08-06 21:05:04 - last login 
 
