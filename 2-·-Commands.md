@@ -72,7 +72,7 @@ Note : if you have an undernet hidden host (+x), you'll be logged in the bot wit
 
 ***
 
-## Global levels
+## Levels
 
 In mediabot there are two types of levels.
 
