@@ -163,5 +163,14 @@ In the log file (mediabot.log) :
 
 [06/08/2022 21:05:04] -> -#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command adduser Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
 
-You can see that the bot noticed the user foo, and asked him to set a password using the "pass" command.
+You can see that the bot noticed the user foo, and asked him to set a password using the "pass" command. This what sees foo user from his side :
+
+|21:05:04     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): You've been added to mediabot as user foo (Level : User)
+
+│21:05:04     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): /msg mediabot pass password
+
+│21:05:06     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): replace 'password' with something strong and that you won't forget :p
+
+
+
 
