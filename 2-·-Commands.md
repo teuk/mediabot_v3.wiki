@@ -89,18 +89,20 @@ Global ones :
 
 Channels one (from 0 to 500), those levels are assigned for a channel and are quite similar with cservice X ones on Undernet :
 
-500: part
+- 500: part
 
-450: join chanset
+- 450: join chanset
 
-400: add del modinfo
+- 400: add del modinfo
 
-100: op deop invite
+- 100: op deop invite
 
-50: kick topic
+- 50: kick topic
 
-25: voice devoice
+- 25: voice devoice
 
-0: access chaninfo login pass newpass ident showcommands
+- 0: access chaninfo login pass newpass ident showcommands
+
+For example a user with a Global level "User" can have a channel level of 500 which means he'll be the owner of then chan.
 
 
