@@ -65,4 +65,7 @@ Example :
 
 [06:53:32] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command login teuk Success
 
+
 Now you're logged into the bot and will be able to use commands with Owner global level.
+
+Note : if you have an undernet hidden host (+x), you'll be logged in the bot without to issue a login when you first use a command.
