@@ -29,7 +29,7 @@ Example :
 
 [06:47:35] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command registerChannel Te[u]K registered user : 2 level 500 on channel : 1
 
-And in the mediabot.log :
+And in mediabot.log :
 
 [06/08/2022 06:47:35] Te[u]K!teuk@teuk.mediabot.rules wants to register
 
