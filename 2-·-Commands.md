@@ -105,8 +105,11 @@ Channels ones (from 0 to 500), those levels are assigned for a channel and are q
 
 For example a user with a Global level "User" can have a channel level of 500 which means he'll be the owner of the chan.
 
+***
 
-## Adding a user
+# User managment
+
+## Adding user
 
 To add a user you need to have at least a Master global level. When you register the bot, a user is created for you with Owner level.
 
@@ -118,4 +121,47 @@ The -n option will notice <uername> that he has been added (be carefull no check
 
 
 Example :
+
+
+Check the whois for the user you wanna add :
+
+/whois foo
+
+[20:59:07] foo is foo@bar.mediabot.rules * foobar
+
+[20:59:07] foo on #irc 
+
+[20:59:07] foo using *.mediabot.rules The Undernet Underworld
+
+[20:59:07] foo End of /WHOIS list.
+
+And add it with a User global level :
+
+/msg mediabot adduser -n foo *foo@bar.mediabot.rules User
+
+[21:05:03] -mediabot:#mediabot- Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
+
+[21:05:03] -mediabot- Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
+
+[21:05:07] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command adduser Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
+
+In the log file (mediabot.log) :
+
+[06/08/2022 21:05:04] Added user : foo with hostmask : *foo@bar.mediabot.rules id_user : 3 as User password set : no
+
+[06/08/2022 21:05:04] addUser() id_user : 3 foo Hostmask : *foo@bar.mediabot.rules (Level:User)
+
+[06/08/2022 21:05:04] -> -#mediabot- Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
+
+[06/08/2022 21:05:04] -> -Te[u]K- Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
+
+[06/08/2022 21:05:04] -> -foo- You've been added to mediabot as user foo (Level : User)
+
+[06/08/2022 21:05:04] -> -foo- /msg mediabot pass password
+
+[06/08/2022 21:05:04] -> -foo- replace 'password' with something strong and that you won't forget :p
+
+[06/08/2022 21:05:04] -> -#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command adduser Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
+
+You see see that the bot noticed the user foo, and asked him to set a password using the "pass" command.
 
