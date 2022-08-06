@@ -176,7 +176,7 @@ You can see that the bot noticed the user foo, and asked him to set a password u
 *you can't currently delete a user using a bot commmand, you can do it manually in the database*
 
 
-## Checking use record (userinfo)
+## Checking user record (userinfo)
 
 Got to the console chan (or whatever channel the bot is on) and use userinfo command 👍 
 
