@@ -112,7 +112,7 @@ To add a user you need to have at least a Master global level. When you register
 
 To add a user :
 
-/msg mediabot adduser [-n] <username> <ident@host> <level>
+/msg mediabot adduser [-n] username ident@host level
 
 The -n option will notice <uername> that he has been added (be carefull no check is made between the <username> you choose and the actuel user's nickname)
 
