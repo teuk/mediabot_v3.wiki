@@ -1,4 +1,4 @@
-# Registering, authenticating and global levels
+# Registering, authenticating and levels
 
 ## Register the bot at first use
 
