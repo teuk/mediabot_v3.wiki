@@ -87,7 +87,7 @@ Global ones :
 - User (this is the basic level you should use if yo don't know which one to choose, see adduser command)
 
 
-Channels one (from 0 to 500), those levels are assigned for a channel and are quite similar with cservice X ones on Undernet :
+Channels ones (from 0 to 500), those levels are assigned for a channel and are quite similar with cservice X ones on Undernet :
 
 - 500: part
 
