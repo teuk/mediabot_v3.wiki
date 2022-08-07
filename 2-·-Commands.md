@@ -284,4 +284,26 @@ The user foo wil now be able to add existing bot users (that means who had been 
 
 ## Checking a channel (chaninfo)
 
+You can check a channel record with command chaninfo :
+
+m chaninfo #channel
+
+Example :
+
+```
+
+[13:09:48] <@Te[u]K> m chaninfo #irc
+[13:09:48] -mediabot- #irc is registered by foo - last login: Never
+[13:09:48] -mediabot- Creation date : 2022-08-07 13:01:42 - Description : #irc
+[13:09:48] -mediabot- Chan modes : Not set - Key : Not set - Auto join : True
+[13:09:48] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command chaninfo on #irc
+
+```
+
 ## Purging a channel (purge)
+
+To purge a channel you need to have at least a Master global level and use the purge command :
+
+m purge #channel
+
+The channel is not actually totally removed from the database, the bot move it to a new table CHANNEL_PURGED. It will part the channel just after the command has been issued.
