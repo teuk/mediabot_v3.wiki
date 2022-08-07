@@ -190,6 +190,40 @@ Got to the console chan (or whatever channel the bot is on) and use userinfo com
 
 [21:54:41] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command userinfo Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
 
+## Modifying user record (moduser)
+
+You can modify some information for a user with command moduser.
+
+### Change user level
+
+m moduser username level newlevel
+
+Example :
+
+Go to the console channel or wherever the bot it and use moduser :
+
+[12:29:33] <@Te[u]K> m moduser foo level Administrator
+
+[12:29:33] -mediabot- User foo is now a global Administrator of the bot
+
+[12:29:33] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command moduser foo level Administrator on #mediabot
+
+The user foo we added with a User global level has now an Administrator global level ! You can check it with userinfo :
+
+[12:31:21] <@Te[u]K> m userinfo foo
+
+[12:31:21] -mediabot- User : foo (Id: 3 - Administrator) - created 2022-08-06 21:05:04 - last login 
+
+[12:31:21] -mediabot- Password is not set (not logged in) Force AUTOLOGIN : OFF
+
+[12:31:21] -mediabot- Hostmasks : *foo@bar.mediabot.rules
+
+[12:31:21] -mediabot- Infos : N/A - N/A
+
+[12:31:21] -mediabot:#mediabot- Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
+
+[12:31:23] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command userinfo Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
+
 
 ## Deleting user (*deluser has to be done*)
 
