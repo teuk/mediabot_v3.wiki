@@ -254,6 +254,26 @@ You can check it with userinfo command, you can set it to off the same way. When
 
 ## Adding a channel (addchan)
 
+To add a channel for a user (or yourself) you must have a least a Master global level. The syntax is :
+
+m addchan #channel username
+
+When you do that the bot will join the chan and add a record in database and username will have a 500 channel access level (he'll be the owner of the chan).
+
+Example on console chan we add the channel #irc to user foo :
+
+```
+
+[13:01:42] <@Te[u]K> m addchan #irc foo
+[13:01:42] -mediabot:#mediabot- Te[u]K!teuk@teuk.mediabot.rules addchan command teuk added #irc (id_channel : 2)
+[13:01:42] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command addchan #irc #irc foo
+[13:01:42] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command registerChannel Te[u]K registered user : 3 level 500 on channel : 2
+
+```
+
+The user foo wil now be able to add existing bot users (that means who had been "adduser" with a minimum User global level). See the "add" command.
+
+
 ## Checking a channel (chaninfo)
 
 ## Purging a channel (purge)
