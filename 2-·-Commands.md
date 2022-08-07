@@ -224,6 +224,24 @@ The user foo we added with a User global level has now an Administrator global l
 
 [12:31:23] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command userinfo Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
 
+### Set user autologin on/off (default off but Undernet's hidden host)
+
+If a user has a host you trust, instead of forcing him to login to the bot (and most of them will thank you cause login is boring ^^) :
+
+Go to the console channel or wherever the bot is :
+
+m moduser username autologin on
+
+Example :
+
+[12:35:49] <@Te[u]K> m moduser foo autologin on
+
+[12:35:49] -mediabot- Set autologin ON for user foo
+
+[12:35:49] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command moduser foo autologin on on #mediabot
+
+You can check it with userinfo command, you can set it to off the same way. When it's on the first time the user will try to use a command that needs authentication, he'll be auto-logged.
+
 
 ## Deleting user (*deluser has to be done*)
 
