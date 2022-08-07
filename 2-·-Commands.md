@@ -21,6 +21,8 @@ Once you had the bot running, you have to send it a message to be the Owner :
 
 Example :
 
+```
+
 [06:47:35] -> *mediabot* register teuk MediabotDemoPassword
 
 [06:47:35] -mediabot- You just registered as teuk (id_user : 2) as Owner with hostmask *teuk@teuk.mediabot.rules
@@ -29,7 +31,11 @@ Example :
 
 [06:47:35] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command registerChannel Te[u]K registered user : 2 level 500 on channel : 1
 
+```
+
 And in mediabot.log :
+
+```
 
 [06/08/2022 06:47:35] Te[u]K!teuk@teuk.mediabot.rules wants to register
 
@@ -43,6 +49,7 @@ And in mediabot.log :
 
 [06/08/2022 06:47:35] registerChan successfull #mediabot teuk
 
+```
 
 You'll be known as "username" and will be Owner. The command register cannot be user anymore (unless you flush USER table...). You can see that the bot notices its actions on the console channel.
 
@@ -57,6 +64,8 @@ Now you can login to the bot using :
 
 Example :
 
+```
+
 [06:53:32] -> *mediabot* login teuk MediabotDemoPassword
 
 [06:53:32] -mediabot- Login successfull as teuk (Level : Owner)
@@ -65,6 +74,7 @@ Example :
 
 [06:53:32] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command login teuk Success
 
+```
 
 Now you're logged into the bot and will be able to use commands with Owner global level.
 
@@ -125,6 +135,8 @@ Example :
 
 Check the whois for the user you wanna add :
 
+```
+
 /whois foo
 
 [20:59:07] foo is foo@bar.mediabot.rules * foobar
@@ -135,7 +147,11 @@ Check the whois for the user you wanna add :
 
 [20:59:07] foo End of /WHOIS list.
 
+```
+
 And add it with a User global level :
+
+```
 
 /msg mediabot adduser -n foo *foo@bar.mediabot.rules User
 
@@ -145,7 +161,11 @@ And add it with a User global level :
 
 [21:05:07] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command adduser Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
 
+```
+
 In the log file (mediabot.log) :
+
+```
 
 [06/08/2022 21:05:04] Added user : foo with hostmask : *foo@bar.mediabot.rules id_user : 3 as User password set : no
 
@@ -163,7 +183,11 @@ In the log file (mediabot.log) :
 
 [06/08/2022 21:05:04] -> -#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command adduser Added user foo id_user : 3 with hostmask *foo@bar.mediabot.rules (Level:User)
 
+```
+
 You can see that the bot noticed the user foo, and asked him to set a password using the "pass" command. This what sees foo user from his side :
+
+```
 
 |21:05:04     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): You've been added to mediabot as user foo (Level : User)
 
@@ -171,10 +195,13 @@ You can see that the bot noticed the user foo, and asked him to set a password u
 
 │21:05:06     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): replace 'password' with something strong and that you won't forget :p
 
+```
 
 ## Checking user record (userinfo)
 
 Got to the console chan (or whatever channel the bot is on) and use userinfo command :
+
+```
 
 #mediabot:<@Te[u]K> m userinfo foo
 
@@ -189,6 +216,8 @@ Got to the console chan (or whatever channel the bot is on) and use userinfo com
 [21:54:39] -mediabot:#mediabot- Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
 
 [21:54:41] -mediabot:#mediabot- (teuk : Te[u]K!teuk@teuk.mediabot.rules) command userinfo Te[u]K!teuk@teuk.mediabot.rules userinfo on foo
+
+```
 
 ## Modifying user record (moduser)
 
