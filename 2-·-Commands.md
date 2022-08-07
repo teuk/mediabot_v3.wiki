@@ -199,6 +199,8 @@ Got to the console chan (or whatever channel the bot is on) and use userinfo com
 
 # Channel managment
 
-## Adding a channel
+## Adding a channel (addchan)
 
-## Purging a channel
+## Checking a channel (chaninfo)
+
+## Purging a channel (purge)
