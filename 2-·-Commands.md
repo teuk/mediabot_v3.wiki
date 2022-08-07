@@ -271,6 +271,14 @@ Example on console chan we add the channel #irc to user foo :
 
 ```
 
+The bot joined #irc (if it's allowed) :
+
+```
+
+[13:01:42] * Joins: mediabot (mediabot@mediabot.mediabot.rules)
+
+```
+
 The user foo wil now be able to add existing bot users (that means who had been "adduser" with a minimum User global level). See the "add" command.
 
 
