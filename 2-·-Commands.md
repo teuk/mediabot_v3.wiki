@@ -195,3 +195,10 @@ Got to the console chan (or whatever channel the bot is on) and use userinfo com
 
 *you can't currently delete a user using a bot commmand, you can do it manually in the database*
 
+***
+
+# Channel managment
+
+## Adding a channel
+
+## Purging a channel
