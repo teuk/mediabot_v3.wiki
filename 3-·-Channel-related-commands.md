@@ -8,6 +8,7 @@ In the section "addchan" you could see how to register channel #irc to user foo,
 
 10:19:18    @foo | m showcommands
 
+|10:19:18     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): Available commands on #irc
 │10:19:18     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): Level 500: part
 │10:19:20     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): Level 450: join chanset
 │10:19:22     BNC  -- | mediabot (mediabot@mediabot.mediabot.rules): Level 400: add del modinfo
