@@ -2,7 +2,16 @@
 
 Every user added to the bot can see what commands are available for him on a given channel.
 
-In the section "addchan" you could see how to register channel #irc to user foo, the bot joined #irc and the user foo was granted the level 500 of this channel. To see available command :
+In the section "addchan" you could see how to register channel #irc to user foo, the bot joined #irc and the user foo was granted the level 500 of this channel. To see available command on a channel, you can type in channel :
+
+```
+
+m showcommands
+
+```
+
+Example :
+
 
 ```
 
