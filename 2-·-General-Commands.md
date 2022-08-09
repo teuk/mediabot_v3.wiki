@@ -106,7 +106,7 @@ For example a user with a Global level "User" can have a channel level of 500 wh
 
 ***
 
-# User managment
+# User management
 
 ## Adding user (adduser)
 
@@ -250,7 +250,7 @@ You can check it with userinfo command, you can set it to off the same way. When
 
 ***
 
-# Channel managment
+# Channel management
 
 ## Adding a channel (addchan)
 
