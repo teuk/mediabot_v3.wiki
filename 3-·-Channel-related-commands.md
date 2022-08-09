@@ -28,4 +28,4 @@ Example :
 
 ```
 
-The user foo has access to all channel related commands from 0 to 500. Having a 500 channel level means that the user is the owner of the channel.
+The user foo has access to all channel related commands from 0 to 500. Having a 500 channel level means that the user is the owner of the channel (#irc in this example).
