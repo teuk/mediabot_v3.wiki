@@ -43,7 +43,7 @@ And in mediabot.log :
 
 ```
 
-You'll be known as "username" and will be Owner. The command register cannot be user anymore (unless you flush USER table...). You can see that the bot notices its actions on the console channel.
+You'll be known as "username" and will be Owner. The command register cannot be used anymore (unless you flush USER table...). You can see that the bot notices its actions on the console channel.
 
 ***
 
