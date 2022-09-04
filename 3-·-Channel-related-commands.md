@@ -38,3 +38,23 @@ You can make the bot part the channel
 08:22:24     @foo | m part
 08:22:24      <-- | mediabot (mediabot@mediabot.mediabot.rules) a quitté #irc (At the request of foo)
 ```
+
+## join command
+
+It's hard to use the syntax (which exists for exemple from the console channel)
+
+```
+m join #channel
+````
+
+If the bot has been parted from #irc example channel with the previous command but you can also do
+
+```
+/msg mediabot join #channel
+```
+
+Example
+```
+09:06:58     BNC  -- | MSG(mediabot): join #irc
+09:06:58      --> | mediabot (mediabot@mediabot.mediabot.rules) a rejoint #irc
+```
