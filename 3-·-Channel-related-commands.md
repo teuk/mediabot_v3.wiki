@@ -29,3 +29,12 @@ Example
 ```
 
 The user foo has access to all channel related commands from 0 to 500. Having a 500 channel level means that the user is the owner of the channel (#irc in this example).
+
+## part command
+
+You can make the bot part the channel
+
+```
+08:22:24     @foo | m part
+08:22:24      <-- | mediabot (mediabot@mediabot.mediabot.rules) a quitté #irc (At the request of foo)
+```
