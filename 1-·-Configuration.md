@@ -62,7 +62,8 @@ Ex :
 By default MAIN_PROG_INITIAL_TRIGGER is set to 1, it means you can invoke public commands with the nick inital of the bot (here 'm' for mediabot) :
 
 ```
-06:20:16     @foo | m version                                                                                                                                                06:20:16 mediabot | Mediabot3.0dev-20220818_134410
+06:20:16     @foo | m version
+06:20:16 mediabot | Mediabot3.0dev-20220818_134410
 ```
 
 And by default NICK_TRIGGER is set to 1, so you can also invoke public commands with the nick of the bot (here "mediabot") :
