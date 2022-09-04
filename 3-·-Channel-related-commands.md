@@ -58,3 +58,28 @@ Example
 09:06:58     BNC  -- | MSG(mediabot): join #irc
 09:06:58      --> | mediabot (mediabot@mediabot.mediabot.rules) a rejoint #irc
 ```
+
+## chanset command
+
+The available chanset flags are
+
+- Youtube
+- UrlTitle
+- Weather
+- YoutubeSearch
+- NoColors
+- AntiFlood
+- Hailo
+- HailoChatter
+
+The syntax is (ex for Youtube)
+
+```
+m chanset +Youtube
+```
+and
+```
+m chanset +Youtube
+```
+
+To set or unset a flag for the channel
