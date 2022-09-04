@@ -120,7 +120,7 @@ To add a user
 /msg mediabot adduser [-n] username ident@host level
 ```
 
-The -n option will notice <uername> that he has been added (be carefull no check is made between the username you choose and the actuel user's nickname)
+The -n option will notice <uername> that he has been added (be carefull no check is made between the username you choose and the actual user's nickname)
 
 
 Example
