@@ -163,4 +163,4 @@ $ sudo rm -fv /etc/sudoers.d/mediabot
 
 ```
 
-
+Have a look at your configuration file : https://github.com/teuk/mediabot_v3/wiki/1-%C2%B7-Configuration
