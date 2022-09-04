@@ -15,7 +15,7 @@ TeuK
 
 This is an installation example on Debian GNU/Linux 11 (bullseye)
 
-Add a mediabot user :
+Add a mediabot user
 
 ```
 
@@ -35,7 +35,7 @@ $ echo 'mediabot ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/mediabot
 
 ### Required packages installation
 
-Install needed packages :
+Install needed packages
 
 ```
 
@@ -107,7 +107,7 @@ And you should see the bot join on #mediabot console channel
 
 ```
 
-To run the bot in daemon mode :
+To run the bot in daemon mode
 
 ```
 
@@ -115,7 +115,7 @@ To run the bot in daemon mode :
 
 ```
 
-Always have a look at what is going on :
+Always have a look at what is going on
 
 ```
 
