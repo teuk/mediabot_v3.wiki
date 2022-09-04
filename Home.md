@@ -31,7 +31,6 @@ If you don't, you let an irc bot running with root privileges (trust me you don'
 $ sudo -i
 
 (root)# echo 'mediabot ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/mediabot
-
 (root)# exit
 
 ```
@@ -54,9 +53,7 @@ Now get the bot as mediabot user and run configure script :
 ```
 
 $ sudo -iu mediabot
-
 (mediabot)$ git clone https://github.com/teuk/mediabot_v3
-
 (mediabot)$ cd mediabot_v3
 
 ```
@@ -109,7 +106,6 @@ And you should see the bot join on #mediabot console channel :
 ```
 
 [06:30:25] * Now talking in #mediabot
-
 [06:31:39] * Joins: mediabot (mediabot@mediabot.mediabot.rules)
 
 ```
