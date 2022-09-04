@@ -321,3 +321,7 @@ m purge #channel
 ```
 
 The channel is not actually totally removed from the database, the bot move it to a new table CHANNEL_PURGED. It will part the channel just after the command has been issued. Be careful if you use that command, if you want to rollback you'll need to do it manually in the DB it's not that simple.
+
+***
+
+Now see Channel related commands : https://github.com/teuk/mediabot_v3/wiki/3-%C2%B7-Channel-related-commands
