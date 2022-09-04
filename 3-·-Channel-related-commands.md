@@ -41,7 +41,7 @@ You can make the bot part the channel
 
 ## join command
 
-It's hard to use the syntax (which exists for exemple from the console channel)
+It's hard to use the syntax (which exists for example from the console channel)
 
 ```
 m join #channel
