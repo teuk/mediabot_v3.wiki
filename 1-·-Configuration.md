@@ -51,6 +51,27 @@ Ex :
 MAIN_PROG_DEBUG=3
 ```
 
+The public commands are invoked using defined MAIN_PROG_CMD_CHAR
+
+Ex :
+```
+06:17:20     @foo | !version                                                                                                                                                           
+06:17:20 mediabot | Mediabot3.0dev-20220818_134410  
+```
+
+By default MAIN_PROG_INITIAL_TRIGGER is set to 1, it means you can invoke public commands with the nick inital of the bot (here 'm' for mediabot) :
+
+```
+06:20:16     @foo | m version                                                                                                                                                06:20:16 mediabot | Mediabot3.0dev-20220818_134410
+```
+
+And by default NICK_TRIGGER is set to 1, so you can also invoke public commands with the nick of the bot (here "mediabot") :
+
+```
+06:22:46     @foo | mediabot version
+06:22:46 mediabot | Mediabot3.0dev-20220818_134410
+```
+
 ***
 
 # Sample configuration file
