@@ -59,14 +59,14 @@ Ex :
 06:17:20 mediabot | Mediabot3.0dev-20220818_134410
 ```
 
-By default MAIN_PROG_INITIAL_TRIGGER is set to 1, it means you can invoke public commands with the nick inital of the bot (here 'm' for mediabot) :
+By default MAIN_PROG_INITIAL_TRIGGER is set to 1, it means you can invoke public commands with the nick inital of the bot (here 'm' for mediabot):
 
 ```
 06:20:16     @foo | m version
 06:20:16 mediabot | Mediabot3.0dev-20220818_134410
 ```
 
-And by default NICK_TRIGGER is set to 1, so you can also invoke public commands with the nick of the bot (here 'mediabot') :
+And by default NICK_TRIGGER is set to 1, so you can also invoke public commands with the nick of the bot (here 'mediabot'):
 
 ```
 06:22:46     @foo | mediabot version
@@ -81,4 +81,4 @@ Have a look at https://github.com/teuk/mediabot_v3/blob/master/mediabot.sample.c
 
 ***
 
-The first step is to register your user as owner of the bot see next section : https://github.com/teuk/mediabot_v3/wiki/2-%C2%B7-General-commands
+The first step is to register your user as owner of the bot, see General Commands: https://github.com/teuk/mediabot_v3/wiki/2-%C2%B7-General-commands
