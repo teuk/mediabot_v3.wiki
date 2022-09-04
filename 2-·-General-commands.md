@@ -16,8 +16,9 @@ At the begining the database USER table is empty and you have to register as Own
 
 Once you had the bot running, you have to send it a message to be the Owner :
 
+```
 /msg mediabot register username password
-
+```
 
 Example :
 
