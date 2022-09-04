@@ -81,4 +81,4 @@ Have a look at https://github.com/teuk/mediabot_v3/blob/master/mediabot.sample.c
 
 ***
 
-The first step is to register your user as owner of the bot, see General Commands: https://github.com/teuk/mediabot_v3/wiki/2-%C2%B7-General-commands
+The first step is to register your user as owner of the bot, see General Commands https://github.com/teuk/mediabot_v3/wiki/2-%C2%B7-General-commands
