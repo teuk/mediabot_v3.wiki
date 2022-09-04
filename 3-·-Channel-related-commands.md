@@ -10,7 +10,7 @@ m showcommands
 
 ```
 
-Example :
+Example
 
 
 ```
