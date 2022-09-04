@@ -78,3 +78,7 @@ And by default NICK_TRIGGER is set to 1, so you can also invoke public commands 
 # Sample configuration file
 
 Have a look at https://github.com/teuk/mediabot_v3/blob/master/mediabot.sample.conf to see what you can add in this file
+
+***
+
+The first step is to register your user as owner of the bot see next section : https://github.com/teuk/mediabot_v3/wiki/2-%C2%B7-General-commands
