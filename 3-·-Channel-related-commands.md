@@ -79,7 +79,7 @@ m chanset +Youtube
 ```
 and
 ```
-m chanset +Youtube
+m chanset -Youtube
 ```
 
 To set or unset a flag for the channel
