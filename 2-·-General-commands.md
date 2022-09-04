@@ -14,13 +14,13 @@ If freenode network type is defined and a password is defined it will authentica
 
 At the begining the database USER table is empty and you have to register as Owner of the bot.
 
-Once you had the bot running, you have to send it a message to be the Owner :
+Once you had the bot running, you have to send it a message to be the Owner
 
 ```
 /msg mediabot register username password
 ```
 
-Example :
+Example
 
 ```
 
@@ -31,7 +31,7 @@ Example :
 
 ```
 
-And in mediabot.log :
+And in mediabot.log
 
 ```
 
@@ -50,13 +50,13 @@ You'll be known as "username" and will be Owner. The command register cannot be 
 
 ## Login in the bot
 
-Now you can login to the bot using :
+Now you can login to the bot using
 
 ```
 /msg mediabot login username password
 ```
 
-Example :
+Example
 
 ```
 
@@ -77,7 +77,7 @@ Note : if you have an undernet hidden host (+x), you'll be logged in the bot wit
 
 In mediabot there are two types of levels.
 
-Global ones :
+Global ones
 
 - Owner (there should be only one user with this level, the one who registered the bot)
 
@@ -88,7 +88,7 @@ Global ones :
 - User (this is the basic level you should use if yo don't know which one to choose, see adduser command)
 
 
-Channels ones (from 0 to 500), those levels are assigned for a channel and are quite similar with cservice X ones on Undernet :
+Channels ones (from 0 to 500), those levels are assigned for a channel and are quite similar with cservice X ones on Undernet
 
 - 500: part
 
@@ -114,7 +114,7 @@ For example a user with a Global level "User" can have a channel level of 500 wh
 
 To add a user you need to have at least a Master global level. When you register the bot, a user is created for you with Owner level.
 
-To add a user :
+To add a user
 
 ```
 /msg mediabot adduser [-n] username ident@host level
@@ -123,7 +123,7 @@ To add a user :
 The -n option will notice <uername> that he has been added (be carefull no check is made between the username you choose and the actuel user's nickname)
 
 
-Example :
+Example
 
 
 Check the whois for the user you wanna add :
@@ -139,7 +139,7 @@ Check the whois for the user you wanna add :
 
 ```
 
-And add it with a User global level :
+And add it with a User global level
 
 ```
 
@@ -151,7 +151,7 @@ And add it with a User global level :
 
 ```
 
-In the log file (mediabot.log) :
+In the log file (mediabot.log)
 
 ```
 
@@ -166,7 +166,7 @@ In the log file (mediabot.log) :
 
 ```
 
-You can see that the bot noticed the user foo, and asked him to set a password using the "pass" command. This what sees foo user from his side :
+You can see that the bot noticed the user foo, and asked him to set a password using the "pass" command. This what sees foo user from his side
 
 ```
 
@@ -178,7 +178,7 @@ You can see that the bot noticed the user foo, and asked him to set a password u
 
 ## Checking user record (userinfo)
 
-Got to the console chan (or whatever channel the bot is on) and use userinfo command :
+Got to the console chan (or whatever channel the bot is on) and use userinfo command
 
 ```
 
@@ -205,7 +205,7 @@ m moduser username level newlevel
 
 Example :
 
-Go to the console channel or wherever the bot it and use moduser :
+Go to the console channel or wherever the bot it and use moduser
 
 ```
 
@@ -215,7 +215,7 @@ Go to the console channel or wherever the bot it and use moduser :
 
 ```
 
-The user foo we added with a User global level has now an Administrator global level ! You can check it with userinfo :
+The user foo we added with a User global level has now an Administrator global level ! You can check it with userinfo
 
 ```
 
@@ -231,15 +231,15 @@ The user foo we added with a User global level has now an Administrator global l
 
 ### Set user autologin on/off (default off but Undernet's hidden host)
 
-If a user has a host you trust, instead of forcing him to login to the bot (and most of them will thank you cause login is boring ^^) :
+If a user has a host you trust, instead of forcing him to login to the bot (and most of them will thank you cause login is boring ^^)
 
-Go to the console channel or wherever the bot is :
+Go to the console channel or wherever the bot is
 
 ```
 m moduser username autologin on
 ```
 
-Example :
+Example
 
 ```
 
@@ -262,7 +262,7 @@ You can check it with userinfo command, you can set it to off the same way. When
 
 ## Adding a channel (addchan)
 
-To add a channel for a user (or yourself) you must have a least a Master global level. The syntax is :
+To add a channel for a user (or yourself) you must have a least a Master global level. The syntax is
 
 ```
 m addchan #channel username
@@ -270,7 +270,7 @@ m addchan #channel username
 
 When you do that the bot will join the chan and add a record in database and username will have a 500 channel access level (he'll be the owner of the chan).
 
-Example on console chan we add the channel #irc to user foo :
+Example on console chan we add the channel #irc to user foo
 
 ```
 
@@ -281,7 +281,7 @@ Example on console chan we add the channel #irc to user foo :
 
 ```
 
-The bot joined #irc (if it's allowed) :
+The bot joined #irc (if it's allowed)
 
 ```
 
@@ -294,13 +294,13 @@ The user foo wil now be able to add existing bot users (that means who had been 
 
 ## Checking a channel (chaninfo)
 
-You can check a channel record with command chaninfo :
+You can check a channel record with command chaninfo
 
 ```
 m chaninfo #channel
 ```
 
-Example :
+Example
 
 ```
 
