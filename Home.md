@@ -45,7 +45,7 @@ $ sudo apt install build-essential mariadb-server default-libmysqlclient-dev def
 
 ### Bot installation
 
-Now get the bot as mediabot user and run configure script :
+Now get the bot as mediabot user and run configure script
 
 ```
 
@@ -55,7 +55,7 @@ $ sudo -iu mediabot
 
 ```
 
-The following script is supposed to do all the work for DB creation and Perl modules installation (but you may have to do manual actions sometimes) :
+The following script is supposed to do all the work for DB creation and Perl modules installation (but you may have to do manual actions sometimes)
 
 ```
 
@@ -65,7 +65,7 @@ The following script is supposed to do all the work for DB creation and Perl mod
 
 ### Running the bot
 
-If everything's ok then test in foreground using your config file e.g :
+If everything's ok then test in foreground using your config file e.g
 
 ```
 
@@ -98,7 +98,7 @@ If everything's ok then test in foreground using your config file e.g :
 
 ```
 
-And you should see the bot join on #mediabot console channel :
+And you should see the bot join on #mediabot console channel
 
 ```
 
@@ -123,7 +123,7 @@ Always have a look at what is going on :
 
 ```
 
-DON'T FORGET TO REMOVE SUDO RIGHTS, THIS IS IMPORTANT ! :
+DON'T FORGET TO REMOVE SUDO RIGHTS, THIS IS IMPORTANT !
 
 ```
 
