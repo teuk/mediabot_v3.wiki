@@ -126,7 +126,7 @@ The -n option will notice <uername> that he has been added (be carefull no check
 Example
 
 
-Check the whois for the user you wanna add :
+Check the whois for the user you want to add
 
 ```
 
