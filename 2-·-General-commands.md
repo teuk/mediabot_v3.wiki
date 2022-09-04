@@ -52,8 +52,9 @@ You'll be known as "username" and will be Owner. The command register cannot be 
 
 Now you can login to the bot using :
 
+```
 /msg mediabot login username password
-
+```
 
 Example :
 
@@ -115,7 +116,9 @@ To add a user you need to have at least a Master global level. When you register
 
 To add a user :
 
+```
 /msg mediabot adduser [-n] username ident@host level
+```
 
 The -n option will notice <uername> that he has been added (be carefull no check is made between the username you choose and the actuel user's nickname)
 
@@ -196,7 +199,9 @@ You can modify some information for a user with command moduser.
 
 ### Change user level
 
+```
 m moduser username level newlevel
+```
 
 Example :
 
@@ -230,7 +235,9 @@ If a user has a host you trust, instead of forcing him to login to the bot (and 
 
 Go to the console channel or wherever the bot is :
 
+```
 m moduser username autologin on
+```
 
 Example :
 
@@ -257,7 +264,9 @@ You can check it with userinfo command, you can set it to off the same way. When
 
 To add a channel for a user (or yourself) you must have a least a Master global level. The syntax is :
 
+```
 m addchan #channel username
+```
 
 When you do that the bot will join the chan and add a record in database and username will have a 500 channel access level (he'll be the owner of the chan).
 
@@ -287,7 +296,9 @@ The user foo wil now be able to add existing bot users (that means who had been 
 
 You can check a channel record with command chaninfo :
 
+```
 m chaninfo #channel
+```
 
 Example :
 
@@ -305,6 +316,8 @@ Example :
 
 To purge a channel you need to have at least a Master global level and use the purge command :
 
+```
 m purge #channel
+```
 
-The channel is not actually totally removed from the database, the bot move it to a new table CHANNEL_PURGED. It will part the channel just after the command has been issued.
+The channel is not actually totally removed from the database, the bot move it to a new table CHANNEL_PURGED. It will part the channel just after the command has been issued. Be careful if you use that command, if you want to rollback you'll need to do it manually in the DB it's not that simple.
