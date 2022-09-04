@@ -5,76 +5,42 @@ The configure script should have generated a configuration file like this (defau
 
 ```
 [main]
-
 MAIN_PROG_NAME=Mediabot
-
 MAIN_PROG_NAME_LOWER=mediabot
-
 MAIN_PID_FILE=/home/mediabot/mediabot_v3/mediabot.pid
-
 MAIN_LOG_FILE=/home/mediabot/mediabot_v3/mediabot.log
-
 MAIN_PROG_BIRTHDATE=1659431057
-
 MAIN_PROG_TZ=America/New_York
-
 MAIN_PROG_URL=http://www.domain.tld/mediabot
-
 MAIN_PROG_QUIT_MSG=So long and thanks for all the fish !
-
 MAIN_PROG_DEBUG=0
-
 MAIN_PROG_MAXLEN=400
-
 MAIN_SQL_FLOOD_PROTECT_COUNT=10
-
 MAIN_SQL_FLOOD_PROTECT_DURATION=120
-
 MAIN_PROG_INITIAL_TRIGGER=1
-
 NICK_TRIGGER=1
-
 MAIN_PROG_CMD_CHAR=!
 
-
 [mysql]
-
 MAIN_PROG_DDBNAME=mediabot
-
 MAIN_PROG_DBUSER=mediabot
-
 MAIN_PROG_DBPASS=XXXXXXXXXXXXXX
-
 MAIN_PROG_DBHOST=localhost
-
 MAIN_PROG_DBPORT=3306
 
-
 [connection]
-
 CONN_SERVER_NETWORK=Undernet
-
 CONN_NICK=mediabot
-
 CONN_NICK_ALTERNATE=mediabot_
-
 CONN_USERNAME=mediabot
-
 CONN_IRCNAME=mediabot
-
 CONN_USERMODE=+i
-
 CONN_NETWORK_TYPE=1
 
-
 [undernet]
-
 UNET_CSERVICE_LOGIN=x@channels.undernet.org
-
 UNET_CSERVICE_USERNAME=
-
 UNET_CSERVICE_PASSWORD=
-
 UNET_CSERVICE_HOSTMASK=users.undernet.org
 ```
 
