@@ -314,7 +314,7 @@ Example
 
 ## Purging a channel (purge)
 
-To purge a channel you need to have at least a Master global level and use the purge command :
+To purge a channel you need to have at least a Master global level and use the purge command
 
 ```
 m purge #channel
