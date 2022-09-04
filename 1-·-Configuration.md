@@ -2,6 +2,8 @@
 
 The configure script should have generated a configuration file like this (default mediabot.conf):
 ***
+
+```
 [main]
 
 MAIN_PROG_NAME=Mediabot
@@ -27,6 +29,10 @@ MAIN_PROG_MAXLEN=400
 MAIN_SQL_FLOOD_PROTECT_COUNT=10
 
 MAIN_SQL_FLOOD_PROTECT_DURATION=120
+
+MAIN_PROG_INITIAL_TRIGGER=1
+
+NICK_TRIGGER=1
 
 MAIN_PROG_CMD_CHAR=!
 
@@ -70,6 +76,7 @@ UNET_CSERVICE_USERNAME=
 UNET_CSERVICE_PASSWORD=
 
 UNET_CSERVICE_HOSTMASK=users.undernet.org
+```
 
 ***
 
