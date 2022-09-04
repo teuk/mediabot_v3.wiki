@@ -44,6 +44,13 @@ UNET_CSERVICE_PASSWORD=
 UNET_CSERVICE_HOSTMASK=users.undernet.org
 ```
 
+The default debug level is set to 0, but you can increase it (0 to 5) for more verbosity in mediabot.log
+
+Ex : 
+```
+MAIN_PROG_DEBUG=3
+```
+
 ***
 
 # Sample configuration file
