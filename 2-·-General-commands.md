@@ -10,7 +10,7 @@ Note :
 If user mode +x is set on Undernet network, it will use a random nick and wait for X successfull login
 Then the bot try to change to its defined nick.
 
-If freenode network type is defined and a password is defined it will authenticate to NickServ.
+If Freenode/Libera network type is defined and a password is defined it will authenticate to NickServ.
 
 At the begining the database USER table is empty and you have to register as Owner of the bot.
 
