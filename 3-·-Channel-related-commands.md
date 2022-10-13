@@ -71,6 +71,8 @@ The available chanset flags are
 - AntiFlood
 - Hailo
 - HailoChatter
+- RadioPub
+- Twitter
 
 The syntax is (ex for Youtube)
 
