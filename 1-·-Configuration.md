@@ -81,7 +81,7 @@ Have a look at https://github.com/teuk/mediabot_v3/blob/master/mediabot.sample.c
 
 ***
 
-- You would like to get YouTube API keys at https://support.google.com/googleapi/answer/6158862?hl=en
+- You would like to get YouTube API key at https://support.google.com/googleapi/answer/6158862?hl=en
 - You would like to get Twitter API keys at https://developer.twitter.com/en/docs/twitter-api/getting-started/getting-access-to-the-twitter-api
 
 ***
