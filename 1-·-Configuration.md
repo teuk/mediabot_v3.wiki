@@ -92,7 +92,7 @@ The first step is to register your user as owner of the bot, see General Command
 
 # PHP Interface configuration
 
-Apache directives
+Apache directives (you will need ton install php and php-mysql packages too)
 
 ```
 Alias /mediabot /home/mediabot/mediabot_v3/htdocs
