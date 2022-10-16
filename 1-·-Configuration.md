@@ -87,3 +87,29 @@ Have a look at https://github.com/teuk/mediabot_v3/blob/master/mediabot.sample.c
 ***
 
 The first step is to register your user as owner of the bot, see General Commands https://github.com/teuk/mediabot_v3/wiki/2-%C2%B7-General-commands
+
+***
+
+# PHP Interface configuration
+
+Apache directives
+
+```
+Alias /mediabot /home/mediabot/mediabot_v3/htdocs
+<Directory "/home/mediabot/mediabot_v3/htdocs">
+   Options Indexes FollowSymlinks
+   AddDefaultCharset utf-8
+   AllowOverride None
+   Require all granted
+</Directory>
+```
+
+Edit both /home/mediabot/mediabot_v3/htdocs/includes/conf/config.php and /home/mediabot/mediabot_v3/htdocs/mbadm/includes/conf/config.php
+
+Then restart Apache
+
+```
+systemctl restart apache2
+```
+
+Hint : always check your error.log and access.log files to check for errors
