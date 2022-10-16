@@ -252,9 +252,19 @@ Example
 You can check it with userinfo command, you can set it to off the same way. When it's on the first time the user will try to use a command that needs authentication, he'll be auto-logged.
 
 
-## Deleting user (*deluser has to be done*)
+## Deleting user
 
-*you can't currently delete a user using a bot commmand, you can do it manually in the database*
+To delete a user (be carefull no checks are made)
+
+```
+m deluser username
+```
+
+or
+
+```
+/msg mediabot deluser username
+```
 
 ***
 
