@@ -254,7 +254,7 @@ You can check it with userinfo command, you can set it to off the same way. When
 
 ## Deleting user
 
-To delete a user (be carefull no checks are made)
+To delete a user (be carefull no checks are made), with a Master global access
 
 ```
 m deluser username
