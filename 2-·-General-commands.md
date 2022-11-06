@@ -272,7 +272,7 @@ or
 
 ## Adding a channel (addchan)
 
-To add a channel for a user (or yourself) you must have a least a Master global level. The syntax is
+To add a channel for a user (or yourself) you must have at least a Master global level. The syntax is
 
 ```
 m addchan #channel username
