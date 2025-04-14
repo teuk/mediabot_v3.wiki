@@ -104,7 +104,7 @@ Channels ones (from 0 to 500), those levels are assigned for a channel and are q
 
 - 0: access chaninfo login pass newpass ident showcommands
 
-For example a user with a Global level "User" can have a channel level of 500 which means he'll be the owner of the chan.
+For example, a user with a global level of 'User' can have a channel level of 500, which means they are the owner of the channel.
 
 ***
 
