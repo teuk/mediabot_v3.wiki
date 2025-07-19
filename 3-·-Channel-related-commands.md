@@ -103,17 +103,6 @@ Registers a new channel and assigns ownership to the given nick (must already ex
 
 ---
 
-### `chanset <#channel> <key> <value>`
-
-Changes a channel setting, such as `chan_owner`, flags, description, etc.
-
-**Example:**
-```
-/msg Mediabot chanset #coolkids chan_owner Zed
-```
-
----
-
 ### `purge <#channel>`
 
 Removes a channel from the database. The bot will leave and forget it entirely.
