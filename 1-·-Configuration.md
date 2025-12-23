@@ -89,7 +89,7 @@ The first step is to register your user as owner of the bot, see General Command
 
 ***
 
-# PHP Interface configuration
+# PHP Interface configuration (deprecated, only there for backward configuration (in a docker?))
 
 Apache directives (you will need ton install php and php-mysql packages too)
 
