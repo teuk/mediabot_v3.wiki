@@ -1,136 +1,162 @@
-## Introduction
+# Mediabot v3
 
-I've been coding this bot for a while, and it's time to write documentation (about time)
+Welcome to the official wiki for **Mediabot**.
 
-This perl bot is using Net::Async::IRC and a MySQL/MariaDB backend. I tried to make things easier to install by running the configure script but sometimes it needs manuals actions. Check the Installation chapter for hints.
+Mediabot is a multi-purpose IRC bot written in Perl, designed to handle day-to-day IRC channel administration, user and channel management, command dispatching, analytics, utility commands, media helpers, and various custom features that have grown around real-world use over time.
 
-I hope you'll have fun using mediabot :)
+This wiki is the documentation hub for the project.
 
-TeuK
+---
 
+## Current release status
 
-## Installation
+- **Stable release:** `3.1`
+- **Current development line:** `3.2-dev`
 
-### Creating a dedicated user
+The project now follows a simple versioning rule:
 
-This is an installation example on Debian GNU/Linux 11 (bullseye)
+- **odd minor versions** are **stable releases**
+- **even minor versions** are **development / beta lines**
 
-Add a mediabot user
+Examples:
+- `3.1` = stable release
+- `3.2-dev` = current development branch
+- `3.3` = next stable release
 
-```
+This distinction matters when choosing how to install the bot.
 
-sudo useradd -m -s /bin/bash mediabot
+---
 
-```
+## Stable release vs development version
 
-Now, give sudo rights to mediabot user and keep in mind that you MUST remove this file after the installation !
-If you don't, you let an irc bot running with root privileges (trust me you don't want that).
+### Stable release (`3.1`)
+Choose the stable release if you want:
+- a tested release package
+- a documented installation path
+- a predictable baseline for deployment
 
-```
+The stable release is intended to be installed from the release tarball.
 
-echo 'mediabot ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/mediabot
+### Development line (`3.2-dev`)
+Choose the development line if you want:
+- the latest work in progress
+- fixes and changes that may not yet be fully documented
+- the Git version of the project
 
-```
+The development version is intended to be used from the Git repository.
 
+---
 
-### Required packages installation
+## Start here
 
-Install needed packages
+### Installation
+If you want to install Mediabot from scratch, start here:
 
-```
+- [[Installation]]
 
-sudo apt install build-essential mariadb-server default-libmysqlclient-dev default-libmysqld-dev git curl
+This page explains:
+- Debian 13 fresh install
+- database setup
+- Perl module installation
+- Hailo fallback behavior
+- Chromium runtime dependency
+- stable release vs development install path
 
-```
+### Configuration
+If you already installed the bot and want to understand the config:
 
-### Bot installation
+- [[Configuration]]
 
-Now get the bot as mediabot user and run configure script
+### Public IRC commands
+If you want to know what users can do in channels:
 
-```
+- [[Public-commands]]
 
-sudo -iu mediabot
-git clone https://github.com/teuk/mediabot_v3
-cd mediabot_v3
+### Private and admin commands
+If you want to manage the bot through private messages and privileged commands:
 
-```
+- [[Private-and-admin-commands]]
 
-The following script is supposed to do all the work for DB creation and Perl modules installation (but you may have to do manual actions sometimes)
+### Partyline
+If you want to use the TCP admin interface:
 
-```
+- [[Partyline]]
 
-./configure
+### Troubleshooting
+If something goes wrong during install, startup, or runtime:
 
-```
+- [[Troubleshooting]]
 
-### Running the bot
+### Release and upgrade notes
+If you want to understand the release policy and upgrade path:
 
-If everything's ok then test in foreground using your config file e.g
+- [[Release-and-upgrade-notes]]
 
-```
+---
 
-./mediabot.pl --conf=mediabot.conf
-```
-```
-[06/08/2022 06:31:37] Reading configuration file mediabot.conf
-[06/08/2022 06:31:37] mediabot.conf loaded.
-[06/08/2022 06:31:37] Getting current version from VERSION file
-[06/08/2022 06:31:37] -> Mediabot devel version 3.0 (20220801_111934)
-[06/08/2022 06:31:37] Checking latest version from github (https://raw.githubusercontent.com/teuk/mediabot_v3/master/VERSION)
-[06/08/2022 06:31:37] -> Mediabot github devel version 3.0 (20220801_111934)
-[06/08/2022 06:31:37] Mediabot is up to date
-[06/08/2022 06:31:37] Mediabot v3.0dev-20220801_111934 started in foreground with debug level 0
-[06/08/2022 06:31:37] Logged out all users
-[06/08/2022 06:31:37] Picked irc.mediabot.rules from Network Mediabot_Rules
-[06/08/2022 06:31:37] Initialize Hailo
-[06/08/2022 06:31:37] Connection nick : mediabot
-[06/08/2022 06:31:37] Trying to connect to irc.mediabot.rules:6667 (pass : none defined)
-[06/08/2022 06:31:37] *** Looking up your hostname
-[06/08/2022 06:31:37] *** Checking Ident
-[06/08/2022 06:31:37] *** Found your hostname
-[06/08/2022 06:31:37] *** Got ident response
-[06/08/2022 06:31:37] on_login() Connected to irc server irc.mediabot.rules
-[06/08/2022 06:31:37] Checking timers to set at startup
-[06/08/2022 06:31:37] No timer to set at startup
-[06/08/2022 06:31:37] on_login() Setting user mode +i
-[06/08/2022 06:31:37] Trying to join #mediabot
-[06/08/2022 06:31:37] No channel to auto join
-[06/08/2022 06:31:37] -irc.mediabot.rules- Highest connection count: 2 (2 clients)
-[06/08/2022 06:31:37] -irc.mediabot.rules- on 1 ca 1(4) ft 10(10) tr
+## What Mediabot can do
 
-```
+Depending on configuration and enabled features, Mediabot can handle:
 
-And you should see the bot join on #mediabot console channel
+- IRC administration and moderation
+- user and hostmask management
+- channel registration and channel settings
+- database-backed public commands
+- analytics and activity/statistics helpers
+- URL title handling
+- media helpers (YouTube, TMDB, music/radio-related helpers)
+- timers and runtime administration
+- partyline-based remote administration
+- various utility and conversational commands
 
-```
+The exact command set is documented in the command pages of this wiki.
 
-[06:30:25] * Now talking in #mediabot
-[06:31:39] * Joins: mediabot (mediabot@mediabot.mediabot.rules)
+---
 
-```
+## Recommended reading order
 
-To run the bot in daemon mode
+If you are new to the project, this is the best order:
 
-```
+1. [[Installation]]
+2. [[Configuration]]
+3. [[Public-commands]]
+4. [[Private-and-admin-commands]]
+5. [[Partyline]]
+6. [[Troubleshooting]]
+7. [[Release-and-upgrade-notes]]
 
-./mediabot.pl --conf=mediabot.conf --daemon
+---
 
-```
+## Notes for contributors and operators
 
-Always have a look at what is going on
+If you are working on the bot rather than only using it, the most useful pages after installation are:
 
-```
+- [[Testing]]
+- [[Database-model]]
+- [[Troubleshooting]]
+- [[Release-and-upgrade-notes]]
 
-tail -40f mediabot.log
+These pages are especially important when preparing a new release or validating the bot on a fresh system.
 
-```
+---
 
-DON'T FORGET TO REMOVE SUDO RIGHTS, THIS IS IMPORTANT !
+## Project philosophy for 3.1 and beyond
 
-```
+The goal is not just to keep adding features.
 
-sudo rm -fv /etc/sudoers.d/mediabot
+The goal is to make Mediabot:
+- installable on a fresh system
+- maintainable
+- understandable
+- documented
+- releasable without guesswork
 
-```
+That is why this wiki is being rebuilt around the real code and the real install/release workflow.
 
-Have a look at your configuration file : https://github.com/teuk/mediabot_v3/wiki/1-%C2%B7-Configuration
+---
+
+## Next step
+
+If you are here to install Mediabot, go directly to:
+
+**[[Installation]]**
