@@ -33,6 +33,61 @@ The bot then uses that path as its main runtime configuration source.
 
 ---
 
+## Example `mediabot.conf`
+
+Below is a simplified example of a typical `mediabot.conf` layout.
+
+```ini
+[main]
+MAIN_BOT_NICK=mediabotv3
+MAIN_BOT_USER=mediabot
+MAIN_BOT_REALNAME=Mediabot v3
+MAIN_PROG_DEBUG=4
+MAIN_PROG_LOGFILE=/home/mediabot/mediabot_v3/mediabot.log
+MAIN_PROG_PIDFILE=/home/mediabot/mediabot_v3/mediabot.pid
+MAIN_PROG_DAEMON=0
+MAIN_PROG_LIVE=1
+MAIN_COMMAND_CHAR=m
+
+[mysql]
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_DBNAME=mediabot
+MYSQL_USER=mediabot
+MYSQL_PASS=change_me
+
+[partyline]
+PARTYLINE_PORT=23456
+
+[network]
+NETWORK_NAME=Radiocapsule
+
+[bot]
+BOT_NICK=mediabotv3
+BOT_MODES=+i
+
+[urltitle]
+CHROMIUM_BIN=/usr/bin/chromium
+
+[paths]
+BOT_ROOT=/home/mediabot/mediabot_v3
+```
+
+### Notes about this example
+
+- `MAIN_COMMAND_CHAR` is the public command prefix used in channels.
+- `MAIN_PROG_DEBUG` controls the bot debug level.
+- `MAIN_PROG_LOGFILE` and `MAIN_PROG_PIDFILE` should point to writable paths.
+- DB settings must match the MariaDB/MySQL user created during `./configure`.
+- `PARTYLINE_PORT` enables the Partyline admin interface.
+- `NETWORK_NAME` is important because actual server selection may also depend on database state.
+- `CHROMIUM_BIN` is useful for modern URL-title extraction paths.
+
+This example is intentionally short.
+It is meant to show the **shape** of a working configuration, not to replace your real file line for line.
+
+---
+
 ## How the bot uses configuration
 
 Mediabot does not rely only on `mediabot.conf`.
