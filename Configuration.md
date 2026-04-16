@@ -1,16 +1,16 @@
 # Configuration
 
-This page documents the main configuration model used by Mediabot.
+This page documents the configuration model used by Mediabot.
 
-It focuses on the parts that matter most in real operation:
+It focuses on the settings that matter most in real operation:
 - where the configuration lives
 - how the bot reads it
-- what the critical settings are
-- how configuration interacts with database state
-- what runtime/admin implications some settings have
+- which sections are important
+- what each major key is used for
+- how file-based configuration interacts with database state
 
-This page is not meant to be a blind dump of every possible key.
-The goal is to explain the **operational logic** of the configuration.
+This page is not meant to blindly mirror every historical key forever.
+The goal is to explain the **real operational role** of the configuration.
 
 ---
 
@@ -27,64 +27,306 @@ Its exact path depends on how you installed the bot.
 During `./configure`, you are asked where the config file should be written.
 The bot then uses that path as its main runtime configuration source.
 
-### Typical examples
-- `/home/mediabot/mediabot_v3/mediabot.conf`
-- a custom path chosen during installation
+### Typical example
+```text
+/home/mediabot/mediabot_v3/mediabot.conf
+```
 
 ---
 
 ## Example `mediabot.conf`
 
-Below is a simplified example of a typical `mediabot.conf` layout.
+Below is a realistic example based on an actual Mediabot configuration layout.
+
+**All credentials and secrets have been masked.**
 
 ```ini
-[main]
-MAIN_BOT_NICK=mediabotv3
-MAIN_BOT_USER=mediabot
-MAIN_BOT_REALNAME=Mediabot v3
-MAIN_PROG_DEBUG=4
-MAIN_PROG_LOGFILE=/home/mediabot/mediabot_v3/mediabot.log
-MAIN_PROG_PIDFILE=/home/mediabot/mediabot_v3/mediabot.pid
-MAIN_PROG_DAEMON=0
-MAIN_PROG_LIVE=1
-MAIN_COMMAND_CHAR=m
+; Config::Simple 4.58
+; Fri Apr 10 14:08:12 2026
+
+[connection]
+CONN_SERVER_NETWORK=Radiocapsule
+CONN_NICK=mediabot
+CONN_USERMODE=+iw
+CONN_NETWORK_TYPE=1
+CONN_IRCNAME=mediabotv3
+CONN_NICK_ALTERNATE=mediabotv3_
+CONN_USERNAME=mediabot
+CONN_PASS=**********
 
 [mysql]
-MYSQL_HOST=localhost
-MYSQL_PORT=3306
-MYSQL_DBNAME=mediabot
-MYSQL_USER=mediabot
-MYSQL_PASS=change_me
+MAIN_PROG_DBHOST=localhost
+MAIN_PROG_DBPASS=**********
+MAIN_PROG_DBUSER=**********
+MAIN_PROG_DDBNAME=**********
+MAIN_PROG_DBPORT=3306
 
-[partyline]
+[radio]
+RADIO_PUB=900
+RADIO_PORT=8000
+RADIO_SOURCE=0
+YOUTUBEDL_INCOMING=/home/mediabot/mediabot_v3/mp3
+LIQUIDSOAP_PLAYLIST=plglob(dot)m3u
+RADIO_ADMINPASS=**********
+LIQUIDSOAP_TELNET_PORT=1234
+RADIO_HOSTNAME=myradio.com
+YTDLP_PATH=/usr/local/bin/yt-dlp
+LIQUIDSOAP_TELNET_HOST=localhost
+RADIO_URL=radio.mp3
+RADIO_JSON=status-json.xsl
+
+[tmdb]
+API_KEY=**********
+
+[hailo]
+HAILO_LEARN_MIN_WORDS=3
+HAILO_LEARN_MAX_WORDS=20
+
+[fortnite]
+API_KEY=**********
+
+[main]
+MAIN_PROG_NAME=Mediabot
+MAIN_SQL_FLOOD_PROTECT_DURATION=120
 PARTYLINE_PORT=23456
+MAIN_PROG_CMD_CHAR=#
+MAIN_PROG_LIVE=1
+MAIN_PROG_URL=http://www.domain.tld/mediabot
+MAIN_PROG_INITIAL_TRIGGER=1
+MAIN_PROG_BIRTHDATE=1556692931
+NICK_TRIGGER=1
+MAIN_LOG_FILE=/home/mediabot/mediabot_v3/mediabot.log
+MAIN_SQL_FLOOD_PROTECT_COUNT=10
+MAIN_PID_FILE=/home/mediabot/mediabot_v3/mediabot.pid
+RANDOM_QUOTE=5400
+MAIN_PROG_DEBUG=4
+MAIN_PROG_MAXLEN=400
+MAIN_PROG_TZ=America/New_York
+MAIN_PROG_NAME_LOWER=mediabot
+MAIN_PROG_QUIT_MSG=So long and thanks for all the fish !
+YOUTUBE_APIKEY=**********
 
-[network]
-NETWORK_NAME=Radiocapsule
+[undernet]
+UNET_CSERVICE_PASSWORD=**********
+UNET_CSERVICE_USERNAME=mediabot
+UNET_CSERVICE_LOGIN=x@channels.undernet.org
+UNET_CSERVICE_HOSTMASK=users.undernet.org
 
-[bot]
-BOT_NICK=mediabotv3
-BOT_MODES=+i
-
-[urltitle]
-CHROMIUM_BIN=/usr/bin/chromium
-
-[paths]
-BOT_ROOT=/home/mediabot/mediabot_v3
+[openai]
+API_KEY=**********
 ```
 
-### Notes about this example
+---
 
-- `MAIN_COMMAND_CHAR` is the public command prefix used in channels.
-- `MAIN_PROG_DEBUG` controls the bot debug level.
-- `MAIN_PROG_LOGFILE` and `MAIN_PROG_PIDFILE` should point to writable paths.
-- DB settings must match the MariaDB/MySQL user created during `./configure`.
-- `PARTYLINE_PORT` enables the Partyline admin interface.
-- `NETWORK_NAME` is important because actual server selection may also depend on database state.
-- `CHROMIUM_BIN` is useful for modern URL-title extraction paths.
+## What the main sections are used for
 
-This example is intentionally short.
-It is meant to show the **shape** of a working configuration, not to replace your real file line for line.
+## `[connection]`
+This section controls the bot's IRC identity and connection defaults.
+
+### Key fields
+- `CONN_SERVER_NETWORK`  
+  Logical network name used by the bot. This matters because the final server choice may also depend on database state.
+- `CONN_NICK`  
+  Primary IRC nickname the bot will try to use.
+- `CONN_NICK_ALTERNATE`  
+  Fallback nickname if the primary nick is unavailable.
+- `CONN_USERNAME`  
+  IRC username/ident value.
+- `CONN_IRCNAME`  
+  IRC realname/gecos string.
+- `CONN_USERMODE`  
+  User modes set after connecting, for example `+iw`.
+- `CONN_PASS`  
+  Server password / connection password if required by the target IRC network.
+- `CONN_NETWORK_TYPE`  
+  Network-type selector used internally by the bot.
+
+### Operational note
+The bot does not always behave as if the final server were a fixed hardcoded string from the config file alone.  
+In practice, network/server behavior can also involve database state and restart/jump overrides.
+
+---
+
+## `[mysql]`
+This section controls the database connection used by the bot.
+
+### Key fields
+- `MAIN_PROG_DBHOST`  
+  Database hostname.
+- `MAIN_PROG_DBPORT`  
+  Database port, usually `3306`.
+- `MAIN_PROG_DBUSER`  
+  Database username.
+- `MAIN_PROG_DBPASS`  
+  Database password.
+- `MAIN_PROG_DDBNAME`  
+  Database name.
+
+### Operational note
+If these values are wrong, the bot may:
+- fail at startup
+- lose auth/user/channel functionality
+- behave strangely for command- and DB-backed features
+
+Always verify that `mediabot.conf` matches the actual MariaDB/MySQL user and database created during `./configure`.
+
+---
+
+## `[radio]`
+This section contains radio/media-related settings used by deployments that integrate Mediabot with streaming/media workflows.
+
+### Key fields
+- `RADIO_PUB`  
+  Radio publication interval or publication-related runtime value.
+- `RADIO_PORT`  
+  Radio service port.
+- `RADIO_SOURCE`  
+  Source selector/flag used by the radio logic.
+- `RADIO_HOSTNAME`  
+  Hostname used for radio integration.
+- `RADIO_URL`  
+  Radio endpoint/path.
+- `RADIO_JSON`  
+  JSON/status endpoint path.
+- `RADIO_ADMINPASS`  
+  Administrative password for radio-side control.
+- `YOUTUBEDL_INCOMING`  
+  Directory used for incoming downloaded media.
+- `YTDLP_PATH`  
+  Path to `yt-dlp`.
+- `LIQUIDSOAP_PLAYLIST`  
+  Playlist file or pattern used by Liquidsoap.
+- `LIQUIDSOAP_TELNET_HOST` / `LIQUIDSOAP_TELNET_PORT`  
+  Telnet endpoint for Liquidsoap control.
+
+### Operational note
+If your deployment does not actively use radio/media features, many of these settings are less important day to day.
+If it does, they become central and should be validated carefully.
+
+---
+
+## `[tmdb]`
+This section stores the TMDB API key used by TMDB-related commands.
+
+### Key fields
+- `API_KEY`  
+  TMDB API key.
+
+### Operational note
+If TMDB commands do not work, this is one of the first things to verify.
+
+---
+
+## `[hailo]`
+This section controls Hailo learning behavior.
+
+### Key fields
+- `HAILO_LEARN_MIN_WORDS`  
+  Minimum word count for learning input.
+- `HAILO_LEARN_MAX_WORDS`  
+  Maximum word count for learning input.
+
+### Operational note
+Even with correct config values, Hailo still depends on the Perl module being correctly installed and visible at runtime.
+
+---
+
+## `[fortnite]`
+This section stores the API key for Fortnite-related features.
+
+### Key fields
+- `API_KEY`  
+  Fortnite API key.
+
+### Operational note
+Only relevant if your deployment actually uses these features.
+
+---
+
+## `[main]`
+This is one of the most important sections in the whole configuration.
+
+### Key fields
+- `MAIN_PROG_NAME`  
+  Human-readable program name.
+- `MAIN_PROG_NAME_LOWER`  
+  Lowercase/internal-friendly version of the program name.
+- `MAIN_PROG_CMD_CHAR`  
+  Public command prefix used in channels.
+- `MAIN_PROG_DEBUG`  
+  Debug level.
+- `MAIN_PROG_LIVE`  
+  Live/logging/runtime display behavior flag.
+- `MAIN_LOG_FILE`  
+  Path to the main logfile.
+- `MAIN_PID_FILE`  
+  Path to the PID file.
+- `MAIN_PROG_QUIT_MSG`  
+  Default quit message.
+- `MAIN_PROG_URL`  
+  Project/bot URL reference.
+- `MAIN_PROG_MAXLEN`  
+  Maximum output length control.
+- `MAIN_PROG_TZ`  
+  Main timezone used by the bot.
+- `MAIN_PROG_BIRTHDATE`  
+  Bot birthdate or creation timestamp value used internally.
+- `MAIN_PROG_INITIAL_TRIGGER`  
+  Trigger-related startup behavior flag.
+- `NICK_TRIGGER`  
+  Nick-trigger behavior flag.
+- `PARTYLINE_PORT`  
+  TCP port used by the Partyline admin interface.
+- `MAIN_SQL_FLOOD_PROTECT_COUNT`  
+  Flood protection threshold.
+- `MAIN_SQL_FLOOD_PROTECT_DURATION`  
+  Flood protection duration window.
+- `RANDOM_QUOTE`  
+  Random quote timing/behavior value.
+- `YOUTUBE_APIKEY`  
+  API key used by YouTube-related functionality.
+
+### Operational note
+If you only review one section after installation, review `[main]`.
+
+This section directly affects:
+- command prefix
+- debug/logging
+- Partyline availability
+- runtime behavior
+- anti-flood behavior
+- some public-facing command capabilities
+
+---
+
+## `[undernet]`
+This section contains Undernet/X service-related settings.
+
+### Key fields
+- `UNET_CSERVICE_USERNAME`  
+  Username used for CService authentication.
+- `UNET_CSERVICE_PASSWORD`  
+  Password used for CService authentication.
+- `UNET_CSERVICE_LOGIN`  
+  Login service target, e.g. `x@channels.undernet.org`.
+- `UNET_CSERVICE_HOSTMASK`  
+  Hostmask reference for the service.
+
+### Operational note
+Only relevant for deployments using this specific service/network workflow.
+
+---
+
+## `[openai]`
+This section stores the API key for OpenAI-backed features.
+
+### Key fields
+- `API_KEY`  
+  OpenAI API key.
+
+### Operational note
+If OpenAI-backed functionality is enabled in your deployment, this section is critical.
+If not, it can remain unused.
 
 ---
 
@@ -104,9 +346,9 @@ The config file usually provides:
 - local runtime settings
 - DB connection settings
 - debug/logging settings
-- some behavior flags
 - partyline port
 - bot identity defaults
+- API keys and integration paths
 
 The database usually provides:
 - users
@@ -142,12 +384,6 @@ The most important configuration areas are:
 
 The bot needs working DB credentials to start properly.
 
-Typical DB-related configuration includes:
-- database host
-- database name
-- database user
-- database password
-
 ### What to verify
 After installation, confirm that:
 - the DB exists
@@ -164,10 +400,7 @@ After installation, confirm that:
 
 # Bot identity and nickname
 
-The bot also has identity-related configuration such as:
-- bot nickname
-- username / IRC identity defaults
-- sometimes mode or connection-related defaults
+The bot identity comes mainly from the `[connection]` section.
 
 ### Important note
 The configured nick is not always the whole story.
@@ -218,18 +451,13 @@ then verify:
 
 Debug/logging settings are critical for real operation.
 
-Typical things controlled here:
+### Typical things controlled here
 - logfile path
 - debug level
-- possibly live/progress logging behavior
-
-### Typical debug levels
-You should document the levels actually used in your deployment, but in practice a higher level means:
-- more diagnostic detail
-- more visibility into auth/runtime/URL-title/nicklist flows
+- live/progress display behavior
 
 ### Operational advice
-- low debug level for normal production use
+- use a low or moderate debug level for normal production use
 - raise debug temporarily when reproducing a problem
 - use `rehash` or admin commands where supported to reload logger/debug state
 
