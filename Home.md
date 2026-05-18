@@ -160,3 +160,11 @@ That is why this wiki is being rebuilt around the real code and the real install
 If you are here to install Mediabot, go directly to:
 
 **[[Installation]]**
+
+## Command documentation
+
+- [Public commands](Public-commands)
+- [Private and admin commands](Private-and-admin-commands)
+- [Command level index](Command-level-index)
+- [Command documentation audit](Command-documentation-audit)
+

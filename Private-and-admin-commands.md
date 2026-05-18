@@ -1,926 +1,143 @@
 # Private and admin commands
 
-This page documents the main **private-message and admin-oriented commands** exposed by Mediabot.
-
-These commands are typically used:
-- in private message to the bot
-- by authenticated users
-- by operators, Masters, or Owners
-- for administration, maintenance, diagnostics, and runtime control
-
-Some of these commands may also exist in public/channel form, but this page focuses on their **private/admin usage**.
-
-For examples below, the command prefix is shown as:
-
-```text
-m
-```
-
-Replace it with the actual command prefix configured on your bot if different.
-
----
-
-## Important notes
-
-- Many commands on this page are **privileged commands**.
-- Access depends on the bot’s user/level model.
-- Some commands are operationally sensitive and should only be used by trusted accounts.
-- Some commands affect:
-  - database state
-  - runtime state
-  - channel state
-  - command dispatch
-  - bot lifecycle
-
-This page should be read as an operator/admin guide, not as an ordinary end-user command list.
-
----
-
-# Authentication and identity
-
-## `login`
-Authenticate to the bot in private message.
-
-### Example
-```text
-login teuk mysecretpassword
-```
-
-### Typical use
-Use this to authenticate as a known bot user before using privileged private commands.
-
-### Notes
-This is one of the most important commands in the private/admin flow.
-
----
-
-## `logout`
-Log out the current authenticated session.
-
-### Example
-```text
-logout
-```
-
-### Typical use
-Use this when you want to explicitly end the authenticated state of the current IRC session.
-
----
-
-## `pass`
-Change or set a password.
-
-### Example
-```text
-pass newpassword
-```
-
-### Typical use
-Used for password management.
-
-### Warning
-This is a sensitive command.
-Document the exact syntax and usage policy used on your deployment.
-
----
-
-## `ident`
-Identity/auth-related helper command.
-
-### Example
-```text
-ident
-```
-
-### Notes
-Its exact behavior should be documented according to the current implementation on your bot.
-
----
-
-## `whoami`
-Show the currently identified/authenticated user.
-
-### Example
-```text
-whoami
-```
-
-### Typical use
-Useful for checking the identity the bot currently associates with your session.
-
----
-
-## `auth`
-Authentication-related helper command.
-
-### Example
-```text
-auth
-```
-
-### Notes
-This command should be documented according to its exact local behavior and output.
-
----
-
-## `verify`
-Verification-related helper command.
-
-### Example
-```text
-verify
-```
-
-### Typical use
-Used to inspect verification/auth state depending on implementation.
-
----
-
-## `access`
-Inspect access/privilege state.
-
-### Example
-```text
-access teuk #channel
-```
-
-### Typical use
-Useful for checking which level or rights a user has in a given context.
-
----
-
-## `register`
-Registration/setup-related command.
-
-### Example
-```text
-register
-```
-
-### Notes
-This command has been part of recent fresh-install validation scenarios and should be documented according to the exact registration flow used by the bot.
-
----
-
-# Runtime and lifecycle administration
-
-## `status`
-Show bot/runtime status in private/admin context.
-
-### Example
-```text
-status
-```
-
-### Notes
-This may expose more useful operational information than the public version.
-
----
-
-## `debug`
-Show or change debug level.
-
-### Example
-```text
-debug
-debug 4
-```
-
-### Typical use
-Useful when troubleshooting runtime problems or validating new behavior.
-
-### Warning
-Should be restricted to trusted operator/admin accounts.
-
----
-
-## `rehash`
-Reload configuration and runtime state.
-
-### Example
-```text
-rehash
-```
-
-### Typical use
-Use this after changing config/runtime-sensitive state without fully restarting the bot.
-
-### Notes
-This command was hardened significantly during the 3.1 cycle.
-
----
-
-## `update`
-Update-related admin command.
-
-### Example
-```text
-update
-```
-
-### Notes
-Document exact behavior according to your deployment and workflow.
-
----
-
-## `die`
-Terminate the bot.
-
-### Example
-```text
-die brb
-```
-
-### Warning
-Dangerous command.
-This should be treated as an Owner-level command unless your local policy explicitly differs.
-
----
-
-## `nick`
-Change the bot nickname.
-
-### Example
-```text
-nick mediabotv3
-```
-
----
-
-## `join`
-Make the bot join a channel.
-
-### Example
-```text
-join #testchan
-```
-
----
-
-## `part`
-Make the bot part a channel.
-
-### Example
-```text
-part #testchan
-```
-
----
-
-## `topic`
-Set or change a channel topic.
-
-### Example
-```text
-topic #channel New topic here
-```
-
-### Notes
-Document the exact syntax expected by your implementation.
-
----
-
-## `msg`
-Send a private message.
-
-### Example
-```text
-msg nick hello
-```
-
----
-
-## `say`
-Make the bot speak in a channel.
-
-### Example
-```text
-say #channel hello from admin
-```
-
----
-
-## `act`
-Send an IRC action.
-
-### Example
-```text
-act #channel waves
-```
-
----
-
-## `raw`
-Send a raw IRC command.
-
-### Example
-```text
-raw MODE #channel +m
-```
-
-### Warning
-This is a powerful and potentially dangerous command.
-It should be treated as Owner-only.
-
----
-
-## `dump`
-Dump internal state or diagnostics.
-
-### Example
-```text
-dump
-```
-
-### Notes
-Document according to what your current implementation returns.
-
----
-
-# Timers
-
-## `addtimer`
-Add a timer.
-
-### Example
-```text
-addtimer mytimer 60 somecommand
-```
-
-### Typical use
-Create a recurring or delayed bot-side timer depending on implementation.
-
----
-
-## `remtimer`
-Remove a timer.
-
-### Example
-```text
-remtimer mytimer
-```
-
----
-
-## `timers`
-List configured timers.
-
-### Example
-```text
-timers
-```
-
-### Typical use
-Useful for runtime/admin inspection.
-
----
-
-# User management
-
-## `adduser`
-Add a bot user.
-
-### Example
-```text
-adduser teuk Master
-```
-
-### Warning
-Core administrative command.
-
----
-
-## `deluser`
-Delete a bot user.
-
-### Example
-```text
-deluser teuk
-```
-
----
-
-## `users`
-List bot users.
-
-### Example
-```text
-users
-```
-
----
-
-## `userinfo`
-Show detailed information about a bot user.
-
-### Example
-```text
-userinfo teuk
-```
-
----
-
-## `addhost`
-Add a hostmask to a bot user.
-
-### Example
-```text
-addhost teuk *teuk@teuk.org
-```
-
-### Typical use
-Important for auth/autologin workflows.
-
----
-
-## `moduser`
-Modify a bot user.
-
-### Example
-```text
-moduser teuk ...
-```
-
-### Notes
-Document the exact syntax used by your implementation.
-
----
-
-# Channel management
-
-## `addchan`
-Add a channel to bot management.
-
-### Example
-```text
-addchan #testchan
-```
-
----
-
-## `purge`
-Purge/remove a channel from active management.
-
-### Example
-```text
-purge #testchan
-```
-
-### Warning
-Sensitive channel-management command.
-
----
-
-## `chanset`
-Set or inspect channel settings.
-
-### Example
-```text
-chanset #channel UrlTitle on
-```
-
-### Typical use
-This is one of the central channel configuration commands.
-
----
-
-## `chaninfo`
-Show information about a managed channel.
-
-### Example
-```text
-chaninfo #channel
-```
-
----
-
-## `chanlist`
-List managed channels.
-
-### Example
-```text
-chanlist
-```
-
----
-
-## `cstat`
-Show channel status.
-
-### Example
-```text
-cstat #channel
-```
-
-### Notes
-Document the exact semantics/output used by your bot.
-
----
-
-# Command and database-backed command management
-
-## `showcommands`
-List available commands.
-
-### Example
-```text
-showcommands
-```
-
----
-
-## `addcmd`
-Add a database-backed public command.
-
-### Example
-```text
-addcmd ...
-```
-
-### Warning
-Should be documented carefully because it changes the bot’s available command set.
-
----
-
-## `remcmd`
-Remove a database-backed command.
-
-### Example
-```text
-remcmd command
-```
-
----
-
-## `modcmd`
-Modify a database-backed command.
-
-### Example
-```text
-modcmd ...
-```
-
----
-
-## `mvcmd`
-Move or rename a command.
-
-### Example
-```text
-mvcmd oldcommand newcommand
-```
-
-### Notes
-Document exact syntax from implementation.
-
----
-
-## `chowncmd`
-Change ownership of a command.
-
-### Example
-```text
-chowncmd command teuk
-```
-
----
-
-## `showcmd`
-Show details for a command.
-
-### Example
-```text
-showcmd command
-```
-
----
-
-## `holdcmd`
-Disable/hold a command.
-
-### Example
-```text
-holdcmd command
-```
-
-### Notes
-This command depends on the active/inactive state handling of `PUBLIC_COMMANDS`.
-
----
-
-## `addcatcmd`
-Add a command category.
-
-### Example
-```text
-addcatcmd mycategory
-```
-
----
-
-## `chcatcmd`
-Change a command category.
-
-### Example
-```text
-chcatcmd command mycategory
-```
-
----
-
-# Moderation and safety-related commands
-
-## `ignores`
-List ignores.
-
-### Example
-```text
-ignores #channel
-```
-
----
-
-## `ignore`
-Add an ignore.
-
-### Example
-```text
-ignore #channel *!*@host
-```
-
----
-
-## `unignore`
-Remove an ignore.
-
-### Example
-```text
-unignore #channel *!*@host
-```
-
----
-
-## `addbadword`
-Add a badword filter entry.
-
-### Example
-```text
-addbadword #channel spamword
-```
-
----
-
-## `rembadword`
-Remove a badword filter entry.
-
-### Example
-```text
-rembadword #channel spamword
-```
-
----
-
-## `addresponder`
-Add a responder entry.
-
-### Example
-```text
-addresponder #channel trigger answer
-```
-
----
-
-## `delresponder`
-Delete a responder entry.
-
-### Example
-```text
-delresponder id
-```
-
----
-
-# Analytics and inspection
-
-## `countcmd`
-Count command usage.
-
-### Example
-```text
-countcmd
-```
-
----
-
-## `topcmd`
-Show top-used commands.
-
-### Example
-```text
-topcmd
-```
-
----
-
-## `popcmd`
-Show popular command information.
-
-### Example
-```text
-popcmd
-```
-
----
-
-## `searchcmd`
-Search commands.
-
-### Example
-```text
-searchcmd weather
-```
-
----
-
-## `lastcmd`
-Show the last executed commands.
-
-### Example
-```text
-lastcmd
-```
-
----
-
-## `owncmd`
-Show commands owned by a user.
-
-### Example
-```text
-owncmd teuk
-```
-
----
-
-## `topsay`
-Show top sayings/statistics.
-
-### Example
-```text
-topsay
-```
-
----
-
-## `chanstatlines`
-Show channel statistics lines.
-
-### Example
-```text
-chanstatlines #channel
-```
-
----
-
-## `whotalk`
-Show who talks in a channel.
-
-### Example
-```text
-whotalk #channel
-```
-
----
-
-## `whotalks`
-Variant/plural analytics command.
-
-### Example
-```text
-whotalks #channel
-```
-
-### Notes
-Document exact semantics from implementation.
-
----
-
-## `checkhostchan`
-Check hostmask information in a channel context.
-
-### Example
-```text
-checkhostchan nick #channel
-```
-
----
-
-## `checkhost`
-Check hostmask information.
-
-### Example
-```text
-checkhost nick
-```
-
----
-
-## `checknick`
-Check nick information.
-
-### Example
-```text
-checknick nick
-```
-
----
-
-## `greet`
-Set or inspect greet behavior.
-
-### Example
-```text
-greet nick hello there
-```
-
-### Notes
-Document according to the actual behavior of your deployment.
-
----
-
-## `lastcom`
-Show last commands or communications.
-
-### Example
-```text
-lastcom
-```
-
-### Notes
-Document exact semantics from implementation.
-
----
-
-# Radio and media administration
-
-## `song`
-Show current song in private/admin context.
-
-### Example
-```text
-song
-```
-
----
-
-## `metadata`
-Metadata-related command.
-
-### Example
-```text
-metadata
-```
-
-### Notes
-Document according to the exact implementation.
-
----
-
-## `radiopub`
-Radio publication-related control.
-
-### Example
-```text
-radiopub
-```
-
----
-
-## `play`
-Playback/radio-related command.
-
-### Example
-```text
-play
-```
-
-### Notes
-These radio-specific commands should be documented more deeply if radio remains part of the supported public feature set.
-
----
-
-# Related pages
-
-For user-facing/public channel commands, see:
-
-- [[Public-commands]]
-
-For the TCP admin interface, see:
-
-- [[Partyline]]
-
-For install/runtime context, see:
-
-- [[Installation]]
-- [[Configuration]]
-- [[Troubleshooting]]
+This page documents built-in commands that require authentication, channel privileges, admin, master or owner level.
+
+## Level summary
+
+### private
+
+Designed for private-message usage, usually related to login/password/account handling.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `ident` | `ident <login> <password>` | `private` | Legacy/private authentication helper. |
+| `login` | `login <user> <password>` | `private` | Authenticate with the bot. |
+| `logout` | `logout` | `private` | Logout from the bot. |
+| `pass` | `pass <newpass> | pass <oldpass> <newpass>` | `private` | Set first password, or change existing password with old password verification. |
+| `radiomounts` | `radiomounts` | `private` | List Icecast mounts. |
+| `radiostatus` | `radiostatus` | `private` | Show Icecast status. |
+| `register` | `register <owner> <password>` | `private` | Register the first owner account. |
+
+### authorized
+
+Requires an authenticated/authorized user, often for database-backed command management.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `addcatcmd` | `addcatcmd <category>` | `authorized` | Create a PUBLIC_COMMANDS category. |
+| `addcmd` | `addcmd <category> <command> <action>` | `authorized` | Create a dynamic command stored in PUBLIC_COMMANDS. |
+| `chcatcmd` | `chcatcmd <command> <category>` | `authorized` | Move a dynamic command to another category. |
+| `chowncmd` | `chowncmd <command> <nick>` | `authorized` | Change the owner of a dynamic PUBLIC_COMMANDS command. |
+| `countcmd` | `countcmd` | `authorized` | Count dynamic PUBLIC_COMMANDS entries. |
+| `holdcmd` | `holdcmd <command> [on | off]` | `authorized` | Put a dynamic command on hold or restore it. |
+| `lastcmd` | `lastcmd [limit]` | `authorized` | Show recently used dynamic commands. |
+| `modcmd` | `modcmd <command> <new action>` | `authorized` | Modify a dynamic PUBLIC_COMMANDS command. |
+| `mvcmd` | `mvcmd <old> <new>` | `authorized` | Rename a dynamic PUBLIC_COMMANDS command. |
+| `owncmd` | `owncmd [nick]` | `authorized` | List dynamic commands owned by a user. |
+| `popcmd` | `popcmd` | `authorized` | Show popular dynamic commands. |
+| `remcmd` | `remcmd <command>` | `authorized` | Remove a dynamic PUBLIC_COMMANDS command. |
+| `topcmd` | `topcmd` | `authorized` | Show most used dynamic commands. |
+
+### operator+
+
+Requires operator-level channel access or equivalent privileged user level.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `act` | `act #channel <text>` | `operator+` | Send an IRC action to a channel through the bot. |
+| `ban` | `ban #channel <mask | nick> [duration]` | `operator+` | Ban a mask or nick on a channel. |
+| `bans` | `bans #channel` | `operator+` | List known bans for a channel. |
+| `deop` | `deop #channel [nick]` | `operator+` | Remove operator status on a channel. |
+| `devoice` | `devoice #channel [nick]` | `operator+` | Remove voice status on a channel. |
+| `invite` | `invite #channel <nick>` | `operator+` | Invite a nick to a channel. |
+| `kb` | `kb #channel <nick> [reason]` | `operator+` | Alias for kickban. |
+| `kick` | `kick #channel <nick> [reason]` | `operator+` | Kick a user from a channel. |
+| `kickban` | `kickban #channel <nick> [reason]` | `operator+` | Kick and ban a user from a channel. |
+| `op` | `op #channel [nick]` | `operator+` | Give operator status on a channel. |
+| `unban` | `unban #channel <mask | id>` | `operator+` | Remove a ban from a channel. |
+| `voice` | `voice #channel [nick]` | `operator+` | Give voice on a channel. |
+
+### channel admin
+
+Requires channel-admin rights for the target channel.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `add` | `add #channel <nick> <level>` | `channel admin` | Add or update a user access level on a channel. |
+| `addbadword` | `addbadword #channel <word>` | `channel admin` | Add a badword filter entry for a channel. |
+| `antifloodset` | `antifloodset #channel <key> <value>` | `channel admin` | Adjust anti-flood settings for a channel. |
+| `chanset` | `chanset #channel <setting> <value>` | `channel admin` | Change a channel setting. |
+| `del` | `del #channel <nick>` | `channel admin` | Remove a user from channel access. |
+| `rembadword` | `rembadword #channel <word>` | `channel admin` | Remove a badword filter entry. |
+| `tmdblangset` | `tmdblangset #channel <lang>` | `channel admin` | Set TMDB language for a channel. |
+
+### admin
+
+Requires bot admin rights.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `addchan` | `addchan #channel` | `admin` | Add a channel to the bot configuration. |
+| `addhost` | `addhost <nick> <hostmask>` | `admin` | Add a hostmask to a known user. |
+| `addresponder` | `addresponder <trigger> <response>` | `admin` | Add an automatic responder. |
+| `addtimer` | `addtimer <name> <seconds> <command>` | `admin` | Add a bot timer. |
+| `adduser` | `adduser <nick> <level>` | `admin` | Create a bot user. |
+| `checkhost` | `checkhost <hostmask>` | `admin` | Search users matching a hostmask. |
+| `checkhostchan` | `checkhostchan #channel <hostmask>` | `admin` | Search channel users matching a hostmask. |
+| `checknick` | `checknick <nick>` | `admin` | Search known hostmasks for a nick. |
+| `delresponder` | `delresponder <trigger>` | `admin` | Remove an automatic responder. |
+| `deluser` | `deluser <nick>` | `admin` | Delete a bot user. |
+| `echo` | `echo <text>` | `admin` | Echo text for debugging. |
+| `hailo_chatter` | `hailo_chatter [on | off]` | `admin` | Control Hailo chatter behavior. |
+| `hailo_ignore` | `hailo_ignore <nick>` | `admin` | Ignore a nick for Hailo learning or replies. |
+| `hailo_status` | `hailo_status` | `admin` | Show Hailo status. |
+| `hailo_unignore` | `hailo_unignore <nick>` | `admin` | Remove a nick from the Hailo ignore list. |
+| `ignore` | `ignore <nick | mask>` | `admin` | Add an ignore entry. |
+| `ignores` | `ignores` | `admin` | List ignore entries. |
+| `join` | `join #channel` | `admin` | Make the bot join a channel. |
+| `modinfo` | `modinfo <nick>` | `admin` | Show moderation information about a user. |
+| `moduser` | `moduser <nick> <field> <value>` | `admin` | Modify a bot user. |
+| `msg` | `msg <nick | #channel> <text>` | `admin` | Send a message through the bot. |
+| `nick` | `nick <newnick>` | `admin` | Change the bot nickname. |
+| `part` | `part #channel [reason]` | `admin` | Make the bot leave a channel. |
+| `purge` | `purge #channel` | `admin` | Purge or reset channel runtime information. |
+| `qlog` | `qlog #channel <query>` | `admin` | Search channel logs. |
+| `remtimer` | `remtimer <name>` | `admin` | Remove a bot timer. |
+| `say` | `say #channel <text>` | `admin` | Send a channel message through the bot. |
+| `status` | `status` | `admin` | Show bot runtime status. |
+| `timers` | `timers` | `admin` | List bot timers. |
+| `unignore` | `unignore <nick | mask>` | `admin` | Remove an ignore entry. |
+| `userinfo` | `userinfo <nick>` | `admin` | Show information about a user. |
+| `users` | `users` | `admin` | List or count known users. |
+
+### master
+
+Requires Master-level access. Treat as sensitive.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `debug` | `debug <level>` | `master` | Change or display debug verbosity. |
+| `die` | `die [reason]` | `master` | Ask the bot to quit. |
+| `dump` | `dump` | `master` | Dump internal debug information. |
+| `exec` | `exec <command>` | `master` | Execute a shell command. Dangerous and admin-only. |
+| `rehash` | `rehash` | `master` | Reload bot configuration. |
+| `update` | `update` | `master` | Disabled IRC update command. Use the deploy script manually. |
+| `karmareset` | `karmareset <nick>` | `master` | Reset a nick's karma to 0 on this channel. |
+| `pollstop` | `pollstop` | `master` | Close the active poll. |
+
+### owner
+
+Requires Owner-level access. Treat as highly sensitive.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `openai` | `openai help` | `owner` | Show and change safe OpenAI/tellme runtime settings. |
+| `alias` | `alias <alias> <command>` | `owner` | Create or manage IRC command aliases (alias list, alias del <alias>). |
+
+### private/admin
+
+Private/admin operational command.
+
+| Command | Syntax | Level | Description |
+|---|---|---:|---|
+| `topic` | `topic #channel <topic>` | `private/admin` | Change the topic of a channel. |
