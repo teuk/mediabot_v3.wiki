@@ -437,12 +437,32 @@ depending on the instance.
 
 ## 14. Register and login
 
-The exact workflow depends on your bot/user setup, but a typical validation sequence is:
+When the bot has joined the IRC server, the first registration/login steps must be done in private message to the bot.
+
+Example with a bot nick named `mediabot`:
 
 ```text
-<prefix>register <password>
-<prefix>login <password>
+/msg mediabot register <user> <password>
+/msg mediabot login <user> <password>
+```
+
+Then verify the authenticated identity with the normal command prefix:
+
+```text
 <prefix>whoami
+```
+
+Example:
+
+```text
+m whoami
+```
+
+or, depending on the instance prefix:
+
+```text
+!whoami
+.whoami
 ```
 
 Then verify privileged commands according to your level.
