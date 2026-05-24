@@ -35,16 +35,19 @@ A clean install should follow this order:
 1. create the Unix user;
 2. install system dependencies;
 3. clone the repository;
-4. create `mediabot.conf` from `mediabot.sample.conf`;
-5. create/load the database schema;
-6. run configuration checks;
-7. run syntax checks;
-8. run static tests;
-9. run live tests when possible;
-10. start the bot in foreground;
-11. register/login and validate Partyline.
+4. run the project `./configure` script;
+5. let `./configure` create/recreate the fresh database when asked;
+6. review the generated `mediabot.conf`;
+7. run configuration and schema checks;
+8. run syntax checks;
+9. run static tests;
+10. run live tests when possible;
+11. start the bot in foreground;
+12. register/login and validate Partyline.
 
-Do not skip validation. Mediabot has many optional features, and a silent missing dependency can show up later as a runtime bug.
+Do not skip `./configure` on a fresh install. It is part of the supported installation flow and performs project-specific setup that should not be replaced by manual copy/paste steps.
+
+Do not skip validation either. Mediabot has many optional features, and a silent missing dependency can show up later as a runtime bug.
 
 ---
 
@@ -122,20 +125,48 @@ cat VERSION
 
 ---
 
-## 4. Create the configuration file
+## 4. Run the project configure script
 
-Start from the sample:
+From the project root, run:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
-cp -a mediabot.sample.conf mediabot.conf
-chmod 600 mediabot.conf
+
+./configure
 ```
 
-Edit it:
+`./configure` is the supported fresh-install entry point. It should guide the creation of:
+
+- `mediabot.conf`;
+- database connection settings;
+- required install-time choices;
+- the initial database/schema setup.
+
+Do not replace it with a manual `cp mediabot.sample.conf mediabot.conf` workflow for a normal fresh install.
+
+### About the database creation prompt
+
+During a fresh install, `./configure` may detect that the target database already exists and ask whether it should recreate it.
+
+On a **brand new installation**, this is expected if you already created an empty database or if a previous failed attempt left one behind.
+
+For a clean fresh install, answer **yes** when `./configure` asks to recreate the new Mediabot database.
+
+That lets the installer load the schema cleanly.
+
+Important:
+
+- answer **yes** only for a new/empty install database;
+- never answer yes on a production or historical database unless you deliberately want to destroy and recreate it;
+- always confirm the database name before accepting recreation.
+
+### After configure
+
+Review the generated config:
 
 ```bash
 vi mediabot.conf
+chmod 600 mediabot.conf
 ```
 
 At minimum, review:
@@ -164,7 +195,9 @@ See also:
 
 ---
 
-## 5. Create and load the database
+## 5. Database creation and schema loading
+
+For a normal fresh install, let `./configure` handle database/schema creation.
 
 The reference schema is:
 
@@ -172,11 +205,13 @@ The reference schema is:
 install/mediabot.sql
 ```
 
-For a fresh install, load the schema into an empty database.
+If `./configure` asks whether to recreate the database during a brand new install, answer yes.
 
-### Recommended interactive MariaDB flow
+### Manual database loading is fallback only
 
-As root or a MariaDB admin user:
+Use manual loading only when debugging installer behavior or performing a controlled recovery.
+
+The recommended manual MariaDB flow is:
 
 ```bash
 mysql --default-character-set=utf8mb4 -u root -p
@@ -202,7 +237,7 @@ Then quit:
 QUIT;
 ```
 
-Update `mediabot.conf` accordingly:
+Update `mediabot.conf` accordingly if you created the database manually:
 
 ```ini
 [mysql]
@@ -216,17 +251,19 @@ CHARSET_MODE=utf8mb4
 
 ### Why use `SOURCE` instead of shell redirection?
 
-Prefer the interactive `SOURCE` method because it makes the charset/session state visible and avoids ambiguity around shell stdin, terminal charset, and redirection behavior.
+When manual loading is required, prefer the interactive `SOURCE` method because it makes the charset/session state visible and avoids ambiguity around shell stdin, terminal charset, and redirection behavior.
 
 ---
 
 ## 6. Fresh install versus migrations
 
-For a **fresh install**, load:
+For a **fresh install**, the supported flow is:
 
-```text
-install/mediabot.sql
+```bash
+./configure
 ```
+
+and, when prompted for a new install database, let it recreate/load the database cleanly.
 
 Do **not** blindly apply every migration after a fresh install. The reference schema should already represent the current fresh-install state.
 
