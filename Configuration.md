@@ -16,13 +16,27 @@ This page documents the current Mediabot configuration model based on `mediabot.
 
 ## Fresh install versus existing instance
 
-For a fresh install, start from:
+For a fresh install, use the project installer:
 
 ```bash
-cp mediabot.sample.conf mediabot.conf
+cd /home/mediabot/mediabot_v3 || exit 1
+./configure
 ```
 
-Then edit `mediabot.conf` for the target bot instance.
+`./configure` is the supported entry point. It creates a minimal `mediabot.conf` and handles the initial database setup.
+
+`mediabot.sample.conf` is **not** the primary fresh-install starting point anymore. Use it as a reference to add optional or newer settings that `./configure` does not yet generate.
+
+This is especially important because the current installer may still create a minimal config while the sample documents many newer runtime keys.
+
+Recommended fresh-install flow:
+
+1. run `./configure`;
+2. let it create/recreate the new install database when prompted;
+3. review the generated `mediabot.conf`;
+4. compare it with `mediabot.sample.conf`;
+5. add missing runtime keys only when needed;
+6. run the schema checker and test suite.
 
 For an existing production instance, compare the existing `mediabot.conf` with `mediabot.sample.conf` and only add missing runtime keys. Do not overwrite local secrets or instance-specific paths.
 
