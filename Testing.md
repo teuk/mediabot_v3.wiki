@@ -40,7 +40,7 @@ perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 Then:
 
 ```bash
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 Expected final result:
@@ -135,7 +135,7 @@ Use:
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
 
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 The `-d` option chooses where logs are written.
@@ -295,7 +295,7 @@ perl t/test_live.pl --server localhost --channel '#testchan' --verbose
 Or use:
 
 ```bash
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 Then start the bot in foreground:
@@ -310,8 +310,25 @@ Validate manually:
 <prefix>help
 <prefix>version
 <prefix>uptime
-<prefix>register <password>
-<prefix>login <password>
+```
+
+For the first registration/login on the IRC server, use private messages to the bot:
+
+```text
+/msg <botnick> register <user> <password>
+/msg <botnick> login <user> <password>
+```
+
+Example with a bot named `mediabot`:
+
+```text
+/msg mediabot register teuk MyStrongPassword
+/msg mediabot login teuk MyStrongPassword
+```
+
+Then verify authentication with the normal command prefix:
+
+```text
 <prefix>whoami
 ```
 
@@ -346,7 +363,7 @@ perl t/test_commands.pl --filter '<relevant test ids>' --verbose
 Then:
 
 ```bash
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 For a command dispatch change, also run:
@@ -414,13 +431,13 @@ The current test suite covers many bugs that were found during real development,
 When using:
 
 ```bash
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 logs are written under:
 
 ```text
-/home/backupwws/mediabot_tests/
+/tmp/mediabot_tests/
 ```
 
 Typical files:
@@ -433,13 +450,13 @@ mediabot_test_live_verbose_YYYYMMDD_HHMMSS.log
 To inspect failures quickly:
 
 ```bash
-grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' /home/backupwws/mediabot_tests/mediabot_test_commands_verbose_*.log | tail -160
+grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' /tmp/mediabot_tests/mediabot_test_commands_verbose_*.log | tail -160
 ```
 
 For live logs:
 
 ```bash
-grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' /home/backupwws/mediabot_tests/mediabot_test_live_verbose_*.log | tail -160
+grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' /tmp/mediabot_tests/mediabot_test_live_verbose_*.log | tail -160
 ```
 
 ---
@@ -455,7 +472,7 @@ git status --short
 
 perl -c mediabot.pl
 find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 Check that no backup files are staged:
