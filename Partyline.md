@@ -115,55 +115,106 @@ PARTYLINE_STATUS_JSON=/home/mediabot/mediabot_v3/run/partyline_sessions.json
 
 ## Connecting
 
+There are three supported ways to reach the Partyline:
+
+1. local TCP connection with `telnet`;
+2. IRC DCC CHAT;
+3. IRC CTCP CHAT request to the bot.
+
+### Local TCP connection
+
 From the same host:
 
 ```bash
-telnet 127.0.0.1 23456
-```
-
-or:
-
-```bash
-nc 127.0.0.1 23456
+telnet localhost 23456
 ```
 
 Replace the port with the value of `PARTYLINE_PORT`.
 
-If the listener is running, you should see a Partyline banner or login prompt.
+A typical local connection looks like this:
+
+```text
+Trying ::1...
+Connection failed: Connection refused
+Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+
+Mediabot Partyline
+
+Please enter your nickname.
+```
+
+The IPv6 refusal is not necessarily a problem. If the second attempt connects to `127.0.0.1`, the Partyline is reachable on IPv4.
+
+### DCC CHAT
+
+From IRC, request a DCC CHAT session with the bot using your IRC client.
+
+The exact command depends on the IRC client, but it is usually available as DCC CHAT to the bot nick.
+
+### CTCP CHAT
+
+You can also request a CTCP CHAT to the bot, for example:
+
+```text
+/ctcp <botnick> CHAT
+```
+
+or, depending on the IRC client:
+
+```text
+/ctcp <botnick> DCC CHAT
+```
+
+Replace `<botnick>` with the actual bot nick.
 
 ---
 
 ## Authentication
 
-Use a registered Mediabot user.
+The Partyline does **not** use a `.login user password` command after connecting.
 
-Typical syntax:
-
-```text
-.login <user> <password>
-```
-
-or, depending on the exact prompt/handler:
+On a local TCP Partyline connection, the server prompts interactively:
 
 ```text
-login <user> <password>
+Mediabot Partyline
+
+Please enter your nickname.
+teuk
+
+Enter your password.
+
+Connected to Mediabot Partyline.
+
+Hey teuk! Welcome to the Mediabot partyline.
+Local time is now 07:43.
+You are authenticated as Owner.
+
+Commands start with '.' (like '.quit' or '.help').
+Everything else goes out to the partyline.
 ```
 
-After login, use:
+After authentication, commands start with a dot:
 
 ```text
 .help
-.whoami
 .stat
+.console 3
+.floodstatus
+.netsplit
+.quit
 ```
 
 If authentication fails, check:
 
 - the user exists in the database;
+- the nickname typed at the Partyline prompt matches the expected Mediabot user;
 - the password is set;
 - the user level is high enough;
 - the bot is connected to the expected database;
-- the host is running the expected bot instance.
+- the host is running the expected bot instance;
+- the Partyline port belongs to the expected bot instance.
 
 ---
 
