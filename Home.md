@@ -1,170 +1,182 @@
 # Mediabot v3
 
-Welcome to the official wiki for **Mediabot**.
+**Mediabot v3** is a multi-purpose IRC bot written in Perl.
 
-Mediabot is a multi-purpose IRC bot written in Perl, designed to handle day-to-day IRC channel administration, user and channel management, command dispatching, analytics, utility commands, media helpers, and various custom features that have grown around real-world use over time.
+It is used for real IRC operations: channel administration, user management, command dispatching, public utility commands, analytics, URL/media helpers, Partyline administration, testing, monitoring, and long-running bot maintenance.
 
-This wiki is the documentation hub for the project.
+This wiki documents the current project state, with a strong focus on:
+
+- fresh installation;
+- safe upgrades;
+- configuration;
+- database validation;
+- command usage;
+- Partyline operation;
+- troubleshooting;
+- testing and release discipline.
 
 ---
 
-## Current release status
+## Current documentation status
 
-- **Stable release:** `3.1`
-- **Current development line:** `3.2-dev`
+The wiki is being rebuilt around the current **Mediabot v3 development tree** and the real installation/testing workflow.
 
-The project now follows a simple versioning rule:
+The project versioning policy remains:
 
-- **odd minor versions** are **stable releases**
-- **even minor versions** are **development / beta lines**
+- odd minor versions are stable releases;
+- even minor versions are development / beta lines.
 
 Examples:
-- `3.1` = stable release
-- `3.2-dev` = current development branch
-- `3.3` = next stable release
 
-This distinction matters when choosing how to install the bot.
+- `3.1` = stable release;
+- `3.2-dev` = current development line;
+- `3.3` = next stable release target.
 
----
-
-## Stable release vs development version
-
-### Stable release (`3.1`)
-Choose the stable release if you want:
-- a tested release package
-- a documented installation path
-- a predictable baseline for deployment
-
-The stable release is intended to be installed from the release tarball.
-
-### Development line (`3.2-dev`)
-Choose the development line if you want:
-- the latest work in progress
-- fixes and changes that may not yet be fully documented
-- the Git version of the project
-
-The development version is intended to be used from the Git repository.
+If you are installing from the Git repository, follow the development-tree documentation and validate with the test suite.
 
 ---
 
 ## Start here
 
-### Installation
-If you want to install Mediabot from scratch, start here:
+### Install Mediabot
 
-- [[Installation]]
+Start with:
 
-This page explains:
-- Debian 13 fresh install
-- database setup
-- Perl module installation
-- Hailo fallback behavior
-- Chromium runtime dependency
-- stable release vs development install path
+- [Installation](Installation)
 
-### Configuration
-If you already installed the bot and want to understand the config:
+This page should explain the full fresh install path, including Debian dependencies, database creation, `./configure`, first start, login/register checks, and post-install validation.
 
-- [[Configuration]]
+### Configure Mediabot
 
-### Public IRC commands
-If you want to know what users can do in channels:
+Read:
 
-- [[Public-commands]]
+- [Configuration](Configuration)
 
-### Private and admin commands
-If you want to manage the bot through private messages and privileged commands:
+This page documents the current `mediabot.sample.conf` model, including database, connection, OpenAI/Claude, Chromium, metrics, radio, Partyline, antiflood, retention, and runtime settings.
 
-- [[Private-and-admin-commands]]
+### Understand the database
 
-### Partyline
-If you want to use the TCP admin interface:
+Read:
 
-- [[Partyline]]
+- [Database model](Database-model)
 
-### Troubleshooting
-If something goes wrong during install, startup, or runtime:
+This page documents the fresh-install schema from `install/mediabot.sql`, the major table groups, important relationships, and how this differs from existing upgraded production databases.
 
-- [[Troubleshooting]]
+For upgrades and existing databases, also read:
 
-### Release and upgrade notes
-If you want to understand the release policy and upgrade path:
-
-- [[Release-and-upgrade-notes]]
+- [Release and upgrade notes](Release-and-upgrade-notes)
 
 ---
 
-## What Mediabot can do
+## Commands
 
-Depending on configuration and enabled features, Mediabot can handle:
+### Public IRC commands
 
-- IRC administration and moderation
-- user and hostmask management
-- channel registration and channel settings
-- database-backed public commands
-- analytics and activity/statistics helpers
-- URL title handling
-- media helpers (YouTube, TMDB, music/radio-related helpers)
-- timers and runtime administration
-- partyline-based remote administration
-- various utility and conversational commands
+- [Public commands](Public-commands)
 
-The exact command set is documented in the command pages of this wiki.
+Use this page for normal channel commands available to public users, depending on channel settings and enabled integrations.
+
+### Private, admin, and privileged commands
+
+- [Private and admin commands](Private-and-admin-commands)
+
+Use this page for authentication, user/channel administration, privileged commands, and owner/master/admin operations.
+
+### Command levels
+
+- [Command level index](Command-level-index)
+
+Use this page to answer:
+
+> What can this user level actually do?
+
+---
+
+## Operations
+
+### Partyline
+
+- [Partyline](Partyline)
+
+The Partyline is the TCP admin interface. It is useful for runtime inspection, console output, controlled operations, DCC CHAT, antiflood diagnostics, netsplit diagnostics, and administrative commands.
+
+### Testing
+
+- [Testing](Testing)
+
+Use this page before committing, before deploying, and after a fresh install. It should document static tests, live tests, full test runs, log locations, and how to interpret failures.
+
+### Troubleshooting
+
+- [Troubleshooting](Troubleshooting)
+
+Use this page when something breaks during install, startup, runtime, Partyline, IRC handling, database validation, URL title handling, antiflood, or migrations.
+
+---
+
+## Maintainer notes
+
+These pages are mainly for maintainers and contributors:
+
+- [Release and upgrade notes](Release-and-upgrade-notes)
+- [Command documentation audit](Command-documentation-audit)
+
+The command audit is not a user guide. It is a consistency check between command dispatch and internal help documentation.
 
 ---
 
 ## Recommended reading order
 
-If you are new to the project, this is the best order:
+For a fresh install:
 
-1. [[Installation]]
-2. [[Configuration]]
-3. [[Public-commands]]
-4. [[Private-and-admin-commands]]
-5. [[Partyline]]
-6. [[Troubleshooting]]
-7. [[Release-and-upgrade-notes]]
+1. [Installation](Installation)
+2. [Configuration](Configuration)
+3. [Database model](Database-model)
+4. [Testing](Testing)
+5. [Troubleshooting](Troubleshooting)
 
----
+For an operator:
 
-## Notes for contributors and operators
+1. [Configuration](Configuration)
+2. [Public commands](Public-commands)
+3. [Private and admin commands](Private-and-admin-commands)
+4. [Command level index](Command-level-index)
+5. [Partyline](Partyline)
+6. [Troubleshooting](Troubleshooting)
 
-If you are working on the bot rather than only using it, the most useful pages after installation are:
+For a maintainer:
 
-- [[Testing]]
-- [[Database-model]]
-- [[Troubleshooting]]
-- [[Release-and-upgrade-notes]]
-
-These pages are especially important when preparing a new release or validating the bot on a fresh system.
-
----
-
-## Project philosophy for 3.1 and beyond
-
-The goal is not just to keep adding features.
-
-The goal is to make Mediabot:
-- installable on a fresh system
-- maintainable
-- understandable
-- documented
-- releasable without guesswork
-
-That is why this wiki is being rebuilt around the real code and the real install/release workflow.
+1. [Testing](Testing)
+2. [Database model](Database-model)
+3. [Release and upgrade notes](Release-and-upgrade-notes)
+4. [Command documentation audit](Command-documentation-audit)
 
 ---
 
-## Next step
+## Documentation cleanup roadmap
 
-If you are here to install Mediabot, go directly to:
+The wiki is being cleaned in phases:
 
-**[[Installation]]**
+1. create missing structural pages such as `Database-model.md`;
+2. rebuild `Home.md` and navigation;
+3. regenerate command pages from the current source;
+4. rewrite `Configuration.md` from `mediabot.sample.conf`;
+5. update `Installation.md` after a fresh Debian install test;
+6. update `Testing.md` around the current full test workflow;
+7. update `Partyline.md` with current commands and diagnostics;
+8. enrich `Troubleshooting.md` with real issues encountered during development.
 
-## Command documentation
+---
 
+## Quick links
+
+- [Installation](Installation)
+- [Configuration](Configuration)
+- [Database model](Database-model)
 - [Public commands](Public-commands)
 - [Private and admin commands](Private-and-admin-commands)
 - [Command level index](Command-level-index)
-- [Command documentation audit](Command-documentation-audit)
-
+- [Partyline](Partyline)
+- [Testing](Testing)
+- [Troubleshooting](Troubleshooting)
+- [Release and upgrade notes](Release-and-upgrade-notes)

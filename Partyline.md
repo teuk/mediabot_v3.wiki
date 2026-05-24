@@ -1,411 +1,672 @@
 # Partyline
 
-This page documents the **Partyline** feature of Mediabot.
+This page documents the **Mediabot v3 Partyline**.
 
-The Partyline is a separate TCP admin interface that lets you interact with the bot **without going through IRC commands directly**.
+The Partyline is a separate TCP control interface used to administer and inspect a running bot without sending public IRC commands.
 
-It is intended for administrative and operational use.
+It is intended for trusted operators only.
 
 ---
 
 ## What is the Partyline?
 
-The Partyline is a small TCP control interface exposed by the bot.
+The Partyline is a small TCP interface started by Mediabot.
 
-It allows an authenticated user to:
-- inspect bot/channel state
-- send messages through the bot
-- join or part channels
-- change the bot nick
-- send raw IRC commands
-- reload runtime state
-- restart or terminate the bot
+It lets an authenticated user:
 
-This is especially useful when:
-- IRC-side administration is inconvenient
-- you want a direct control path
-- you want to operate the bot without relying on public/private IRC command flows
+- inspect bot status;
+- watch runtime console logs;
+- inspect channels and users;
+- send messages through the bot;
+- join or part channels;
+- operate antiflood and cooldown tools;
+- inspect netsplit state;
+- restart or stop the bot;
+- use DCC CHAT access when available.
 
----
-
-## Important distinction
-
-The Partyline is **not IRC**.
-
-It has:
-- its own TCP port
-- its own login step
-- its own command syntax
-- its own permission model
-
-Commands are prefixed with a dot, for example:
+Partyline commands are not IRC commands. They use their own dot-prefixed syntax:
 
 ```text
 .help
 .stat
-.rehash
+.console 3
+.floodstatus
+.netsplit
 .restart
-.die brb
 ```
 
-Before using these commands, you must authenticate.
+---
+
+## Security model
+
+The Partyline is powerful.
+
+Treat it like an admin interface:
+
+- keep it bound to trusted network paths;
+- protect it with firewall rules;
+- do not expose it publicly unless you fully understand the risk;
+- keep `PARTYLINE_EVAL_ENABLED=0` unless you explicitly need and trust eval access;
+- use unique Partyline ports and status files when running multiple bot instances.
+
+The Partyline uses Mediabot user authentication and privilege levels. Some commands are available only to high-privilege users.
 
 ---
 
 ## Configuration
 
-The Partyline port is controlled by the bot configuration.
+The main Partyline settings live in `[main]`:
 
-In practice, the bot expects a configured Partyline port and starts a small TCP listener on that port.
+```ini
+[main]
+PARTYLINE_PORT=23456
+PARTYLINE_EVAL_ENABLED=0
+PARTYLINE_EVAL_TIMEOUT_SECONDS=5
+PARTYLINE_STATUS_JSON=/home/mediabot/mediabot_v3/run/partyline_sessions.json
+```
 
-You should verify the configured value in your `mediabot.conf`.
+### `PARTYLINE_PORT`
 
-Typical operational advice:
-- bind it only where you trust access
-- protect the host with firewall rules
-- do not expose it broadly if unnecessary
+TCP port used by the Partyline listener.
+
+If multiple bots run on the same host, every instance needs a different port.
+
+Example:
+
+```ini
+PARTYLINE_PORT=23456
+```
+
+### `PARTYLINE_EVAL_ENABLED`
+
+Controls the dangerous eval command.
+
+Recommended default:
+
+```ini
+PARTYLINE_EVAL_ENABLED=0
+```
+
+Do not enable this on an untrusted instance.
+
+### `PARTYLINE_EVAL_TIMEOUT_SECONDS`
+
+Maximum eval runtime when eval is enabled.
+
+Example:
+
+```ini
+PARTYLINE_EVAL_TIMEOUT_SECONDS=5
+```
+
+### `PARTYLINE_STATUS_JSON`
+
+Path where Partyline session/status information can be written.
+
+This must be unique per running bot instance.
+
+Example:
+
+```ini
+PARTYLINE_STATUS_JSON=/home/mediabot/mediabot_v3/run/partyline_sessions.json
+```
 
 ---
 
-## How to connect
+## Connecting
 
-You can connect with a plain TCP client such as:
-
-```bash
-nc 127.0.0.1 23456
-```
-
-or:
+From the same host:
 
 ```bash
 telnet 127.0.0.1 23456
 ```
 
-Replace the host and port with your actual Partyline endpoint.
+or:
 
-If the service is reachable, you should get a prompt or a welcome message asking you to authenticate.
+```bash
+nc 127.0.0.1 23456
+```
+
+Replace the port with the value of `PARTYLINE_PORT`.
+
+If the listener is running, you should see a Partyline banner or login prompt.
 
 ---
 
 ## Authentication
 
-Before using Partyline commands, you must log in with a bot user account.
+Use a registered Mediabot user.
 
-### Syntax
+Typical syntax:
+
+```text
+.login <user> <password>
+```
+
+or, depending on the exact prompt/handler:
+
 ```text
 login <user> <password>
 ```
 
-### Example
+After login, use:
+
 ```text
-login teuk mysecretpassword
+.help
+.whoami
+.stat
 ```
 
-If authentication succeeds, the session becomes active and you can use dot-prefixed commands.
+If authentication fails, check:
 
-If authentication fails, the session stays unauthenticated and only the login command is accepted.
-
----
-
-## Command overview
-
-Current Partyline commands:
-
-- `.help`
-- `.stat`
-- `.say #chan <msg>`
-- `.who #chan`
-- `.join #chan [key]`
-- `.part #chan`
-- `.nick <newnick>`
-- `.raw <IRC command>`
-- `.rehash`
-- `.restart`
-- `.die [msg]`
-- `.quit`
+- the user exists in the database;
+- the password is set;
+- the user level is high enough;
+- the bot is connected to the expected database;
+- the host is running the expected bot instance.
 
 ---
 
-## Permissions
+## Console output
 
-The Partyline follows the bot’s user/level model.
+The Partyline can subscribe to bot logs.
 
-### Typical access model
-- **Authenticated user**: basic Partyline use
-- **Master / Owner**: operational commands such as `.rehash`
-- **Owner only**: dangerous runtime commands such as `.raw`, `.restart`, `.die`
+Example:
 
-Exact access depends on the bot’s internal level model and command implementation.
+```text
+.console 3
+```
 
-### Important
-Do not assume all authenticated users should have operational control.
+Higher levels are more verbose.
 
-The Partyline is an admin surface.
+Typical levels:
+
+```text
+.console 0
+.console 1
+.console 2
+.console 3
+.console 4
+```
+
+Disable or reduce console output when it becomes too noisy.
+
+### UTF-8 safety
+
+Partyline console output is encoded to UTF-8 before socket writes.
+
+This avoids crashes such as:
+
+```text
+Wide character in syswrite
+```
+
+This matters when IRC output contains Unicode characters, for example heatmap bars, emojis, titles, or non-ASCII nick/channel text.
 
 ---
 
-## Command reference
+## Common commands
 
-## `.help`
-Show the list of available Partyline commands.
+### Help
 
-### Example
 ```text
 .help
 ```
 
-### Typical use
-Use this first after login to confirm the available command set.
+Shows available Partyline commands.
 
----
+### Status
 
-## `.stat`
-Show a status overview.
-
-Typical output may include:
-- managed channels
-- owner/chanset visibility
-- nicklist-derived counts
-- joined/not-joined view
-
-### Example
 ```text
 .stat
 ```
 
-### Notes
-This is an operational overview command, not a full debugging dump.
+Shows bot status.
 
----
+Recent versions may include extra runtime information such as:
 
-## `.say #chan <msg>`
-Make the bot send a normal message to a channel.
+- uptime;
+- connected sessions;
+- Claude/AI session state;
+- cooldown state;
+- antiflood state;
+- memory/RSS information when available.
 
-### Example
+### Who am I?
+
 ```text
-.say #testchan hello from partyline
+.whoami
 ```
 
-### Use case
-Useful for quick admin-side interaction without using IRC directly.
+Shows information about your authenticated Partyline identity.
 
----
+### Connected Partyline users
 
-## `.who #chan`
-Show the nicklist currently known for a channel.
-
-### Example
 ```text
-.who #testchan
+.who
 ```
 
-### Notes
-This relies on the bot’s current channel nicklist state.
+Shows connected Partyline users/sessions.
+
+Recent versions may include IRC flags or richer status information when the runtime object exposes it.
 
 ---
 
-## `.join #chan [key]`
-Ask the bot to join a channel.
+## IRC operation commands
 
-### Examples
+### Say
+
 ```text
-.join #testchan
-.join #privatechan mysecretkey
+.say #channel message
 ```
 
-### Notes
-This is an operational/admin command.
-Use it carefully if your bot’s managed channels are meant to stay aligned with database state.
+Sends a message through the bot.
 
----
+Use carefully. The bot will speak as itself.
 
-## `.part #chan`
-Ask the bot to part a channel.
+### Join
 
-### Example
 ```text
-.part #testchan
+.join #channel
+.join #channel key
 ```
 
-### Notes
-This is an operational/admin command.
-It should be treated as a runtime override.
+Makes the bot join a channel.
 
----
+If a channel key is provided, the real key is used for the IRC JOIN, but logs and Partyline output redact it.
 
-## `.nick <newnick>`
-Change the bot nickname.
+Expected output should never reveal the raw key:
 
-### Example
 ```text
-.nick mediabotv3
+Joining #channel with key [redacted]...
 ```
 
-### Notes
-Useful for emergency nick recovery or manual identity adjustment.
+### Part
 
----
-
-## `.raw <IRC command>`
-Send a raw IRC command through the bot.
-
-### Example
 ```text
-.raw MODE #testchan +m
+.part #channel
+.part #channel reason
 ```
 
-### Permissions
-This should be considered **Owner-only**.
+Makes the bot leave a channel.
 
-### Warning
-This is a powerful and potentially dangerous command.
-Use it only if you understand the exact IRC line being sent.
+### Raw
+
+```text
+.raw COMMAND args...
+```
+
+Sends a raw IRC command.
+
+This should be restricted to trusted operators. It can easily break runtime state or trigger network-side abuse limits.
+
+### Nick
+
+```text
+.nick newnick
+```
+
+Changes the bot nickname when supported.
 
 ---
 
-## `.rehash`
-Reload configuration and runtime state.
+## Runtime control
 
-### Example
+### Rehash / reload
+
 ```text
 .rehash
 ```
 
-### Permissions
-Expected to require **Master or Owner** level.
+Reloads supported runtime state.
 
-### Notes
-This is one of the most useful Partyline admin commands because it lets you refresh runtime state without depending on IRC-side command flows.
+Exact behavior depends on the current implementation.
 
----
+### Restart
 
-## `.restart`
-Restart the bot.
-
-### Example
 ```text
 .restart
+.restart reason
 ```
 
-### Permissions
-Expected to require **Owner** level.
+Restarts the bot or reconnects the runtime depending on the current implementation.
 
-### Important note
-In the current implementation, Partyline restart comes back through the bot’s restart wrapper and returns in **daemon mode**.
+Recent live tests check that `.restart` keeps Partyline usable and that the bot returns to IRC operation.
 
-That means:
-- if you launched the bot in foreground
-- and restart it from Partyline
-- it may come back as a daemonized process
+### Die / stop
 
-This is not necessarily wrong, but it should be understood by operators.
-
----
-
-## `.die [msg]`
-Terminate the bot, optionally with a quit message.
-
-### Examples
 ```text
 .die
-.die brb
+.die reason
 ```
 
-### Permissions
-Expected to require **Owner** level.
+Stops the bot.
 
-### Notes
-This is the hard stop/terminate path.
-Unlike `.quit`, it affects the bot itself.
+Use with care on production instances.
 
 ---
 
-## `.quit`
-Close only the current Partyline session.
+## Antiflood diagnostics
 
-### Example
+Mediabot has several antiflood layers:
+
+- AF1: output antiflood based on existing `CHANNEL_FLOOD` settings, with memory cache;
+- AF2/AF3: per-nick input flood guard with sliding window and notice cooldown;
+- AF4: per-channel input flood guard for multi-user bursts.
+
+Partyline provides visibility into those states.
+
+### Flood status
+
 ```text
-.quit
+.floodstatus
 ```
 
-### Important
-`.quit` does **not** stop the bot.
+Shows antiflood state, typically including:
 
-It only disconnects your Partyline client session.
+- channel output guard state;
+- channel input guard state;
+- per-nick flood state;
+- active silences;
+- remaining durations where available.
 
-This is the main difference between:
-- `.quit` → leave Partyline only
-- `.die` → stop the bot
-- `.restart` → restart the bot
+Useful during attacks or high activity on channels such as large public channels.
+
+### Flood settings
+
+```text
+.floodset #channel window max silence
+.floodset #channel window max silence warn-only
+```
+
+Adjusts runtime flood behavior when supported.
+
+Example:
+
+```text
+.floodset #quebec 10 5 45
+```
+
+Warn-only mode lets the bot warn without fully silencing command handling:
+
+```text
+.floodset #quebec 10 5 45 warn-only
+```
+
+This is useful when tuning thresholds before enforcing them.
+
+### Command cooldown
+
+```text
+.cmdcooldown
+.cmdcooldown command seconds
+```
+
+Inspects or changes runtime command cooldowns when supported.
+
+### Flush cooldown
+
+```text
+.flushcooldown
+.flushcooldown command
+```
+
+Clears runtime cooldown state.
+
+Use when a cooldown is stuck or when testing command behavior.
 
 ---
 
-## Recommended operational usage
+## Netsplit diagnostics
 
-A safe mental model is:
+Mediabot includes netsplit/rejoin hardening.
 
-- use `.help` and `.stat` for inspection
-- use `.say`, `.who`, `.join`, `.part`, `.nick` for routine operation
-- use `.rehash` for controlled reloads
-- reserve `.raw`, `.restart`, and `.die` for trusted high-level admin use only
+Relevant concepts:
+
+- delayed JOIN throttling to avoid JOIN bursts;
+- WHO refresh after JOIN;
+- netsplit counters/metrics;
+- Partyline diagnostic command.
+
+### Netsplit status
+
+```text
+.netsplit
+```
+
+Shows current netsplit/reconnect-related runtime state when available.
+
+Use after reconnects, mass quits, or channel desync suspicion.
 
 ---
 
-## Security recommendations
+## Key/value runtime store
 
-Because the Partyline is a direct admin surface, you should:
+Some versions include an in-memory Partyline key/value helper.
 
-- bind it as narrowly as possible
-- firewall it tightly
-- avoid exposing it broadly to the internet
-- use strong bot account passwords
-- keep Owner-level access restricted
-- audit who can use restart/die/raw paths
+### Set a key
 
-If you do expose it remotely, do so deliberately and not by accident.
+```text
+.kv set name value
+```
+
+Example:
+
+```text
+.kv set server_ip 192.0.2.10
+```
+
+### Get a key
+
+```text
+.kv get name
+```
+
+### Delete a key
+
+```text
+.kv del name
+```
+
+### List keys
+
+```text
+.kv list
+```
+
+This store is memory-backed. It is useful for temporary operator notes, not durable configuration.
+
+---
+
+## DCC CHAT
+
+Mediabot supports DCC CHAT handling through its Partyline integration.
+
+There are two broad paths:
+
+- active DCC CHAT;
+- passive DCC CHAT with token.
+
+Passive DCC tokens are needed for the protocol but must not be logged in clear.
+
+Recent versions redact DCC passive tokens in logs and Partyline console output while still using the real token for the DCC handshake.
+
+Expected logging behavior:
+
+```text
+token=ab...yz
+```
+
+or another redacted hint, never the full token.
+
+---
+
+## Secret redaction
+
+The Partyline and related helpers should not expose runtime secrets in logs or operator output.
+
+Redacted values include:
+
+- passive DCC CHAT tokens;
+- IRC channel JOIN keys.
+
+Important distinction:
+
+- the real value is still used internally where required by the protocol;
+- only logs and human-readable output are redacted.
+
+This prevents sensitive values from ending up permanently in old logs.
+
+---
+
+## Multiple bot instances
+
+When running multiple Mediabot instances on the same host, make these values unique per instance:
+
+```ini
+PARTYLINE_PORT=
+PARTYLINE_STATUS_JSON=
+METRICS_PORT=
+MAIN_PID_FILE=
+MAIN_LOG_FILE=
+```
+
+Example:
+
+```ini
+# instance 1
+PARTYLINE_PORT=23456
+PARTYLINE_STATUS_JSON=/home/mediabot/mediabot_v3/run/partyline_sessions.json
+METRICS_PORT=9108
+
+# instance 2
+PARTYLINE_PORT=23457
+PARTYLINE_STATUS_JSON=/home/mediabot/run/partyline_undernet_sessions.json
+METRICS_PORT=9109
+```
+
+Do not run two bot instances with the same Partyline port.
 
 ---
 
 ## Troubleshooting
 
-## I can connect, but every command says to authenticate
-You are not logged in yet.
+### Cannot connect
+
+Check:
+
+```bash
+ss -ltnp | grep 23456
+```
+
+Then verify:
+
+- the bot is running;
+- `PARTYLINE_PORT` is correct;
+- firewall rules allow the connection path;
+- the listener did not fail during startup.
+
+### Login fails
+
+Check:
+
+- database connection;
+- user exists;
+- password is set;
+- user auth state;
+- expected database/schema;
+- current bot instance config.
+
+### Commands are denied
+
+Check your global user level and command requirements.
+
+Some commands require Administrator, Master, or Owner.
+
+Some DCC/Partyline paths are intentionally stricter than normal admin commands.
+
+### Console output is noisy
+
+Reduce the console level:
+
+```text
+.console 1
+```
+
+or disable/reconnect the Partyline session.
+
+### Wide character in syswrite
+
+This should be fixed for Partyline console output.
+
+If it happens again, look for direct socket writes that send Perl character strings instead of encoded bytes.
+
+### Antiflood silence is active
 
 Use:
 
 ```text
-login <user> <password>
+.floodstatus
+```
+
+Then adjust with:
+
+```text
+.floodset
+```
+
+if appropriate.
+
+### Bot does not rejoin cleanly after reconnect
+
+Use:
+
+```text
+.netsplit
+.stat
+.console 3
+```
+
+Then inspect logs for JOIN throttling and WHO refresh messages.
+
+---
+
+## Operational checklist
+
+After starting the bot:
+
+```text
+.stat
+.console 3
+.floodstatus
+.netsplit
+```
+
+After changing antiflood settings:
+
+```text
+.floodstatus
+```
+
+After reconnect/netsplit:
+
+```text
+.netsplit
+.who #channel
+```
+
+Before leaving a production Partyline session open:
+
+```text
+.console 0
 ```
 
 ---
 
-## `.help` works, but `.rehash` / `.restart` / `.die` are denied
-Your authenticated bot user level is not high enough for those commands.
+## See also
 
-Use an account with the required privileges.
-
----
-
-## `.restart` works, but the bot comes back as a daemon
-This is expected with the current restart behavior.
-
-Document it for operators and account for it in your workflow.
-
----
-
-## `.die [msg]` stops the bot but not the way I expected
-Remember:
-- `.quit` closes only the Partyline session
-- `.die` terminates the bot itself
-- `.restart` restarts the bot
-
-Use the right command for the right intent.
-
----
-
-## Related pages
-
-- [[Private-and-admin-commands]]
-- [[Configuration]]
-- [[Troubleshooting]]
-- [[Release-and-upgrade-notes]]
+- [Configuration](Configuration)
+- [Testing](Testing)
+- [Troubleshooting](Troubleshooting)
+- [Private and admin commands](Private-and-admin-commands)
+- [Release and upgrade notes](Release-and-upgrade-notes)

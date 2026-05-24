@@ -1,262 +1,446 @@
 # Release and upgrade notes
 
-This page explains the release policy used by Mediabot from the 3.1 cycle onward.
+This page explains Mediabot v3 release discipline, upgrade safety, and the difference between a fresh install and an existing production database.
 
-It also documents the difference between a **stable release** and the **current development line**, and gives guidance for upgrades.
+It is written for the current documentation cleanup cycle.
 
 ---
 
 ## Versioning policy
 
-Mediabot now follows a simple and explicit rule:
+Mediabot uses a simple rule:
 
-- **odd minor versions** are **stable releases**
-- **even minor versions** are **development / beta lines**
+- odd minor versions are stable release lines;
+- even minor versions are development / beta lines.
 
-### Examples
-- `3.1` = stable release
-- `3.2-dev` = current development line
-- `3.3` = next stable release
+Examples:
 
-This policy exists to make it immediately clear whether a given version is intended for:
-- deployment
-- development/testing
-
----
-
-## Current state
-
-- **Stable release:** `3.1`
-- **Current development line after release:** `3.2-dev`
-
-This means:
-
-### If you want stability
-Use the **3.1** release tarball.
-
-### If you want the latest work in progress
-Use the Git repository on the development line, which continues as **3.2-dev**.
-
----
-
-## Stable release vs development tree
-
-## Stable release
-A stable release is intended to provide:
-
-- a coherent release snapshot
-- a documented install path
-- a tarball-based installation path
-- a public version suitable for deployment
-
-The stable release should be the default recommendation for users.
-
-## Development tree
-The development line is intended for:
-
-- active work
-- testing
-- ongoing fixes and improvements
-- features that may not yet be fully documented or frozen
-
-The Git development tree should not be presented as the default installation method for ordinary users once a stable release exists.
-
----
-
-## Release assets
-
-The recommended stable release asset is:
-
-- `mediabot_v3-3.1.tar.gz`
-
-Optional additional archive format:
-- `mediabot_v3-3.1.tar.xz`
-
-### Recommendation
-Use:
-- **GitHub Releases** as the official release registry
-- **teuk.org** as a project site and download mirror / project entry point
-
-This gives:
-- a structured release page on GitHub
-- a project-controlled mirror and public presentation on your own site
-
----
-
-## Installation recommendation by audience
-
-## For users
-Use the **stable release tarball**.
-
-That is the simplest and clearest supported path.
-
-## For contributors and testers
-Use the **Git repository** and follow the development line.
-
----
-
-## Upgrade philosophy
-
-The goal of the 3.1 release is not only to publish a tarball, but to establish a cleaner release discipline.
-
-That means:
-- stable release = documented reference point
-- next development line = clearly identified as development
-- upgrades should be deliberate and understandable
-
----
-
-## Upgrading to 3.1
-
-If you are moving to 3.1 from an older development snapshot or pre-release state, you should treat the upgrade as a real review point.
-
-### Before upgrading
-- back up the bot tree
-- back up the database
-- note your current config
-- note local customizations
-- note any custom scripts or wrappers around startup/restart
-
-### Suggested backup examples
-```bash
-tar czf /home/backup/mediabot_v3-pre31-code-YYYYMMDD.tar.gz /home/mediabot/mediabot_v3
-mysqldump -u root -p mediabot > /home/backup/mediabot-pre31-db-YYYYMMDD.sql
+```text
+3.1      stable release line
+3.2dev   current development line
+3.3      next stable target
 ```
 
-### Upgrade checklist
-- deploy the 3.1 code or tarball
-- verify `mediabot.conf`
-- verify Perl dependencies
-- verify runtime dependencies such as Chromium
-- verify DB schema state
-- test startup
-- test auth path
-- test a few public/admin commands
-- test restart / rehash / partyline if used operationally
+The development tree may contain features and fixes that are newer than the last stable release.
 
 ---
 
-## Upgrade notes for operators
+## Current documentation scope
 
-### Database schema
-The 3.1 cycle included schema alignment work.
-Do not assume an older database state is automatically identical to the release schema.
+This wiki currently documents the **current development tree**.
 
-Pay particular attention to:
-- command-related schema changes
-- migration helper behavior
-- release schema vs older deployed schema assumptions
+That means the documentation may include features, commands, tests, and configuration keys that are newer than a previous stable tarball.
 
-### Perl dependencies
-The install path was improved significantly during Debian 13 fresh-install validation.
+Before deploying from the Git tree, validate the bot with:
 
-Still, after an upgrade, confirm the runtime can see the expected modules with the same Perl used by the bot.
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
 
-### URL-title behavior
-The 3.1 cycle also included improvements around URL title handling and Chromium fallback behavior.
-If URL-title support matters to your deployment, verify Chromium is present where expected.
+perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
 
-### Partyline / admin runtime behavior
-The 3.1 cycle also hardened several runtime admin paths:
-- rehash
-- restart
-- jump
-- partyline admin commands
+Expected result:
 
-If you rely on admin/runtime control heavily, test these paths explicitly after upgrade.
+```text
+===== Final verdict =====
+OK: static tests passed
+OK: live tests passed
+OK: logs written successfully
+```
 
 ---
 
-## What changes after 3.1 is cut
+## Stable release versus development tree
 
-Once the 3.1 release is published:
+### Stable release
 
-- the **stable public recommendation** becomes `3.1`
-- the **live development line** becomes `3.2-dev`
+A stable release should provide:
 
-### Practical consequence
-The repository README and project messaging should clearly distinguish:
+- a tagged release;
+- a coherent source snapshot;
+- a known installation path;
+- matching documentation;
+- release notes;
+- a safer default recommendation for normal users.
 
-#### Stable
-- release tarball
-- `3.1`
+Stable releases should be installed from the release tarball or GitHub release assets.
 
-#### Development
-- Git clone
-- `3.2-dev`
+### Development tree
 
-This distinction should appear in:
-- README
-- wiki Home
-- installation docs
-- GitHub release notes
-- teuk.org project page
+The development tree is for:
 
----
+- active fixes;
+- new features;
+- testing;
+- refactoring;
+- documentation work;
+- upcoming release preparation.
 
-## What this means for GitHub
-
-A proper GitHub release for 3.1 should include:
-
-- the `3.1` tag
-- release notes
-- attached tarball(s)
-- summary of notable improvements
-- install notes
-- link to the wiki
-
-### Recommendation
-Prepare the release notes **before** publishing the GitHub release page.
-
-That way publishing becomes a controlled final step instead of a rushed writing session.
+The Git tree can be used operationally, but it must be validated carefully.
 
 ---
 
-## What this means for teuk.org
+## Fresh install versus upgrade
 
-The project website should reflect:
+This distinction matters.
 
-- latest stable release = `3.1`
-- development line = `3.2-dev`
-- stable release download link
-- GitHub repository and wiki
-- latest forum/news post about Mediabot
+### Fresh install
 
-The website should act as:
-- project entry point
-- mirror
-- announcement hub
+A fresh install should load the current reference schema:
 
-It should not try to replace the full wiki.
+```text
+install/mediabot.sql
+```
+
+Recommended MariaDB flow:
+
+```sql
+SET NAMES utf8mb4;
+USE mediabot;
+SOURCE /home/mediabot/mediabot_v3/install/mediabot.sql;
+```
+
+Then validate:
+
+```bash
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
+Do **not** blindly apply every migration after a fresh install.
+
+The current reference schema should already represent the intended fresh-install structure.
+
+### Existing database upgrade
+
+An existing production database may need migrations.
+
+Before touching it:
+
+1. back up the database;
+2. back up the bot tree;
+3. save the current `mediabot.conf`;
+4. identify the currently deployed version or snapshot;
+5. review available migration files;
+6. apply only the migrations needed for that database;
+7. run the schema drift checker.
 
 ---
 
-## Recommended release order
+## Backup before upgrade
 
-The cleanest publication order is:
+Before upgrading code or schema:
 
-1. finish documentation
-2. finalize `README.md`
-3. prepare release notes
-4. build release tarball
-5. create GitHub release
-6. update teuk.org
-7. publish forum announcement
-8. continue development as `3.2-dev`
+```bash
+mkdir -p /home/backupwws/mediabot_upgrade
 
-This order minimizes confusion and keeps public messaging consistent.
+tar czf /home/backupwws/mediabot_upgrade/mediabot_v3_code_$(date +%Y%m%d_%H%M%S).tar.gz \
+  /home/mediabot/mediabot_v3
+
+mysqldump -u root -p --default-character-set=utf8mb4 mediabot \
+  > /home/backupwws/mediabot_upgrade/mediabot_db_$(date +%Y%m%d_%H%M%S).sql
+```
+
+Adjust database name and paths for the target instance.
+
+For example, Undernet or secondary instances may use different paths, configs, ports, charsets, or DB names.
 
 ---
 
-## Final recommendation
+## Config upgrade discipline
 
-Do not blur the line between:
-- release
-- development
+Never overwrite a production `mediabot.conf` with `mediabot.sample.conf`.
 
-That distinction is now part of the project’s public structure.
+Instead:
 
-For 3.1 and beyond:
+1. compare existing config with the current sample;
+2. add missing runtime keys carefully;
+3. preserve instance-specific values;
+4. preserve secrets;
+5. preserve historical charset decisions;
+6. preserve retention settings.
 
-- **stable release** = tarball + docs + release page
-- **development line** = Git + ongoing work
+Important keys to review during upgrades:
+
+```text
+CHARSET_MODE
+CHANNEL_LOG_RETENTION_DAYS
+USER_SEEN_RETENTION_DAYS
+PARTYLINE_PORT
+PARTYLINE_STATUS_JSON
+PARTYLINE_EVAL_ENABLED
+METRICS_BIND
+METRICS_PORT
+CONN_SERVER_NETWORK
+CONN_NETWORK_TYPE
+CONN_PASS
+UNET_CSERVICE_*
+LIBERA_NICKSERV_PASSWORD
+```
+
+For historical databases, especially old Undernet instances, do not casually switch charset behavior.
+
+---
+
+## Schema validation
+
+After installing or upgrading:
+
+```bash
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
+For another instance:
+
+```bash
+perl tools/check_schema_drift.pl --conf=/home/mediabot/mediabot3/mbundernet.conf --strict
+```
+
+The schema checker validates structure. It does not replace all reference-data migrations.
+
+If a feature depends on reference rows, such as command metadata or chanset defaults, confirm the relevant migration or data insert is present.
+
+---
+
+## Testing after upgrade
+
+Minimum checks:
+
+```bash
+perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+perl -c tools/check_schema_drift.pl
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
+Then:
+
+```bash
+perl t/test_commands.pl --verbose
+```
+
+And when possible:
+
+```bash
+perl t/test_live.pl --server localhost --channel '#testchan' --verbose
+```
+
+Preferred full run:
+
+```bash
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
+
+See:
+
+- [Testing](Testing)
+
+---
+
+## Runtime validation after upgrade
+
+Start in foreground first:
+
+```bash
+./start
+```
+
+Check:
+
+- IRC connection;
+- channel joins;
+- NickServ/CService authentication if used;
+- public command routing;
+- admin command routing;
+- Partyline;
+- metrics;
+- URL title handling;
+- antiflood behavior.
+
+Useful IRC checks:
+
+```text
+<prefix>help
+<prefix>version
+<prefix>uptime
+<prefix>whoami
+```
+
+Useful Partyline checks:
+
+```text
+.stat
+.console 3
+.floodstatus
+.netsplit
+```
+
+---
+
+## Recent development themes
+
+The current development line includes significant work in these areas.
+
+### Antiflood hardening
+
+Recent work added or improved:
+
+- cached DB-backed output antiflood parameters;
+- per-nick sliding-window flood guard;
+- per-channel input flood guard;
+- Partyline flood diagnostics;
+- warn-only flood tuning.
+
+Relevant docs:
+
+- [Configuration](Configuration)
+- [Partyline](Partyline)
+- [Troubleshooting](Troubleshooting)
+
+### Netsplit and reconnect behavior
+
+Recent work improved reconnect handling with:
+
+- throttled JOINs;
+- WHO refresh after JOIN;
+- netsplit metrics/diagnostics;
+- Partyline `.netsplit`.
+
+### Partyline safety
+
+Recent work fixed and hardened:
+
+- UTF-8 console writes;
+- DCC passive token redaction;
+- channel JOIN key redaction;
+- `.floodstatus`;
+- `.kv`;
+- status output.
+
+### Command and help consistency
+
+Recent work cleaned:
+
+- command dispatch;
+- internal help table;
+- generated command documentation;
+- `UserCommands` exports;
+- command-level docs.
+
+### Notes and reminders
+
+Recent work improved:
+
+- note length handling;
+- hash-backed note export/search;
+- reminder snooze safety;
+- `remindcancel all`.
+
+---
+
+## Release preparation checklist
+
+Before cutting a stable release:
+
+1. run full static + live tests;
+2. perform a fresh install test;
+3. validate `mediabot.sample.conf`;
+4. validate `install/mediabot.sql`;
+5. validate `tools/check_schema_drift.pl`;
+6. regenerate command docs;
+7. update Configuration, Installation, Testing, Partyline, Troubleshooting;
+8. update README;
+9. prepare release notes;
+10. tag the release;
+11. build release archive;
+12. create GitHub release;
+13. update teuk.org if applicable;
+14. publish forum announcement.
+
+---
+
+## Suggested release artifacts
+
+A release should include:
+
+- Git tag;
+- release notes;
+- source archive;
+- installation notes;
+- upgrade notes;
+- link to the wiki;
+- known compatibility notes.
+
+Example artifact names:
+
+```text
+mediabot_v3-3.3.tar.gz
+mediabot_v3-3.3.tar.xz
+```
+
+---
+
+## What to document in release notes
+
+Each release note should include:
+
+- version;
+- date;
+- compatibility notes;
+- database migration notes;
+- configuration changes;
+- new commands;
+- changed access levels;
+- security hardening;
+- bug fixes;
+- testing status;
+- known issues.
+
+---
+
+## Existing production instances
+
+Known running instances may differ in important ways:
+
+- different bot user;
+- different install path;
+- different database name;
+- different charset;
+- different IRC network;
+- different command prefix;
+- different Partyline port;
+- different metrics port;
+- different retention policy.
+
+Do not assume one instance config can be copied to another.
+
+For each instance, compare against the sample and add missing keys carefully.
+
+---
+
+## Rollback plan
+
+Before an upgrade, make sure you can roll back:
+
+1. stop the bot;
+2. restore previous code tree;
+3. restore previous `mediabot.conf`;
+4. restore database backup if schema/data changed;
+5. start in foreground;
+6. validate basic commands;
+7. only then daemonize.
+
+Do not improvise rollback during an outage.
+
+---
+
+## See also
+
+- [Installation](Installation)
+- [Configuration](Configuration)
+- [Database model](Database-model)
+- [Testing](Testing)
+- [Partyline](Partyline)
+- [Troubleshooting](Troubleshooting)

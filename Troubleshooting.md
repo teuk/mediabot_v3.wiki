@@ -1,547 +1,934 @@
 # Troubleshooting
 
-This page collects the most common installation, startup, runtime, and administration problems that can affect Mediabot.
+This page collects practical troubleshooting notes for **Mediabot v3**.
 
-It is based on real issues encountered while validating the project on a **fresh Debian 13** system and while preparing the **3.1** release.
+It is based on real installation, testing, runtime, Partyline, IRC, database, charset, antiflood, and documentation issues encountered while maintaining the current development tree.
 
 The goal is simple:
-when something goes wrong, you should not have to guess blindly.
+
+> When something breaks, identify the layer first, then apply the smallest safe fix.
 
 ---
 
-## General approach
+## First checks
 
-When troubleshooting Mediabot, start with the basics:
+Before chasing feature-specific bugs, run the basic checks from the project root:
 
-1. confirm the bot can be parsed by Perl
-2. confirm required Perl modules are visible to the same Perl runtime
-3. confirm the database is reachable
-4. confirm the config file is the one you think it is
-5. confirm runtime dependencies such as Chromium are actually installed
-6. confirm the IRC connection path is correct
-7. only then move to feature-specific debugging
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+perl -c tools/check_schema_drift.pl
+perl -c t/test_commands.pl
+perl -c t/test_live.pl
+```
+
+Then validate the configured database:
+
+```bash
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
+Then run the full test helper when available:
+
+```bash
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
+
+Expected final output:
+
+```text
+===== Final verdict =====
+OK: static tests passed
+OK: live tests passed
+OK: logs written successfully
+```
+
+---
+
+## Reading test logs
+
+When a verbose test run scrolls too much, inspect the saved logs.
+
+Static tests:
+
+```bash
+grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' \
+  /home/backupwws/mediabot_tests/mediabot_test_commands_verbose_*.log \
+  | tail -160
+```
+
+Live tests:
+
+```bash
+grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' \
+  /home/backupwws/mediabot_tests/mediabot_test_live_verbose_*.log \
+  | tail -160
+```
+
+Static failures usually mean source consistency problems.
+
+Live failures usually mean real runtime behavior changed.
 
 ---
 
 # Installation problems
 
-## `./configure` fails during database creation
+## Missing Perl module
 
-### Typical symptoms
-- schema load failure
-- MariaDB syntax error
-- foreign key failure
-- installer aborts during DB stage
+### Symptom
 
-### What to check
-- database server is running
-- root/admin credentials are correct
-- the release schema matches the code you are installing
-- the target DB user can actually be created or updated
-
-### Notes
-During the 3.1 preparation cycle, one issue was caused by a foreign key reference on a column that did not exist in the deployed schema.
-That kind of mismatch is exactly why release schema and runtime code must stay aligned.
-
-### Action
-- inspect `db_install.log`
-- rerun only the DB step if needed
-- verify the current `install/mediabot.sql` matches the release code
-
----
-
-## `./configure` reaches Perl dependency install but later the bot still cannot start
-
-### Typical symptom
-The installer appears to complete, but later `./start` fails with a missing Perl module.
-
-### Example
 ```text
 Can't locate Some/Module.pm in @INC
 ```
 
+or:
+
+```text
+Can't locate DBD/mysql.pm in @INC
+```
+
 ### Cause
-The dependency install may have:
-- failed partway through
-- used a different Perl context than the runtime
-- completed with one or more modules still missing
 
-### Action
-Check the Perl dependency logs:
+A required Perl module is not installed for the Perl interpreter used by the bot.
+
+### Fix
+
+Install the Debian package when available:
+
 ```bash
-tail -f install/cpan_install_details.log
+apt install -y libdbi-perl libdbd-mariadb-perl libdbd-mysql-perl
 ```
 
-Then verify the missing module explicitly:
-```bash
-perl -MSome::Module -e 'print "OK\n"'
-```
+For CPAN-only modules, install as appropriate for the environment.
 
-If that fails, the runtime still does not see the module.
+Then re-run:
+
+```bash
+perl -c mediabot.pl
+```
 
 ---
 
-## CPAN install fails on Debian 13
+## `check_schema_drift.pl` cannot find a DB driver
 
-### Typical symptom
-A module install step fails even though the build environment looks sane.
+### Symptom
 
-### Why this can happen
-Some upstream CPAN distributions have flaky or environment-sensitive tests.
+```text
+install_driver(mysql) failed: Can't locate DBD/mysql.pm
+Available drivers: DBM, ExampleP, File, Gofer, MariaDB, Mem, Proxy, SQLite, Sponge
+```
 
-### What changed in the 3.1 preparation cycle
-The install path was hardened so it does not depend as heavily on fragile upstream test behavior.
+### Cause
 
-### Action
-- inspect `install/cpan_install_details.log`
-- verify whether the failure is:
-  - fatal
-  - already handled by fallback logic
-  - still present after final verification
+The config or tool path requested the MySQL DBI driver, but only the MariaDB driver is installed.
+
+### Fix
+
+Install both driver packages on Debian systems:
+
+```bash
+apt install -y libdbd-mariadb-perl libdbd-mysql-perl
+```
+
+Then re-run:
+
+```bash
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
 
 ---
 
-## Hailo fails during CPAN install
+## MariaDB error: port cannot be specified when host is localhost
 
-### Typical symptom
-The installer reports a failed CPAN attempt for `Hailo`.
+### Symptom
 
-### Important
-This is not always fatal by itself.
-
-### Why
-`Hailo` has a dedicated fallback path in the install logic because its standard CPAN path may fail even when a manual build/install works.
-
-### Action
-Do not judge by the first failure message alone.
-Judge by the **final verification state**:
-
-```bash
-perl -MHailo -e 'print "Hailo OK\n"'
+```text
+DBI connect('database=mediabot;host=localhost;port=3306', ...)
+failed: Connection error: port cannot be specified when host is localhost or embedded
 ```
 
-If that succeeds, the runtime can see Hailo.
+### Cause
+
+Some `DBD::MariaDB` connection modes do not accept `port=3306` when `host=localhost`.
+
+### Fix
+
+Use the current hardened version of `tools/check_schema_drift.pl`, which avoids this combination when appropriate.
+
+Also verify your config:
+
+```ini
+[mysql]
+MAIN_PROG_DBHOST=localhost
+MAIN_PROG_DBPORT=3306
+```
+
+For normal bot runtime this may still be acceptable depending on driver behavior, but the tooling must handle MariaDB/MySQL differences carefully.
+
+---
+
+## Unknown DBI attribute
+
+### Symptoms
+
+```text
+Unknown attribute mysql_enable_utf8mb4
+```
+
+or:
+
+```text
+Unknown attribute mariadb_enable_utf8mb4
+```
+
+### Cause
+
+`DBD::mysql` and `DBD::MariaDB` do not support exactly the same connection attributes.
+
+### Fix
+
+Use `CHARSET_MODE` in config and the current DB connection code/tooling.
+
+For fresh installs:
+
+```ini
+CHARSET_MODE=utf8mb4
+```
+
+For legacy instances, especially old Undernet databases, confirm whether `latin1` or `off` is safer before changing it.
+
+---
+
+## Fresh install versus migrations confusion
+
+### Symptom
+
+A fresh database fails after applying migrations, or schema drift appears after loading both `install/mediabot.sql` and old migration files.
+
+### Cause
+
+Fresh installs should use the current reference schema:
+
+```text
+install/mediabot.sql
+```
+
+Migrations are for existing older databases, not necessarily for a newly imported current schema.
+
+### Fix
+
+For fresh install:
+
+```sql
+SET NAMES utf8mb4;
+USE mediabot;
+SOURCE /home/mediabot/mediabot_v3/install/mediabot.sql;
+```
+
+Then:
+
+```bash
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
+For existing databases, follow release/upgrade notes and apply only needed migrations.
 
 ---
 
 # Startup problems
 
-## `./start` fails with `Can't locate ... in @INC`
+## `mediabot.pl` has syntax errors after a patch
 
-### Typical symptom
+### Symptom
+
 ```text
-Can't locate Some/Module.pm in @INC
+syntax error at ./mediabot.pl line ...
+Execution of ./mediabot.pl aborted due to compilation errors
 ```
 
-### Cause
-A required Perl module is missing from the runtime view.
+### Common cause
 
-### Action
-Check it explicitly:
-```bash
-perl -MSome::Module -e 'print "OK\n"'
-```
+A generated patch inserted code inside an existing expression, such as a log string concatenation.
 
-If that fails:
-- rerun the dependency install
-- confirm you are using the same Perl runtime
-- inspect the install logs
+One real example was an uptime metric block accidentally inserted inside a `health_check` log construction.
 
----
+### Fix
 
-## `./start` fails with a compile error in a module
-
-### Typical symptom
-```text
-Compilation failed in require at ./mediabot.pl line ...
-```
-
-### Action
-Run syntax checks directly:
+Run:
 
 ```bash
 perl -c mediabot.pl
-perl -c Mediabot/SomeModule.pm
 ```
 
-### Why
-This isolates whether the issue is:
-- the main entry point
-- a specific module
-- an import problem
-- a strict/warnings issue
+Inspect the exact nearby lines:
 
----
-
-## The bot starts but does not connect where expected
-
-### What to check
-- `mediabot.conf`
-- DB-driven network/server selection
-- any restart/jump override
-- the log lines showing chosen host and port
-
-### Notes
-The 3.1 cycle included cleanup around server selection and restart/jump behavior.
-If the bot connects somewhere unexpected, confirm:
-- config path
-- DB network/server values
-- command-line overrides
-
----
-
-## The bot starts but joins no channels
-
-### Typical symptom
-The bot connects to IRC but reports:
-- no auto-join channels
-- or simply stays idle
-
-### What to check
-- channel records in the database
-- `auto_join` state
-- channel configuration
-- console channel configuration
-
-### Action
-Inspect:
-- `CHANNEL`
-- bot logs at startup
-- `chanlist` / `chaninfo` from admin commands if available
-
----
-
-# Runtime problems
-
-## `rehash` seems to work but changes are not reflected
-
-### What to check
-- whether the changed item lives in config, DB, or both
-- whether the relevant runtime state is actually reloaded by the rehash path
-- whether the command was run from the intended control path (IRC or Partyline)
-
-### Notes
-The rehash/runtime reload path was hardened during the 3.1 cycle, but you should still confirm what changed:
-- config file
-- channel cache
-- logger/debug level
-- timers/nicklist behavior
-
-### Action
-- run `rehash`
-- inspect logs
-- validate with one visible effect, not just the success message
-
----
-
-## Restart works from one context but not from another
-
-### Typical symptom
-The bot quits, but does not come back.
-
-### Historical cause
-A common cause during the 3.1 work was a restart wrapper being called through a relative path instead of a reliable absolute path.
-
-### What to check
-- restart wrapper path
-- working directory assumptions
-- whether the restart path differs between:
-  - IRC admin command
-  - partyline
-  - service wrapper
-  - manual shell use
-
-### Action
-Check the logs around restart/jump and verify the resolved restart wrapper path if the code logs it.
-
----
-
-## Jump changes server incorrectly or does not come back
-
-### What to check
-- target server value
-- restart wrapper arguments
-- config path propagation
-- daemon/restart behavior
-
-### Notes
-Jump is effectively a special restart path with a new server argument.
-Treat it as a restart problem first.
-
----
-
-# URL-title and web-related problems
-
-## URL titles do not appear for some modern sites
-
-### Typical symptom
-A URL is seen in channel but no useful title is returned.
-
-### Cause
-Some modern pages do not expose useful metadata through a simple static HTTP fetch.
-
-### Important runtime dependency
-Mediabot may rely on **Chromium** for some of these cases.
-
-### Action
-Verify Chromium is installed:
 ```bash
-which chromium
+nl -ba mediabot.pl | sed -n 'LINE_START,LINE_ENDp'
 ```
 
-If it is missing, install it.
+Move the injected code into its own statement or block.
+
+Then add or run a static regression test for the repaired area.
 
 ---
 
-## URL title is generic/useless
+## Module compiles but runtime says undefined subroutine
 
-### Typical symptom
-Returned title is something like:
-- generic site login text
-- “Web Player”
-- a useless placeholder
+### Symptom
+
+```text
+PUBLIC command 'pollvoters' error: Undefined subroutine &Mediabot::mbPollVoters_ctx
+```
 
 ### Cause
-The page may expose only a shell or login wall in simple fetch mode.
 
-### Action
-- verify whether the handler has a Chromium fallback path
-- inspect debug logs
-- confirm the site is one of the supported/special-cased handlers
+A handler subroutine exists in `Mediabot/UserCommands.pm`, but it is missing from `@EXPORT`.
 
----
+`Mediabot.pm` imports only exported handlers.
 
-## Instagram / Spotify / Apple Music title behavior seems inconsistent
+### Fix
 
-### Notes
-These families were part of significant hardening work during the 3.1 cycle.
+Add the missing handler to `@EXPORT`, deduplicate the export list, and run:
 
-### Action
-If one of them regresses:
-- enable appropriate debug level
-- verify Chromium availability
-- inspect handler logs before changing code again
+```bash
+perl -I. -c Mediabot/UserCommands.pm
+perl t/test_commands.pl --filter '379' --verbose
+```
 
----
+Also check command dispatch and help table consistency:
 
-# Authentication and account problems
-
-## `login` fails even though the user exists
-
-### What to check
-- the bot user exists in `USER`
-- hostmask/user state is not causing a different path than expected
-- the password is stored in the expected format
-- the correct DB is being used
-
-### Action
-Verify the user row and related hostmasks.
-Then test the auth path in isolation before assuming the runtime is broken.
+```bash
+perl t/test_commands.pl --filter '87|381' --verbose
+```
 
 ---
 
-## A registration/auth command crashes or behaves inconsistently
+## Duplicate or broken `@EXPORT`
+
+### Symptom
+
+Static tests report duplicated exported symbols or newly added commands are not callable.
 
 ### Cause
-This can be caused by:
-- helper visibility/import issues
-- mismatched schema assumptions
-- auth/session edge cases
 
-### Action
-- run `perl -c` on the relevant module
-- verify helper imports/exports
-- reproduce from a clean authenticated vs unauthenticated state
+Feature waves can add command handlers without updating `@EXPORT`, or add the same symbol more than once.
+
+### Fix
+
+Deduplicate `@EXPORT` in the affected module and run:
+
+```bash
+perl t/test_commands.pl --filter '379' --verbose
+```
 
 ---
 
-## Hostmask-based auth does not work as expected
+# Database/runtime command problems
 
-### What to check
-- `USER_HOSTMASK`
-- hostmask wildcard syntax
-- actual IRC hostmask seen by the bot
-- whether the nick/host changed recently
+## `karmatop` returns `Database error`
 
-### Action
-Compare:
-- what the bot logs as your real hostmask
-- what is stored in the DB
+### Symptom
+
+```text
+m karmatop
+-Te[u]K- Database error.
+```
+
+### Cause
+
+A dynamic SQL query was built incorrectly using `q{}` with string concatenation inside it.
+
+Example of the bug:
+
+```perl
+q{
+  SELECT ...
+  ORDER BY score " . ($bottom_mode ? 'ASC' : 'DESC') . " LIMIT ?
+}
+```
+
+`q{}` does not interpolate, so MariaDB receives invalid SQL.
+
+### Fix
+
+Compute the order first, then use a normal double-quoted string:
+
+```perl
+my $order = $bottom_mode ? 'ASC' : 'DESC';
+my $sth = $self->{dbh}->prepare(
+    "SELECT nick, score FROM KARMA WHERE id_channel = ? ORDER BY score $order LIMIT ?"
+);
+```
+
+Keep placeholders for values; only interpolate a controlled fixed keyword such as `ASC` or `DESC`.
+
+---
+
+## `remindsnooze` SQL looks suspicious
+
+### Symptom
+
+The code contains something like:
+
+```sql
+CONCAT('[at:?, ]', ...)
+```
+
+### Cause
+
+A dead or invalid SQL prepare block was left behind.
+
+`?` placeholders cannot be embedded inside quoted SQL string fragments like that.
+
+### Fix
+
+The safe flow is:
+
+1. fetch the current reminder message;
+2. rewrite the `[at:TS]` prefix in Perl;
+3. update using a normal placeholder.
+
+Static regression:
+
+```bash
+perl t/test_commands.pl --filter '378' --verbose
+```
+
+---
+
+## `note export` says no notes but notes exist
+
+### Symptom
+
+```text
+!note export
+No notes to export.
+```
+
+but `!note list` or `!note search` shows notes.
+
+### Cause
+
+Notes are stored using `lc $nick`, but export used the raw nick casing.
+
+### Fix
+
+Ensure export reads:
+
+```perl
+$self->{_notes}{lc $nick}
+```
+
+Static regression:
+
+```bash
+perl t/test_commands.pl --filter '380' --verbose
+```
+
+---
+
+# IRC and channel problems
+
+## `chanset` says `Unknown channel` for a mixed-case channel
+
+### Symptom
+
+```text
+m chanset +UrlTitle
+-Te[u]K- Unknown channel #WatchDog.Test
+```
+
+### Cause
+
+The channel exists as:
+
+```text
+#WatchDog.Test
+```
+
+but the code looked only for a lowercase cache key:
+
+```text
+#watchdog.test
+```
+
+### Fix
+
+Channel resolution should try exact-case first, then lowercase fallback:
+
+```perl
+my $k = lc($target_channel);
+my $channel = $self->{channels}{$target_channel} || $self->{channels}{$k};
+```
+
+Static regression:
+
+```bash
+perl t/test_commands.pl --filter '343' --verbose
+```
+
+---
+
+## Bot does not rejoin smoothly after reconnect/netsplit
+
+### Symptoms
+
+- JOIN burst after reconnect;
+- nicklists stale after reconnect;
+- bot appears joined but state is incomplete.
+
+### Cause
+
+Reconnect/netsplit handling needs throttled JOINs and WHO resync after JOIN.
+
+### Fix
+
+Check current netsplit tests:
+
+```bash
+perl t/test_commands.pl --filter '340|342' --verbose
+```
+
+At runtime, inspect Partyline:
+
+```text
+.netsplit
+.stat
+.console 3
+```
+
+Look for JOIN throttling and WHO refresh logs.
+
+---
+
+## Multiple users flood commands at once
+
+### Symptom
+
+Several different nicks trigger the bot quickly and the bot responds too much.
+
+### Cause
+
+Per-nick flood protection is not enough when many users trigger commands together.
+
+### Fix
+
+Use AF4 channel-wide input guard.
+
+Configuration:
+
+```ini
+[antiflood]
+CHANFLOOD_WINDOW=10
+CHANFLOOD_MAX_COMMANDS=8
+CHANFLOOD_SILENCE=30
+CHANFLOOD_NOTIFY_COOLDOWN=60
+```
+
+Inspect state:
+
+```text
+.floodstatus
+```
+
+Tune with Partyline when supported:
+
+```text
+.floodset #channel 10 5 45
+.floodset #channel 10 5 45 warn-only
+```
+
+Static regression:
+
+```bash
+perl t/test_commands.pl --filter '334|335|336|337|338' --verbose
+```
+
+---
+
+# Auth and permission problems
+
+## Authenticated Administrator cannot run `userinfo`
+
+### Symptom
+
+```text
+m userinfo acura
+Your level does not allow you to use this command.
+```
+
+while the user is authenticated and has global `Administrator` level.
+
+### Cause
+
+The help table documented `userinfo` as admin-level, but code required `Master`.
+
+### Fix
+
+`userInfo_ctx()` should require `Administrator`.
+
+Static regression:
+
+```bash
+perl t/test_commands.pl --filter '344' --verbose
+```
+
+---
+
+## Administrator cannot use DCC CHAT
+
+### Symptom
+
+```text
+DCC CHAT from acura: insufficient level (Administrator=2) - ignored
+```
+
+### Cause
+
+DCC CHAT/Partyline access is intentionally stricter than some IRC admin commands.
+
+### Fix
+
+Do not change this as part of normal command-level cleanup unless you explicitly decide to relax the security model.
+
+This is a policy decision, not automatically a bug.
 
 ---
 
 # Partyline problems
 
-## I can connect to Partyline but cannot do anything
+## `Wide character in syswrite`
 
-### Cause
-You are probably not authenticated yet.
+### Symptom
 
-### Action
-Use:
 ```text
-login <user> <password>
+Wide character in syswrite at IO/Handle.pm
 ```
 
----
+often after output containing Unicode characters such as:
 
-## Partyline rejects privileged commands
-
-### Typical symptom
-`.rehash`, `.restart`, `.die`, or `.raw` are denied.
-
-### Cause
-Your user level is not high enough for those commands.
-
-### Action
-Use a sufficiently privileged account and verify the bot’s user level model.
-
----
-
-## Partyline `.restart` behaves differently than expected
-
-### Important note
-In the current behavior, a Partyline restart comes back through the restart wrapper and may return in **daemon mode**.
-
-### Action
-Treat that as expected unless your local code intentionally changed it.
-
----
-
-## `.quit` does not do what `.die` does
-
-### Clarification
-- `.quit` closes the Partyline session only
-- `.die` terminates the bot
-- `.restart` restarts the bot
-
-Use the correct command for the desired effect.
-
----
-
-# Nicklist and channel state problems
-
-## `nicklist` output is wrong or incomplete
-
-### What to check
-- whether the bot has completed a `NAMES` cycle
-- whether the channel was just joined/parted
-- whether the nicklist cache was rebuilt
-- whether a rehash/restart happened recently
-
-### Notes
-Nicklist handling was significantly improved in the 3.1 cycle, including:
-- buffered `NAMES`
-- finalization on `RPL_ENDOFNAMES`
-- timer-driven refresh behavior
-
-### Action
-Check logs around:
-- `Buffered NAMES`
-- `Finalized NAMES`
-- channel join/part timing
-
----
-
-## `rnick` returns surprising results
+```text
+██░░░░░░░░
+```
 
 ### Cause
-This usually reflects the current nicklist cache and any exclusion logic in place.
 
-### Action
-Check:
-- current `nicklist`
-- whether the bot nick or caller is excluded in your current code
-- whether the nicklist was just refreshed
+A Partyline console stream wrote a Perl Unicode string directly to an IO::Async socket.
 
----
+### Fix
 
-# Database and schema problems
+Encode console output to UTF-8 bytes at the Partyline transport boundary:
 
-## Command management commands behave strangely
+```perl
+my $wire = encode('UTF-8', ($line // '') . "\r\n");
+$s->write($wire);
+```
 
-### Example areas
-- `holdcmd`
-- `showcmd`
-- `modcmd`
-- `addcmd`
-- `chcatcmd`
+Static regression:
 
-### Cause
-These commands depend on DB schema assumptions being aligned with the current code.
-
-### Action
-Confirm:
-- current schema
-- migration state
-- DB being used by the runtime
-
-This is especially important when upgrading from older snapshots.
-
----
-
-## Fresh install works, but upgrade from older deployment behaves oddly
-
-### Cause
-Old DB state, local customizations, or older schema assumptions may still exist.
-
-### Action
-Before upgrade:
-- back up code
-- back up DB
-- review schema state
-- validate command-related tables and admin features explicitly
-
----
-
-# Useful verification commands
-
-## Syntax
 ```bash
-perl -c mediabot.pl
-perl -c Mediabot/SomeModule.pm
+perl t/test_commands.pl --filter '339' --verbose
 ```
 
-## Missing Perl module check
+---
+
+## Partyline shows raw DCC token
+
+### Symptom
+
+Logs or console output include:
+
+```text
+token=REAL_TOKEN_VALUE
+```
+
+### Cause
+
+Passive DCC CHAT token was interpolated directly in logs.
+
+### Fix
+
+Use a redacted token hint in logs, while keeping the real token for the protocol.
+
+Static regression:
+
 ```bash
-perl -MSome::Module -e 'print "OK\n"'
+perl t/test_commands.pl --filter '345' --verbose
 ```
 
-## Chromium check
+---
+
+## Partyline `.join` exposes channel key
+
+### Symptom
+
+Logs or Partyline output include:
+
+```text
+Joining #secret with key realkey
+```
+
+### Cause
+
+The real JOIN key was used in human-readable output.
+
+### Fix
+
+Use the real key only for the IRC `JOIN`, but display:
+
+```text
+[redacted]
+```
+
+Static regression:
+
+```bash
+perl t/test_commands.pl --filter '346' --verbose
+```
+
+---
+
+## Git says the wiki repository has a dubious owner
+
+### Symptom
+
+```text
+fatal: detected dubious ownership in repository at '/home/mediabot/mediabot_v3.wiki'
+```
+
+or in French:
+
+```text
+fatal : propriétaire douteux détecté dans le dépôt
+```
+
+### Cause
+
+Git was run as `root` in a repository owned by `mediabot`.
+
+Modern Git blocks this for safety.
+
+### Fix
+
+Run Git as the repository owner:
+
+```bash
+cd /home/mediabot/mediabot_v3.wiki || exit 1
+git status
+```
+
+Do not add `safe.directory` for root unless there is a very specific reason.
+
+If root created files in the wiki directory, fix ownership:
+
+```bash
+chown -R mediabot:mediabot /home/mediabot/mediabot_v3.wiki
+```
+
+---
+
+# URL title / Chromium problems
+
+## URL title fails on JavaScript-heavy sites
+
+### Symptoms
+
+- no title;
+- generic error page;
+- Facebook/Reels title missing;
+- cloud challenge page detected.
+
+### Cause
+
+Some sites need Chromium fallback or more time.
+
+### Fix
+
+Check `[chromium]` settings:
+
+```ini
+[chromium]
+VIRTUAL_TIME_BUDGET=3500
+ALARM_TIMEOUT=12
+FACEBOOK_VIRTUAL_TIME_BUDGET=6500
+FACEBOOK_ALARM_TIMEOUT=22
+```
+
+Verify Chromium is installed:
+
 ```bash
 which chromium
+chromium --version
 ```
 
-## DB connectivity
-Use your usual MySQL/MariaDB client to confirm:
-- database exists
-- user exists
-- credentials work
+Then run the relevant URL/title tests if present.
 
 ---
 
-# Final recommendation
+# Metrics problems
 
-When debugging Mediabot, do not change five things at once.
+## Metrics port already in use
 
-Work in this order:
+### Symptom
 
-1. syntax
-2. runtime dependencies
-3. database connectivity
-4. configuration path
-5. startup behavior
-6. feature-specific behavior
+Exporter fails to bind, or only one bot exposes metrics.
 
-That order will save you time.
+### Cause
+
+Multiple bot instances share the same metrics port.
+
+### Fix
+
+Give each instance a unique port:
+
+```ini
+[metrics]
+METRICS_ENABLED=1
+METRICS_BIND=127.0.0.1
+METRICS_PORT=9108
+```
+
+For another bot:
+
+```ini
+METRICS_PORT=9109
+```
+
+Validate:
+
+```bash
+curl -s http://127.0.0.1:9108/metrics | head
+```
 
 ---
 
-# Related pages
+## Uptime metric missing
 
-- [[Installation]]
-- [[Configuration]]
-- [[Partyline]]
-- [[Private-and-admin-commands]]
-- [[Release-and-upgrade-notes]]
-- [[Testing]]
+### Symptom
+
+`mediabot_uptime_seconds` does not appear in metrics.
+
+### Cause
+
+Metrics disabled, wrong metrics endpoint, or health check not running.
+
+### Fix
+
+Check config:
+
+```ini
+METRICS_ENABLED=1
+```
+
+Check endpoint:
+
+```bash
+curl -s http://127.0.0.1:9108/metrics | grep mediabot_uptime_seconds
+```
+
+Static regression for health check placement:
+
+```bash
+perl t/test_commands.pl --filter '377' --verbose
+```
+
+---
+
+# Wiki/documentation problems
+
+## `commit_wiki.sh` appears as untracked
+
+### Symptom
+
+```text
+?? commit_wiki.sh
+```
+
+### Cause
+
+`commit_wiki.sh` is a local helper script, not a public wiki page.
+
+### Fix
+
+Ignore it locally via `.git/info/exclude`:
+
+```bash
+cd /home/mediabot/mediabot_v3.wiki || exit 1
+
+cat >> .git/info/exclude <<'EOF'
+
+# Local wiki helper scripts
+commit_wiki.sh
+
+# Local backups generated during wiki edits
+.backup_*/
+.backup_nav_*/
+.backup_commands_*/
+EOF
+```
+
+---
+
+## Command docs show bogus levels such as `id>` or `off]`
+
+### Cause
+
+The command documentation generator parsed `|` characters inside command syntax as field delimiters.
+
+### Fix
+
+Use the updated command-doc generator that recognizes known level fields and supports syntax strings containing `|`.
+
+Then verify:
+
+```bash
+grep -nE '^## (id>|nick> \[duration\]|off\])$' Command-level-index.md \
+  && echo "ERROR: bogus levels remain" \
+  || echo "OK: no bogus syntax fragments used as levels"
+```
+
+The audit should report:
+
+```text
+Malformed help rows detected: 0
+Dispatch commands without help entry: None detected
+```
+
+---
+
+# Before asking for help
+
+When reporting a bug, include:
+
+- exact command typed;
+- exact bot output;
+- relevant log lines;
+- `perl -c` result;
+- targeted test result if applicable;
+- current config path;
+- whether it is dev, Epiknet, Undernet, or another instance;
+- whether the DB is fresh install or historical upgraded DB.
+
+Useful bundle:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
+
+---
+
+## See also
+
+- [Installation](Installation)
+- [Configuration](Configuration)
+- [Testing](Testing)
+- [Partyline](Partyline)
+- [Database model](Database-model)
+- [Release and upgrade notes](Release-and-upgrade-notes)

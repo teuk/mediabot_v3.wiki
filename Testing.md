@@ -1,450 +1,478 @@
 # Testing
 
-This page documents how to validate Mediabot during development, before release, and after a fresh installation.
+This page documents the current Mediabot v3 validation workflow.
 
-It is based on the real validation work done during the **3.1** release preparation cycle, including testing on a **fresh Debian 13** system.
+Testing is used for:
 
-The goal is to make testing:
-- repeatable
-- understandable
-- useful for both operators and contributors
+- development work;
+- bug-fix validation;
+- fresh installs;
+- upgrades;
+- production deployment checks;
+- regression protection after refactoring.
 
----
+The current project has both **static tests** and **live IRC tests**.
 
-## Testing philosophy
-
-Mediabot should not be considered “validated” just because:
-- it starts once
-- it works on an old server
-- one or two commands respond
-
-A good validation path should cover:
-
-- syntax
-- dependency visibility
-- database readiness
-- startup behavior
-- IRC connection
-- authentication paths
-- key admin/runtime paths
-- optional live test framework validation
+A change should not be considered ready until the relevant tests are green.
 
 ---
 
-# Testing levels
+## Quick validation path
 
-The testing strategy can be split into four levels:
-
-## Level 1 — Static sanity
-Basic checks before runtime:
-- Perl syntax
-- file presence
-- dependency visibility
-
-## Level 2 — Startup validation
-Can the bot:
-- load config
-- connect to DB
-- connect to IRC
-- initialize channel state
-- start correctly in foreground/daemon mode
-
-## Level 3 — Functional spot checks
-Can the bot:
-- answer basic commands
-- authenticate users
-- rehash/restart correctly
-- handle nicklist state
-- perform representative admin actions
-
-## Level 4 — Live test framework
-Can the bot pass scripted live checks against a real IRC server and test database.
-
----
-
-# Level 1 — Static sanity checks
-
-## Perl syntax checks
-
-Run:
+From the project root:
 
 ```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
 perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+perl -c tools/check_schema_drift.pl
+perl -c t/test_commands.pl
+perl -c t/test_live.pl
 ```
 
-You can also check specific modules when debugging:
+Then run:
 
 ```bash
-perl -c Mediabot/Partyline.pm
-perl -c Mediabot/AdminCommands.pm
-perl -c Mediabot/LoginCommands.pm
-perl -c Mediabot/External.pm
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 ```
 
-### Goal
-Catch:
-- syntax errors
-- missing imports
-- broken refactors
-- strict/warnings failures
+Then:
+
+```bash
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
+
+Expected final result:
+
+```text
+===== Final verdict =====
+OK: static tests passed
+OK: live tests passed
+OK: logs written successfully
+```
 
 ---
 
-## Perl dependency visibility
+## Test categories
 
-To confirm a module is visible to the same Perl runtime used by the bot:
+Mediabot currently uses several kinds of validation.
 
-```bash
-perl -MIO::Async::Loop -e 'print "OK\n"'
-perl -MIO::Async::Timer::Periodic -e 'print "OK\n"'
-perl -MNet::Async::IRC -e 'print "OK\n"'
-perl -MHailo -e 'print "OK\n"'
-perl -MJSON::MaybeXS -e 'print "OK\n"'
+### Syntax checks
+
+Syntax checks confirm that Perl can parse the main program, modules, tools, and test harnesses.
+
+They catch:
+
+- missing semicolons;
+- broken braces;
+- invalid Perl after a generated patch;
+- missing imports visible at compile time;
+- obvious syntax regressions.
+
+### Static command tests
+
+Static tests live under:
+
+```text
+t/cases/
 ```
 
-### Goal
-Avoid the classic trap where installation looked successful but the runtime still cannot see a required module.
+They are executed by:
+
+```bash
+perl t/test_commands.pl --verbose
+```
+
+These tests inspect source code and verify invariants such as:
+
+- command dispatch consistency;
+- internal help table consistency;
+- exported command handlers;
+- SQL guard patterns;
+- security redaction rules;
+- charset/encoding safety;
+- antiflood guards;
+- netsplit guards;
+- Partyline command coverage;
+- recent regression fixes.
+
+### Live tests
+
+Live tests live under:
+
+```text
+t/live/
+```
+
+They are executed by:
+
+```bash
+perl t/test_live.pl --server localhost --channel '#testchan' --verbose
+```
+
+They start a temporary test context and verify the bot against a real IRC server.
+
+Live tests validate:
+
+- IRC connection;
+- channel join;
+- command routing;
+- authentication;
+- user commands;
+- channel commands;
+- DB commands;
+- Partyline behavior;
+- restart behavior;
+- real message flow.
 
 ---
 
-## Runtime dependency checks
+## Recommended full test helper
 
-### Chromium
-Check that Chromium is present:
+Use:
 
 ```bash
-which chromium
+cd /home/mediabot/mediabot_v3 || exit 1
+
+./t/full_test.sh -d /home/backupwws/mediabot_tests
 ```
 
-### Goal
-Modern URL-title handlers may depend on Chromium for some JavaScript-heavy pages.
+The `-d` option chooses where logs are written.
+
+If `-d` is not provided, the script should fall back to a temporary directory.
+
+Example output:
+
+```text
+===== Full static test suite verbose =====
+...
+===== Full live test suite verbose =====
+...
+===== Final verdict =====
+OK: static tests passed
+OK: live tests passed
+OK: logs written successfully
+```
+
+Logs are useful when a long verbose run scrolls too much in the terminal.
 
 ---
 
-# Level 2 — Startup validation
+## Static tests
 
-## Foreground startup
+Run all static tests:
 
-Run:
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl t/test_commands.pl --verbose
+```
+
+Run selected tests:
+
+```bash
+perl t/test_commands.pl --filter '345|346|377|378|379|380|381' --verbose
+```
+
+Examples of useful targeted runs:
+
+```bash
+# Help table and command-level consistency
+perl t/test_commands.pl --filter '87|235|381' --verbose
+
+# Secret redaction checks
+perl t/test_commands.pl --filter '345|346' --verbose
+
+# Recent health_check / notes / exports cleanup
+perl t/test_commands.pl --filter '377|378|379|380' --verbose
+
+# Antiflood checks
+perl t/test_commands.pl --filter '334|335|336|337|338' --verbose
+
+# Mixed-case channel and userinfo access
+perl t/test_commands.pl --filter '343|344' --verbose
+```
+
+---
+
+## Live tests
+
+Run all live tests:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl t/test_live.pl --server localhost --channel '#testchan' --verbose
+```
+
+Run a specific live test range:
+
+```bash
+perl t/test_live.pl --server localhost --channel '#testchan' --from 13 --to 13 --verbose
+```
+
+The live test harness usually performs these steps:
+
+1. checks IRC server reachability;
+2. creates or resets the `mediabot_test` database;
+3. loads the reference schema from `install/mediabot.sql`;
+4. loads live fixtures;
+5. generates `t/live/test.conf`;
+6. starts a spy client;
+7. launches the bot subprocess;
+8. waits for the bot to join the test channel;
+9. runs live test cases;
+10. stops the bot;
+11. drops the test database.
+
+---
+
+## Requirements for live tests
+
+You need:
+
+- an IRC server reachable from the test host;
+- database access for creating/dropping `mediabot_test`;
+- the current schema in `install/mediabot.sql`;
+- test fixtures under `t/live/`;
+- Perl dependencies installed;
+- a free nick/channel combination for the test run.
+
+Common local target:
+
+```bash
+perl t/test_live.pl --server localhost --channel '#testchan' --verbose
+```
+
+If the IRC server is not reachable, live tests will fail before the bot starts.
+
+---
+
+## Database validation
+
+Before runtime tests on a configured instance:
+
+```bash
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
+For another config:
+
+```bash
+perl tools/check_schema_drift.pl --conf=/path/to/instance.conf --strict
+```
+
+This is especially important after:
+
+- fresh install;
+- schema import;
+- migration;
+- moving between MySQL and MariaDB drivers;
+- changing `CHARSET_MODE`;
+- deploying to a legacy production database.
+
+The schema drift checker validates structure. It does not replace reference-data migrations.
+
+---
+
+## Fresh install validation
+
+After a fresh install, run in this order:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+perl -c tools/check_schema_drift.pl
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+
+perl t/test_commands.pl --verbose
+perl t/test_live.pl --server localhost --channel '#testchan' --verbose
+```
+
+Or use:
+
+```bash
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
+
+Then start the bot in foreground:
 
 ```bash
 ./start
 ```
 
-### What to verify
-- configuration loads
-- DB connection works
-- channel objects populate
-- Partyline initializes if configured
-- IRC connection succeeds
-- expected channels are joined
-- no missing module/runtime error appears
-
-### What to watch in logs
-- config file path
-- selected network/server
-- DB connection
-- join messages
-- nicklist initialization / `NAMES` handling
-
----
-
-## Daemon startup
-
-Run:
-
-```bash
-./daemon
-```
-
-Then inspect logs:
-
-```bash
-tail -f mediabot.log
-```
-
-### What to verify
-- PID file created correctly
-- daemon process survives launch
-- startup sequence still works
-- no foreground-only assumptions break runtime behavior
-
----
-
-## Stop path
-
-Run:
-
-```bash
-./stop
-```
-
-### Goal
-Confirm the bot stops cleanly and that PID handling is sane.
-
----
-
-# Level 3 — Functional spot checks
-
-These are the manual checks that should be done after a fresh install or before a release.
-
-## Basic command checks
-At minimum, test:
-- `help`
-- `version`
-- `status`
-
-### Example
-```text
-m help
-m version
-m status
-```
-
----
-
-## Authentication checks
-
-Test at least:
-- login with unknown user
-- login with bad password
-- login with valid credentials
-- `whoami`
-- logout if used
-
-### Goal
-Confirm the auth path behaves sanely and does not crash on edge cases.
-
----
-
-## Rehash check
-
-Test:
+Validate manually:
 
 ```text
-m rehash
+<prefix>help
+<prefix>version
+<prefix>uptime
+<prefix>register <password>
+<prefix>login <password>
+<prefix>whoami
 ```
 
-or from Partyline:
-
-```text
-.rehash
-```
-
-### What to verify
-- success message appears
-- runtime state is actually refreshed
-- logger/debug/channel state reflects the rehash
-
----
-
-## Restart check
-
-Test the restart path you actually use operationally:
-- IRC admin command
-- Partyline
-- wrapper/service path
-
-### What to verify
-- bot quits cleanly
-- restart wrapper path is correct
-- bot comes back with the intended config
-- server override logic works if testing jump/restart variants
-
----
-
-## Jump check
-
-If your deployment uses server jumping, explicitly test:
-- jump to current test server
-- reconnect path
-- config propagation
-- wrapper invocation
-
----
-
-## Nicklist checks
-
-Test:
-- `nicklist`
-- `rnick`
-- one or more nick changes in the channel
-- rehash followed by nicklist-related commands
-
-### Goal
-Confirm the nicklist cache remains correct and coherent.
-
----
-
-## Partyline checks
-
-At minimum:
-- connect to Partyline
-- authenticate
-- run `.help`
-- run `.stat`
-- run `.rehash`
-- run `.restart` if part of your workflow
-- run `.die [msg]` only if you intentionally want to validate stop behavior
-
-### Goal
-Confirm Partyline is a real operational control surface, not a decorative feature.
-
----
-
-# Level 4 — Live test framework
-
-Mediabot includes a live test path intended for deeper validation.
-
-This is useful:
-- before release
-- after large refactors
-- when validating a fresh environment
-
----
-
-## Running the live test framework
-
-Typical example:
+Then validate Partyline:
 
 ```bash
-perl t/test_live.pl --server teuk.org --channel '#testchan' --verbose
+telnet 127.0.0.1 23456
 ```
 
-Adjust:
-- server
-- channel
-- test environment
-as needed for your setup.
+Useful commands:
+
+```text
+.help
+.stat
+.console 3
+.floodstatus
+.netsplit
+```
 
 ---
 
-## What the live test framework does
+## Development workflow
 
-A successful run typically includes steps such as:
-- checking IRC connectivity
-- creating a temporary test database
-- loading the test schema
-- generating a test config
-- connecting a spy/test client
-- launching the bot subprocess
-- waiting for the bot to join the target channel
-- running scripted test files
+For a small source change:
 
----
+```bash
+perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+perl t/test_commands.pl --filter '<relevant test ids>' --verbose
+```
 
-## What it is good at catching
+Then:
 
-The live test framework is especially useful for catching:
-- broken auth flows
-- schema/test-schema drift
-- startup regressions
-- command routing regressions
-- bot quit/restart surprises
-- runtime behavior that “looks fine manually” but fails in a scripted sequence
+```bash
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
 
----
+For a command dispatch change, also run:
 
-## Live test framework caveats
+```bash
+perl t/test_commands.pl --filter '87|381' --verbose
+```
 
-The test framework is only useful if:
-- its schema matches the current code expectations
-- its auth assumptions are aligned with the bot
-- its test config matches the intended runtime behavior
+For an access-level change, add or update a static test and run the targeted test.
 
-During the 3.1 cycle, this framework itself needed fixes.
-So treat it as code that also deserves maintenance, not as an untouchable oracle.
+For a Partyline change, run related static tests and at least one live/foreground runtime check if the change touches sockets or console output.
 
 ---
 
-# Fresh Debian 13 validation checklist
+## Reading failures
 
-This is the practical checklist that should be used before calling a fresh install “good”.
+### Static failure
 
-## Install phase
-- [ ] required system packages installed
-- [ ] `./configure` completes
-- [ ] database created
-- [ ] DB user created
-- [ ] Perl dependencies installed
-- [ ] Chromium present
-- [ ] Hailo visible to runtime if required
+Static failures usually mean:
 
-## Static validation
-- [ ] `perl -c mediabot.pl`
-- [ ] key modules compile cleanly
+- source code pattern no longer matches expected invariant;
+- command was added but not exported;
+- help table and dispatch disagree;
+- a security guard was removed accidentally;
+- a test needs to be updated after an intentional design change.
 
-## Runtime validation
-- [ ] `./start` works
-- [ ] `./daemon` works
-- [ ] bot connects to IRC
-- [ ] expected channels join
-- [ ] no missing Perl module at runtime
+Do not ignore static failures. They often catch real integration bugs before runtime.
 
-## Functional validation
-- [ ] `help`
-- [ ] `version`
-- [ ] `status`
-- [ ] auth path
-- [ ] rehash
-- [ ] restart
-- [ ] nicklist/rnick
-- [ ] Partyline basic path
+### Live failure
 
-## Optional deep validation
-- [ ] `t/test_live.pl` passes
+Live failures usually mean:
+
+- IRC server unreachable;
+- DB setup failed;
+- generated test config broken;
+- bot could not join channel;
+- auth or command routing changed;
+- runtime behavior differs from expectations.
+
+Check the saved verbose log from `t/full_test.sh`.
 
 ---
 
-# Recommended release validation checklist
+## Common recent regressions covered by tests
 
-Before cutting a stable release, the minimum recommended validation is:
+The current test suite covers many bugs that were found during real development, including:
 
-- [ ] fresh install path reviewed
-- [ ] syntax checks pass
-- [ ] dependency visibility checks pass
-- [ ] foreground startup works
-- [ ] daemon startup works
-- [ ] rehash works
-- [ ] restart works
-- [ ] auth path works
-- [ ] Partyline basic admin flow works
-- [ ] representative public commands work
-- [ ] representative admin commands work
-- [ ] live test framework passes or known failures are explicitly understood
-
----
-
-# Suggested testing workflow for contributors
-
-If you are making code changes, use this order:
-
-1. `perl -c` on touched files
-2. `perl -c mediabot.pl`
-3. foreground startup
-4. one or two representative manual command checks
-5. live test framework if the change affects routing, auth, install, or runtime state
-
-That order catches problems quickly without turning every small change into a giant ritual.
+- DCC passive token redaction;
+- channel JOIN key redaction;
+- Partyline UTF-8 console encoding;
+- mixed-case channel handling for `chanset`;
+- `userinfo` Administrator-level access;
+- antiflood guards and Partyline flood diagnostics;
+- netsplit JOIN/WHO behavior;
+- command help table cleanup;
+- `UserCommands` export deduplication;
+- note export/search with hash-backed notes;
+- `health_check` uptime metric placement;
+- reminder snooze SQL safety.
 
 ---
 
-# When not to trust a test result
+## Logs
 
-Do not over-trust a positive result if:
-- the environment is old and heavily customized
-- dependencies were already present from older work
-- the database already had manual fixes applied
-- only one command was tested
-- restart/jump/rehash paths were not exercised
+When using:
 
-That is exactly why fresh-system validation was so useful during the 3.1 cycle.
+```bash
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
+
+logs are written under:
+
+```text
+/home/backupwws/mediabot_tests/
+```
+
+Typical files:
+
+```text
+mediabot_test_commands_verbose_YYYYMMDD_HHMMSS.log
+mediabot_test_live_verbose_YYYYMMDD_HHMMSS.log
+```
+
+To inspect failures quickly:
+
+```bash
+grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' /home/backupwws/mediabot_tests/mediabot_test_commands_verbose_*.log | tail -160
+```
+
+For live logs:
+
+```bash
+grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' /home/backupwws/mediabot_tests/mediabot_test_live_verbose_*.log | tail -160
+```
 
 ---
 
-# Related pages
+## Before commit
 
-- [[Installation]]
-- [[Troubleshooting]]
-- [[Partyline]]
-- [[Release-and-upgrade-notes]]
+Before committing code changes:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+git status --short
+
+perl -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
+./t/full_test.sh -d /home/backupwws/mediabot_tests
+```
+
+Check that no backup files are staged:
+
+```bash
+git status --short | grep -E '\.bak|\.old|\.orig|\.rej|~$' && echo "WARNING: cleanup needed"
+```
+
+When using the project `commit.sh`, review untracked files carefully before accepting staging of all untracked files.
+
+---
+
+## See also
+
+- [Installation](Installation)
+- [Configuration](Configuration)
+- [Database model](Database-model)
+- [Partyline](Partyline)
+- [Troubleshooting](Troubleshooting)
+- [Release and upgrade notes](Release-and-upgrade-notes)

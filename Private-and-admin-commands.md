@@ -1,51 +1,17 @@
 # Private and admin commands
 
-This page documents built-in commands that require authentication, channel privileges, admin, master or owner level.
+Generated from the current Mediabot source tree.
 
-## Level summary
+- Project version: `3.2dev-20260523_014607`
+- Generated: `2026-05-24 05:26:25`
+- Source: `Mediabot/Mediabot.pm` internal help table
 
-### private
-
-Designed for private-message usage, usually related to login/password/account handling.
-
-| Command | Syntax | Level | Description |
-|---|---|---:|---|
-| `ident` | `ident <login> <password>` | `private` | Legacy/private authentication helper. |
-| `login` | `login <user> <password>` | `private` | Authenticate with the bot. |
-| `logout` | `logout` | `private` | Logout from the bot. |
-| `pass` | `pass <newpass> | pass <oldpass> <newpass>` | `private` | Set first password, or change existing password with old password verification. |
-| `radiomounts` | `radiomounts` | `private` | List Icecast mounts. |
-| `radiostatus` | `radiostatus` | `private` | Show Icecast status. |
-| `register` | `register <owner> <password>` | `private` | Register the first owner account. |
-
-### authorized
-
-Requires an authenticated/authorized user, often for database-backed command management.
-
-| Command | Syntax | Level | Description |
-|---|---|---:|---|
-| `addcatcmd` | `addcatcmd <category>` | `authorized` | Create a PUBLIC_COMMANDS category. |
-| `addcmd` | `addcmd <category> <command> <action>` | `authorized` | Create a dynamic command stored in PUBLIC_COMMANDS. |
-| `chcatcmd` | `chcatcmd <command> <category>` | `authorized` | Move a dynamic command to another category. |
-| `chowncmd` | `chowncmd <command> <nick>` | `authorized` | Change the owner of a dynamic PUBLIC_COMMANDS command. |
-| `countcmd` | `countcmd` | `authorized` | Count dynamic PUBLIC_COMMANDS entries. |
-| `holdcmd` | `holdcmd <command> [on | off]` | `authorized` | Put a dynamic command on hold or restore it. |
-| `lastcmd` | `lastcmd [limit]` | `authorized` | Show recently used dynamic commands. |
-| `modcmd` | `modcmd <command> <new action>` | `authorized` | Modify a dynamic PUBLIC_COMMANDS command. |
-| `mvcmd` | `mvcmd <old> <new>` | `authorized` | Rename a dynamic PUBLIC_COMMANDS command. |
-| `owncmd` | `owncmd [nick]` | `authorized` | List dynamic commands owned by a user. |
-| `popcmd` | `popcmd` | `authorized` | Show popular dynamic commands. |
-| `remcmd` | `remcmd <command>` | `authorized` | Remove a dynamic PUBLIC_COMMANDS command. |
-| `topcmd` | `topcmd` | `authorized` | Show most used dynamic commands. |
-
-### operator+
-
-Requires operator-level channel access or equivalent privileged user level.
+These commands are not plain public commands. They may require authentication, channel privileges, Administrator, Master, or Owner level.
 
 | Command | Syntax | Level | Description |
 |---|---|---:|---|
 | `act` | `act #channel <text>` | `operator+` | Send an IRC action to a channel through the bot. |
-| `ban` | `ban #channel <mask | nick> [duration]` | `operator+` | Ban a mask or nick on a channel. |
+| `ban` | `ban #channel <mask\|nick> [duration]` | `operator+` | Ban a mask or nick on a channel. |
 | `bans` | `bans #channel` | `operator+` | List known bans for a channel. |
 | `deop` | `deop #channel [nick]` | `operator+` | Remove operator status on a channel. |
 | `devoice` | `devoice #channel [nick]` | `operator+` | Remove voice status on a channel. |
@@ -54,15 +20,8 @@ Requires operator-level channel access or equivalent privileged user level.
 | `kick` | `kick #channel <nick> [reason]` | `operator+` | Kick a user from a channel. |
 | `kickban` | `kickban #channel <nick> [reason]` | `operator+` | Kick and ban a user from a channel. |
 | `op` | `op #channel [nick]` | `operator+` | Give operator status on a channel. |
-| `unban` | `unban #channel <mask | id>` | `operator+` | Remove a ban from a channel. |
+| `unban` | `unban #channel <mask\|id>` | `operator+` | Remove a ban from a channel. |
 | `voice` | `voice #channel [nick]` | `operator+` | Give voice on a channel. |
-
-### channel admin
-
-Requires channel-admin rights for the target channel.
-
-| Command | Syntax | Level | Description |
-|---|---|---:|---|
 | `add` | `add #channel <nick> <level>` | `channel admin` | Add or update a user access level on a channel. |
 | `addbadword` | `addbadword #channel <word>` | `channel admin` | Add a badword filter entry for a channel. |
 | `antifloodset` | `antifloodset #channel <key> <value>` | `channel admin` | Adjust anti-flood settings for a channel. |
@@ -70,13 +29,6 @@ Requires channel-admin rights for the target channel.
 | `del` | `del #channel <nick>` | `channel admin` | Remove a user from channel access. |
 | `rembadword` | `rembadword #channel <word>` | `channel admin` | Remove a badword filter entry. |
 | `tmdblangset` | `tmdblangset #channel <lang>` | `channel admin` | Set TMDB language for a channel. |
-
-### admin
-
-Requires bot admin rights.
-
-| Command | Syntax | Level | Description |
-|---|---|---:|---|
 | `addchan` | `addchan #channel` | `admin` | Add a channel to the bot configuration. |
 | `addhost` | `addhost <nick> <hostmask>` | `admin` | Add a hostmask to a known user. |
 | `addresponder` | `addresponder <trigger> <response>` | `admin` | Add an automatic responder. |
@@ -88,16 +40,16 @@ Requires bot admin rights.
 | `delresponder` | `delresponder <trigger>` | `admin` | Remove an automatic responder. |
 | `deluser` | `deluser <nick>` | `admin` | Delete a bot user. |
 | `echo` | `echo <text>` | `admin` | Echo text for debugging. |
-| `hailo_chatter` | `hailo_chatter [on | off]` | `admin` | Control Hailo chatter behavior. |
+| `hailo_chatter` | `hailo_chatter [on\|off]` | `admin` | Control Hailo chatter behavior. |
 | `hailo_ignore` | `hailo_ignore <nick>` | `admin` | Ignore a nick for Hailo learning or replies. |
 | `hailo_status` | `hailo_status` | `admin` | Show Hailo status. |
 | `hailo_unignore` | `hailo_unignore <nick>` | `admin` | Remove a nick from the Hailo ignore list. |
-| `ignore` | `ignore <nick | mask>` | `admin` | Add an ignore entry. |
+| `ignore` | `ignore <nick\|mask>` | `admin` | Add an ignore entry. |
 | `ignores` | `ignores` | `admin` | List ignore entries. |
 | `join` | `join #channel` | `admin` | Make the bot join a channel. |
 | `modinfo` | `modinfo <nick>` | `admin` | Show moderation information about a user. |
 | `moduser` | `moduser <nick> <field> <value>` | `admin` | Modify a bot user. |
-| `msg` | `msg <nick | #channel> <text>` | `admin` | Send a message through the bot. |
+| `msg` | `msg <nick\|#channel> <text>` | `admin` | Send a message through the bot. |
 | `nick` | `nick <newnick>` | `admin` | Change the bot nickname. |
 | `part` | `part #channel [reason]` | `admin` | Make the bot leave a channel. |
 | `purge` | `purge #channel` | `admin` | Purge or reset channel runtime information. |
@@ -106,38 +58,40 @@ Requires bot admin rights.
 | `say` | `say #channel <text>` | `admin` | Send a channel message through the bot. |
 | `status` | `status` | `admin` | Show bot runtime status. |
 | `timers` | `timers` | `admin` | List bot timers. |
-| `unignore` | `unignore <nick | mask>` | `admin` | Remove an ignore entry. |
+| `unignore` | `unignore <nick\|mask>` | `admin` | Remove an ignore entry. |
 | `userinfo` | `userinfo <nick>` | `admin` | Show information about a user. |
 | `users` | `users` | `admin` | List or count known users. |
-
-### master
-
-Requires Master-level access. Treat as sensitive.
-
-| Command | Syntax | Level | Description |
-|---|---|---:|---|
 | `debug` | `debug <level>` | `master` | Change or display debug verbosity. |
 | `die` | `die [reason]` | `master` | Ask the bot to quit. |
 | `dump` | `dump` | `master` | Dump internal debug information. |
 | `exec` | `exec <command>` | `master` | Execute a shell command. Dangerous and admin-only. |
-| `rehash` | `rehash` | `master` | Reload bot configuration. |
-| `update` | `update` | `master` | Disabled IRC update command. Use the deploy script manually. |
 | `karmareset` | `karmareset <nick>` | `master` | Reset a nick's karma to 0 on this channel. |
 | `pollstop` | `pollstop` | `master` | Close the active poll. |
-
-### owner
-
-Requires Owner-level access. Treat as highly sensitive.
-
-| Command | Syntax | Level | Description |
-|---|---|---:|---|
-| `openai` | `openai help` | `owner` | Show and change safe OpenAI/tellme runtime settings. |
+| `pollvoters` | `pollvoters` | `master` | Show who voted for what in the current poll. |
+| `rehash` | `rehash` | `master` | Reload bot configuration. |
+| `triviareset` | `triviareset <nick>` | `master` | Reset a nick's trivia score in DB. |
+| `triviastop` | `triviastop` | `master` | Stop the active trivia game on this channel. |
+| `update` | `update` | `master` | Disabled IRC update command. Use the deploy script manually. |
 | `alias` | `alias <alias> <command>` | `owner` | Create or manage IRC command aliases (alias list, alias del <alias>). |
-
-### private/admin
-
-Private/admin operational command.
-
-| Command | Syntax | Level | Description |
-|---|---|---:|---|
+| `openai` | `openai help` | `owner` | Show and change safe OpenAI/tellme runtime settings. |
+| `addcatcmd` | `addcatcmd <category>` | `authorized` | Create a PUBLIC_COMMANDS category. |
+| `addcmd` | `addcmd <category> <command> <action>` | `authorized` | Create a dynamic command stored in PUBLIC_COMMANDS. |
+| `chcatcmd` | `chcatcmd <command> <category>` | `authorized` | Move a dynamic command to another category. |
+| `chowncmd` | `chowncmd <command> <nick>` | `authorized` | Change the owner of a dynamic PUBLIC_COMMANDS command. |
+| `countcmd` | `countcmd` | `authorized` | Count dynamic PUBLIC_COMMANDS entries. |
+| `holdcmd` | `holdcmd <command> [on\|off]` | `authorized` | Put a dynamic command on hold or restore it. |
+| `lastcmd` | `lastcmd [limit]` | `authorized` | Show recently used dynamic commands. |
+| `modcmd` | `modcmd <command> <new action>` | `authorized` | Modify a dynamic PUBLIC_COMMANDS command. |
+| `mvcmd` | `mvcmd <old> <new>` | `authorized` | Rename a dynamic PUBLIC_COMMANDS command. |
+| `owncmd` | `owncmd [nick]` | `authorized` | List dynamic commands owned by a user. |
+| `popcmd` | `popcmd` | `authorized` | Show popular dynamic commands. |
+| `remcmd` | `remcmd <command>` | `authorized` | Remove a dynamic PUBLIC_COMMANDS command. |
+| `topcmd` | `topcmd` | `authorized` | Show most used dynamic commands. |
+| `ident` | `ident <login> <password>` | `private` | Legacy/private authentication helper. |
+| `login` | `login <user> <password>` | `private` | Authenticate with the bot. |
+| `logout` | `logout` | `private` | Logout from the bot. |
+| `pass` | `pass <newpass>\|pass <oldpass> <newpass>` | `private` | Set first password, or change existing password with old password verification. |
+| `radiomounts` | `radiomounts` | `private` | List Icecast mounts. |
+| `radiostatus` | `radiostatus` | `private` | Show Icecast status. |
+| `register` | `register <owner> <password>` | `private` | Register the first owner account. |
 | `topic` | `topic #channel <topic>` | `private/admin` | Change the topic of a channel. |
