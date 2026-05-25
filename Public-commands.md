@@ -14,7 +14,7 @@ These commands are documented as `public` in the internal help table. Some of th
 | `abbrev` | `abbrev <text>` | `public` | Generate an acronym from the initials of each word. |
 | `access` | `access [#channel]` | `public` | Show your access level on a channel. |
 | `active` | `active [period]` | `public` | List nicks active in the last N hours or days (e.g. 24h, 7d). |
-| `ai` | `ai <prompt>` | `public` | Ask Claude. Subcommands: summary, pin, relay, forget, models, stats, reset, history, ai persona. |
+| `ai` | `ai <prompt>` | `public` | Ask Claude. Subcommands: quota, summary, pin, relay, forget, models, stats, reset, history, ai persona. |
 | `auth` | `auth` | `public` | Check or refresh your authentication status. |
 | `birthdate` | `birthdate [nick]` | `public` | Display a stored user birthdate. |
 | `birthday` | `birthday [nick]` | `public` | Display birthday information. |
@@ -36,7 +36,7 @@ These commands are documented as `public` in the internal help table. Some of th
 | `greet` | `greet [text]` | `public` | Show or set a greeting. |
 | `heatmap` | `heatmap [nick]` | `public` | Show hourly activity chart as ASCII bars. |
 | `help` | `help [#channel\|command\|docs\|search <term>\|level <level>]` | `public` | Show command lists, search internal help, or documentation pointers. |
-| `karma` | `karma [nick]` | `public` | Show karma+rank. Subcommands: top, bottom, log, diff, graph [nick] (sparkline 7d). |
+| `karma` | `karma [nick] \| karma + <nick> \| karma - <nick>` | `public` | Show karma/rank or explicitly vote +1/-1 for a nick present on the channel. Automatic nick++/nick-- scanning is disabled to avoid false positives such as Notepad++. Subcommands: top, bottom, log, diff, graph [nick] (sparkline 7d). |
 | `karmadiff` | `karmadiff [nick]` | `public` | Show karma delta for nick in the last 24h. |
 | `karmahist` | `karmahist [nick]` | `public` | Show the last 5 karma changes on the channel (optionally filtered by nick). |
 | `karmainfo` | `karmainfo <nick>` | `public` | Detailed karma stats: received, given, top voter. |

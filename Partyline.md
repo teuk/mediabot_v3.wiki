@@ -303,6 +303,91 @@ Recent versions may include IRC flags or richer status information when the runt
 
 ---
 
+### Claude / AI
+
+```text
+.ai <prompt>
+.ai quota
+.ai stats
+.ai models
+.ai history
+.ai reset
+.ai forget
+.ai pin
+.ai pin clear
+.ai summary [n]
+```
+
+`.ai <prompt>` sends a normal prompt to Claude.
+
+Known `.ai` subcommands are handled by Partyline as commands and must not be sent to Claude as plain prompts.
+
+Examples:
+
+```text
+.ai quota
+.ai stats
+.ai models
+.ai summary 10
+```
+
+Behavior:
+
+- `.ai quota` shows your own Claude rate limit;
+- `.ai stats` shows Claude usage/session counters;
+- `.ai models` shows the configured/current Claude model information;
+- `.ai history` shows recent conversation context;
+- `.ai reset` clears conversation history for the current Partyline AI scope;
+- `.ai forget` clears history/persona/pinned context for the current Partyline AI scope;
+- `.ai pin` shows pinned context;
+- `.ai pin clear` clears pinned context;
+- `.ai pin <text>` sets pinned context;
+- `.ai summary [n]` summarizes recent channel log entries.
+
+`.ai summary` reads recent `CHANNEL_LOG` rows and may contain Unicode text from IRC logs. The Claude prompt cache hashes UTF-8 bytes explicitly so accented text, emojis, and block characters do not trigger `Wide character in subroutine entry`.
+
+---
+
+### Karma
+
+```text
+.karma <nick>
+.karma <nick> #channel
+```
+
+Without a channel, `.karma <nick>` shows non-zero karma across all channels.
+
+Example:
+
+```text
+.karma Te[u]K
+```
+
+Typical output:
+
+```text
+Karma for Te[u]K:
+  #radiocapsule             +14
+  #phat                     +7
+  #quebec                   -2
+```
+
+With an explicit channel, the command shows that channel even when the score is zero:
+
+```text
+.karma Te[u]K #boulets
+```
+
+Example:
+
+```text
+Te[u]K on #boulets: karma 0
+```
+
+This avoids the older misleading behavior where Partyline selected the first joined channel alphabetically and displayed a useless zero score.
+
+---
+
 ## IRC operation commands
 
 ### Say

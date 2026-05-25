@@ -327,6 +327,103 @@ perl t/test_commands.pl --filter '379' --verbose
 
 # Database/runtime command problems
 
+## Partyline `.ai quota` is sent to Claude as a prompt
+
+### Symptom
+
+```text
+.ai quota
+[Claude] I don't have specific context about what quota you're referring to...
+```
+
+### Cause
+
+The Partyline `.ai` handler did not intercept the `quota` subcommand before falling through to the normal Claude prompt path.
+
+The same class of bug can affect other command-like `.ai` inputs such as:
+
+```text
+.ai stats
+.ai models
+.ai forget
+.ai pin
+.ai summary
+```
+
+### Fix
+
+Known `.ai` subcommands must be handled inside `_cmd_ai()` before calling `claudeAI()`.
+
+Expected behavior:
+
+```text
+.ai quota     -> show rate limit
+.ai stats     -> show Claude stats
+.ai models    -> show model information
+.ai summary n -> summarize recent channel logs
+```
+
+---
+
+## `.ai summary` returns `DB error`
+
+### Symptom
+
+```text
+.ai summary 10
+DB error.
+```
+
+### Cause
+
+The summary query used generic column names that do not match Mediabot's real `CHANNEL_LOG` schema.
+
+Wrong assumptions:
+
+```text
+cl.text
+cl.id
+```
+
+Real columns:
+
+```text
+cl.publictext
+cl.id_channel_log
+```
+
+### Fix
+
+Use the real schema columns in the Partyline `.ai summary` query.
+
+---
+
+## `.ai summary` crashes with `Wide character in subroutine entry`
+
+### Symptom
+
+```text
+Error: Wide character in subroutine entry at Mediabot/External.pm
+```
+
+### Cause
+
+The Claude prompt cache hashed a Perl Unicode string directly with `Digest::MD5::md5_hex()`.
+
+IRC logs can contain accents, emojis, block characters, or other Unicode text.
+
+### Fix
+
+Encode the prompt before hashing:
+
+```perl
+Digest::MD5::md5_hex(encode('UTF-8', lc($prompt // '')))
+```
+
+Do not disable Unicode warnings. The correct fix is to pass bytes to the digest function.
+
+---
+
 ## `karmatop` returns `Database error`
 
 ### Symptom
@@ -544,6 +641,76 @@ Static regression:
 
 ```bash
 perl t/test_commands.pl --filter '334|335|336|337|338' --verbose
+```
+
+---
+
+## Accidental karma from words like `Notepad++`
+
+### Symptom
+
+Daily reports or karma commands show bogus entries such as:
+
+```text
+Top karma: notepad (+1)
+```
+
+or strange targets created by normal text.
+
+### Cause
+
+The old automatic karma scanner watched all public messages for patterns like:
+
+```text
+nick++
+nick--
+```
+
+That also matched normal software or programming names:
+
+```text
+Notepad++
+C++
+```
+
+### Fix
+
+Automatic `nick++` / `nick--` scanning is disabled.
+
+Use explicit karma commands instead:
+
+```text
+<prefix>karma + <nick>
+<prefix>karma - <nick>
+<prefix>karma ++ <nick>
+<prefix>karma -- <nick>
+```
+
+The target nick should be present on the channel before karma is changed.
+
+---
+
+## Partyline `.karma <nick>` shows a useless zero on one channel
+
+### Symptom
+
+```text
+.karma Te[u]K
+Te[u]K on #boulets: karma 0
+```
+
+### Cause
+
+The old Partyline command selected the first joined channel alphabetically and showed that score, even if it was zero.
+
+### Fix
+
+Without an explicit channel, `.karma <nick>` now shows non-zero karma across all channels.
+
+With an explicit channel, it still shows that channel even if the score is zero:
+
+```text
+.karma Te[u]K #boulets
 ```
 
 ---
