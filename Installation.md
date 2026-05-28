@@ -386,15 +386,33 @@ OK: logs written successfully
 
 ---
 
-## 12. Start in foreground
+### 12. Start in foreground
 
-Start in foreground first:
+Start in foreground first, using your actual configuration file:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
 
-./start
+./mediabot.pl --conf=your_config_file.conf
 ```
+
+For a default single-instance setup, this is usually:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+./mediabot.pl --conf=mediabot.conf
+```
+
+For another instance, use that instance's own directory and configuration file, for example:
+
+```bash
+cd /home/mediabot/mediabot3 || exit 1
+
+./mediabot.pl --conf=mbundernet.conf
+```
+
+The old `./start` helper has been moved to `tools/legacy/` and should no longer be used as the primary startup method.
 
 Do not daemonize until foreground startup is clean.
 
