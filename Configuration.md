@@ -220,9 +220,46 @@ Prometheus exporter settings.
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `METRICS_ENABLED` | `0` | Prometheus exporter enable switch. |
-| `METRICS_BIND` | `127.0.0.1` | Prometheus exporter bind address. |
-| `METRICS_PORT` | `9108` | Prometheus exporter port. |
+| `METRICS_ENABLED` | `0` | Prometheus exporter enable switch. Use `1` to expose metrics for Prometheus. |
+| `METRICS_BIND` | `127.0.0.1` | Prometheus exporter bind address. Keep local unless Prometheus scrapes remotely through a secured path. |
+| `METRICS_PORT` | `9108` | Prometheus exporter port. Must be unique for each metrics-enabled bot instance on the same host. |
+
+Metrics are optional and enabled per instance.
+
+Example:
+
+```ini
+[metrics]
+METRICS_ENABLED=1
+METRICS_BIND=127.0.0.1
+METRICS_PORT=9108
+```
+
+For another instance on the same host:
+
+```ini
+[metrics]
+METRICS_ENABLED=1
+METRICS_BIND=127.0.0.1
+METRICS_PORT=9109
+```
+
+Validate locally:
+
+```bash
+curl -s http://127.0.0.1:9108/metrics | grep '^mediabot_'
+```
+
+The recommended Grafana dashboard is:
+
+```text
+contrib/grafana/grafana_mediabot_community_hourly_v3.json
+```
+
+See:
+
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+
 
 ### `[radio]`
 

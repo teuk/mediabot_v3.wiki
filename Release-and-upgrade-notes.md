@@ -239,6 +239,33 @@ See:
 
 ---
 
+## Grafana dashboard upgrade
+
+The recommended community dashboard is now the hourly Grafana dashboard:
+
+```text
+contrib/grafana/grafana_mediabot_community_hourly_v3.json
+```
+
+It is intended to replace older per-minute dashboard views for most installations.
+
+When upgrading:
+
+1. keep the old dashboard until the new one is imported successfully;
+2. enable metrics only on the instances that should be scraped;
+3. make sure each metrics-enabled instance has a unique `METRICS_PORT`;
+4. configure Prometheus scrape targets with stable `instance_name` labels;
+5. import the hourly dashboard in Grafana and select the Prometheus datasource;
+6. use longer time ranges for quiet IRC communities.
+
+Instances without metrics enabled will not appear in Grafana. This is normal.
+
+See:
+
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+
+---
+
 ## Runtime validation after upgrade
 
 Start in foreground first:

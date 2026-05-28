@@ -1003,6 +1003,86 @@ perl t/test_commands.pl --filter '377' --verbose
 
 ---
 
+## Grafana dashboard imports but shows no data
+
+### Symptom
+
+The dashboard imports successfully, but panels are empty.
+
+### Cause
+
+Grafana is working, but Prometheus has no Mediabot time series matching the selected filters.
+
+Common causes:
+
+- metrics are disabled in the Mediabot config;
+- Prometheus is not scraping the metrics endpoint;
+- the wrong `METRICS_PORT` is configured;
+- Grafana is using the wrong Prometheus datasource;
+- the selected `instance_name` or `channel` variable has no matching data;
+- the bot instance is running but does not expose metrics.
+
+### Fix
+
+Check the Mediabot endpoint first:
+
+```bash
+curl -s http://127.0.0.1:9108/metrics | grep '^mediabot_'
+```
+
+Then check Prometheus targets.
+
+If multiple bots run on the same host, confirm that every metrics-enabled instance has a unique port:
+
+```ini
+[metrics]
+METRICS_ENABLED=1
+METRICS_BIND=127.0.0.1
+METRICS_PORT=9108
+```
+
+```ini
+[metrics]
+METRICS_ENABLED=1
+METRICS_BIND=127.0.0.1
+METRICS_PORT=9109
+```
+
+Finally, import the recommended hourly dashboard:
+
+```text
+contrib/grafana/grafana_mediabot_community_hourly_v3.json
+```
+
+See:
+
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+
+---
+
+## Grafana dashboard looks flat
+
+### Symptom
+
+Graphs show little or no visible movement.
+
+### Cause
+
+The bot or channel may simply be quiet. This is common for IRC communities.
+
+### Fix
+
+Use a longer time range, such as:
+
+```text
+last 7 days
+last 30 days
+```
+
+The hourly dashboard is intentionally better suited to low-activity IRC channels than old per-minute graphs.
+
+---
+
 # systemd runtime problems
 
 ## systemd reports `Unknown key 'StartLimitIntervalSec'`

@@ -16,6 +16,7 @@
 ## Operations
 
 - [Running with systemd](Running-with-systemd)
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
 - [Partyline](Partyline)
 - [Testing](Testing)
 - [Troubleshooting](Troubleshooting)

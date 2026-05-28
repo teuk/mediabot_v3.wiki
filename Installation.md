@@ -386,7 +386,41 @@ OK: logs written successfully
 
 ---
 
-### 12. Start in foreground
+#---
+
+## Optional: enable Prometheus/Grafana monitoring
+
+Prometheus/Grafana support is optional and enabled per Mediabot instance.
+
+In the instance configuration file, enable metrics:
+
+```ini
+[metrics]
+METRICS_ENABLED=1
+METRICS_BIND=127.0.0.1
+METRICS_PORT=9108
+```
+
+When several Mediabot instances run on the same host, use a different metrics port for each metrics-enabled instance.
+
+Validate the endpoint:
+
+```bash
+curl -s http://127.0.0.1:9108/metrics | grep '^mediabot_'
+```
+
+Then configure Prometheus to scrape the endpoint and import the hourly dashboard from:
+
+```text
+contrib/grafana/grafana_mediabot_community_hourly_v3.json
+```
+
+See:
+
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+
+
+## 12. Start in foreground
 
 Start in foreground first, using your actual configuration file:
 

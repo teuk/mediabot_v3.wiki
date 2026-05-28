@@ -100,6 +100,12 @@ Use this page to answer:
 
 Use this page to run Mediabot as one or more systemd-managed instances. It covers the `mediabot@.service` template, `/etc/default/mediabot-<instance>` files, multi-instance layouts, logs, restarts, and temporary maintenance pauses.
 
+### Monitoring with Prometheus and Grafana
+
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+
+Use this page to enable Mediabot metrics, configure Prometheus scraping, and import the hourly Grafana dashboard from `contrib/grafana/`.
+
 ### Partyline
 
 - [Partyline](Partyline)
