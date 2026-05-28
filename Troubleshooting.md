@@ -33,7 +33,7 @@ perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 Then run the full test helper when available:
 
 ```bash
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 Expected final output:
@@ -1003,6 +1003,154 @@ perl t/test_commands.pl --filter '377' --verbose
 
 ---
 
+# systemd runtime problems
+
+## systemd reports `Unknown key 'StartLimitIntervalSec'`
+
+### Symptom
+
+```text
+Unknown key 'StartLimitIntervalSec' in section [Service], ignoring.
+```
+
+### Cause
+
+On some systemd versions, `StartLimitIntervalSec` and `StartLimitBurst` must be in the `[Unit]` section, not `[Service]`.
+
+### Fix
+
+Move them to `[Unit]`:
+
+```ini
+[Unit]
+StartLimitIntervalSec=300
+StartLimitBurst=5
+```
+
+Then reload systemd:
+
+```bash
+systemctl daemon-reload
+```
+
+Check for warnings:
+
+```bash
+journalctl -b -p warning --no-pager | grep -i 'mediabot@.service\|StartLimit' || true
+```
+
+---
+
+## `journalctl` shows `[blob data]`
+
+### Symptom
+
+```text
+[212B blob data]
+```
+
+### Cause
+
+The bot or IRC server emitted a line containing IRC control codes, color codes, or bytes that journald treats as binary.
+
+### Fix
+
+This does not necessarily mean the bot is broken.
+
+Check nearby log lines:
+
+```bash
+journalctl -u mediabot@dev -n 100 --no-pager
+```
+
+If the blob comes from IRC topics or colored text, it is usually harmless.
+
+If it comes from Partyline or local output, check encoding boundaries and UTF-8 handling.
+
+---
+
+## Instance starts twice
+
+### Symptom
+
+Two copies of the same bot appear in `ps`.
+
+### Cause
+
+The bot was started manually and then started again through systemd.
+
+### Fix
+
+Check processes:
+
+```bash
+ps -fu mediabot | grep -E 'mediabot\.pl|perl' | grep -v grep
+```
+
+Stop the manual instance before starting the systemd unit.
+
+Then start with systemd:
+
+```bash
+systemctl start mediabot@dev
+```
+
+---
+
+## Instance does not start under systemd
+
+### First checks
+
+```bash
+systemctl status mediabot@dev --no-pager
+journalctl -u mediabot@dev -n 100 --no-pager
+```
+
+Check the environment file:
+
+```bash
+cat /etc/default/mediabot-dev
+```
+
+Verify the paths:
+
+```bash
+grep '^BOT_' /etc/default/mediabot-dev
+```
+
+Then check each path manually.
+
+If testing manually, run as the `mediabot` user:
+
+```bash
+runuser -u mediabot -- bash -lc 'cd /home/mediabot/mediabot_v3 && perl mediabot.pl --conf=mediabot.conf'
+```
+
+---
+
+## Need to pause automatic restart
+
+### Fix
+
+Stop the instance and schedule a delayed restart:
+
+```bash
+systemctl stop mediabot@dev
+
+systemd-run \
+  --unit=mediabot-resume-dev \
+  --on-active=10m \
+  /bin/systemctl start mediabot@dev
+```
+
+Or use the helper if available:
+
+```bash
+tools/dev/mbctl dev pause 10m
+```
+
+---
+
 # Wiki/documentation problems
 
 ## `commit_wiki.sh` appears as untracked
@@ -1086,7 +1234,7 @@ cd /home/mediabot/mediabot_v3 || exit 1
 perl -c mediabot.pl
 find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
 perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
-./t/full_test.sh -d /home/backupwws/mediabot_tests
+./t/full_test.sh -d /tmp/mediabot_tests
 ```
 
 ---
@@ -1095,6 +1243,7 @@ perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 
 - [Installation](Installation)
 - [Configuration](Configuration)
+- [Running with systemd](Running-with-systemd)
 - [Testing](Testing)
 - [Partyline](Partyline)
 - [Database model](Database-model)

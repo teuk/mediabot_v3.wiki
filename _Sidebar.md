@@ -15,6 +15,7 @@
 
 ## Operations
 
+- [Running with systemd](Running-with-systemd)
 - [Partyline](Partyline)
 - [Testing](Testing)
 - [Troubleshooting](Troubleshooting)

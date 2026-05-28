@@ -244,7 +244,24 @@ See:
 Start in foreground first:
 
 ```bash
-./start
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl mediabot.pl --conf=mediabot.conf
+```
+
+After foreground startup is clean, use systemd for long-running instances:
+
+```bash
+systemctl restart mediabot@dev
+systemctl status mediabot@dev --no-pager
+journalctl -u mediabot@dev -n 80 --no-pager
+```
+
+For multi-instance deployments, restart the specific instance:
+
+```bash
+systemctl restart mediabot@undernet
+journalctl -u mediabot@undernet -f
 ```
 
 Check:
@@ -277,7 +294,13 @@ Useful Partyline checks:
 .netsplit
 ```
 
+See:
+
+- [Running with systemd](Running-with-systemd)
+
 ---
+
+
 
 ## Recent development themes
 

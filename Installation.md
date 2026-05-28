@@ -524,29 +524,98 @@ If multiple bots run on the same host, each one needs a unique metrics port.
 
 ---
 
-## 17. Daemon mode
+## 17. Running with systemd
 
-Once foreground mode and tests are clean:
+Once foreground startup and tests are clean, the recommended runtime supervisor is **systemd**.
 
-```bash
-cd /home/mediabot/mediabot_v3 || exit 1
+The old root-level scripts such as `start`, `stop`, and `daemon` are legacy helpers. They may be kept under `tools/legacy/`, but they are not the preferred production runtime method.
 
-./daemon
+Mediabot should run in the foreground under systemd. Do **not** use `--daemon` in the systemd service.
+
+### Single-instance model
+
+Most installations have one instance:
+
+```text
+/home/mediabot/mediabot_v3
+/home/mediabot/mediabot_v3/mediabot.conf
 ```
 
-Stop:
+Example environment file:
 
-```bash
-./stop
+```text
+/etc/default/mediabot-dev
 ```
 
-Restart:
-
 ```bash
-./mb_restart.sh
+BOT_DIR=/home/mediabot/mediabot_v3
+BOT_BIN=/home/mediabot/mediabot_v3/mediabot.pl
+BOT_CONF=/home/mediabot/mediabot_v3/mediabot.conf
 ```
 
-Use the scripts that match your deployed instance.
+Start it with:
+
+```bash
+systemctl start mediabot@dev
+systemctl status mediabot@dev --no-pager
+journalctl -u mediabot@dev -f
+```
+
+### Multi-instance model
+
+Each instance can keep its own project directory and its own config file at the root of that directory.
+
+Example:
+
+```text
+/home/mediabot/mediabot_v3  -> dev instance,      mediabot.conf
+/home/mediabot/mediabot3    -> Undernet instance, mbundernet.conf
+```
+
+Matching environment files:
+
+```text
+/etc/default/mediabot-dev
+/etc/default/mediabot-undernet
+```
+
+Example Undernet-style instance:
+
+```bash
+BOT_DIR=/home/mediabot/mediabot3
+BOT_BIN=/home/mediabot/mediabot3/mediabot.pl
+BOT_CONF=/home/mediabot/mediabot3/mbundernet.conf
+```
+
+Start both instances:
+
+```bash
+systemctl start mediabot@dev
+systemctl start mediabot@undernet
+```
+
+### Temporary pause
+
+During maintenance, stop an instance and schedule a delayed restart:
+
+```bash
+systemctl stop mediabot@dev
+
+systemd-run \
+  --unit=mediabot-resume-dev \
+  --on-active=10m \
+  /bin/systemctl start mediabot@dev
+```
+
+If the repository includes `tools/dev/mbctl`, the same operation can be done with:
+
+```bash
+tools/dev/mbctl dev pause 10m
+```
+
+See:
+
+- [Running with systemd](Running-with-systemd)
 
 ---
 

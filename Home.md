@@ -94,6 +94,12 @@ Use this page to answer:
 
 ## Operations
 
+### Running with systemd
+
+- [Running with systemd](Running-with-systemd)
+
+Use this page to run Mediabot as one or more systemd-managed instances. It covers the `mediabot@.service` template, `/etc/default/mediabot-<instance>` files, multi-instance layouts, logs, restarts, and temporary maintenance pauses.
+
 ### Partyline
 
 - [Partyline](Partyline)
@@ -141,7 +147,8 @@ For an operator:
 2. [Public commands](Public-commands)
 3. [Private and admin commands](Private-and-admin-commands)
 4. [Command level index](Command-level-index)
-5. [Partyline](Partyline)
+5. [Running with systemd](Running-with-systemd)
+6. [Partyline](Partyline)
 6. [Troubleshooting](Troubleshooting)
 
 For a maintainer:

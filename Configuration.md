@@ -262,6 +262,47 @@ Optional TMDB API integration.
 |---|---|---|
 | `API_KEY` | `` | Secret API key. Keep empty in sample and real value only in local config. |
 
+## Runtime instance files
+
+Runtime supervision is handled outside `mediabot.conf`.
+
+When using systemd, each instance should have an environment file under:
+
+```text
+/etc/default/mediabot-<instance>
+```
+
+The Mediabot configuration file itself may stay at the root of the instance directory.
+
+Example single-instance layout:
+
+```text
+/home/mediabot/mediabot_v3/mediabot.conf
+```
+
+Example multi-instance layout:
+
+```text
+/home/mediabot/mediabot_v3/mediabot.conf
+/home/mediabot/mediabot3/mbundernet.conf
+```
+
+Example environment file:
+
+```bash
+BOT_DIR=/home/mediabot/mediabot_v3
+BOT_BIN=/home/mediabot/mediabot_v3/mediabot.pl
+BOT_CONF=/home/mediabot/mediabot_v3/mediabot.conf
+```
+
+Do not store systemd runtime paths inside the sample config. Keep them in the instance environment file.
+
+See:
+
+- [Running with systemd](Running-with-systemd)
+
+---
+
 ## Secrets
 
 The sample must never contain real secrets.
