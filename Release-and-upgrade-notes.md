@@ -25,6 +25,25 @@ The development tree may contain features and fixes that are newer than the last
 
 ---
 
+## Radio integration safety notes
+
+The current development tree includes a new radio foundation built around Icecast, Liquidsoap, MP3 cache-first playback, and optional non-blocking `yt-dlp` downloads.
+
+Upgrade notes:
+
+- keep production/public instances with `RADIO_DOWNLOAD_ENABLED=0` unless downloads are deliberately allowed;
+- do not commit `mp3/` runtime cache files;
+- do not commit YouTube cookies;
+- keep `YTDLP_COOKIES_FILE` outside the repository;
+- use `m radiocheck` after configuration changes;
+- validate `m song`, `m listeners`, `m radioqueue`, and cache playback before opening downloads.
+
+See:
+
+- [Radio integration](Radio)
+
+---
+
 ## Current documentation scope
 
 This wiki currently documents the **current development tree**.

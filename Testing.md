@@ -461,6 +461,53 @@ grep -nE '^\[ .*\.t \]|\[FAIL\]|FAILED :' /tmp/mediabot_tests/mediabot_test_live
 
 ---
 
+# Radio integration checks
+
+When changing radio-related code, validate both cache-only and download-enabled behavior where possible.
+
+From IRC on the development instance:
+
+```text
+m check
+m radiocheck
+m radiocache
+m radiodlstatus
+m radiostatus
+m radiomounts
+m song
+m listeners
+m radioqueue
+m radioimport /home/mp3/TeuK/ab.mp3 TeuK - ab
+m play ab
+m radioskip
+m radioflush
+m play Rick Astley Never Gonna Give You Up
+m radiodlstatus
+m help commands radio
+```
+
+Expected behavior:
+
+- cache hits should play without contacting YouTube;
+- cache misses should only start `yt-dlp` when `RADIO_DOWNLOAD_ENABLED=1`;
+- stale cookies should produce a short, readable IRC error;
+- `radiodlstatus` should return to no active job after failure/cancel;
+- `m song` and `m listeners` should answer with readable formatting;
+- blank or whitespace-only IRC messages should be ignored without Perl warnings.
+
+Check logs for warning noise:
+
+```bash
+journalctl -u mediabot-dev -n 300 --no-pager | \
+  egrep -i 'uninitialized|sCommand|substr|string eq|Undefined|Can.t locate object method' || true
+```
+
+See:
+
+- [Radio integration](Radio)
+
+---
+
 ## Before commit
 
 Before committing code changes:

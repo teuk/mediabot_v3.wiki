@@ -17,6 +17,7 @@
 
 - [Running with systemd](Running-with-systemd)
 - [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+- [Radio integration](Radio)
 - [Partyline](Partyline)
 - [Testing](Testing)
 - [Troubleshooting](Troubleshooting)

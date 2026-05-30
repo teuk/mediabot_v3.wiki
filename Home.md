@@ -106,6 +106,12 @@ Use this page to run Mediabot as one or more systemd-managed instances. It cover
 
 Use this page to enable Mediabot metrics, configure Prometheus scraping, and import the hourly Grafana dashboard from `contrib/grafana/`.
 
+### Radio integration
+
+- [Radio integration](Radio)
+
+Use this page to understand the Liquidsoap/Icecast radio stack, MP3 cache-first playback, `yt-dlp` download safety, `radiocheck`, radio admin commands, and the current YouTube cookies limitations.
+
 ### Partyline
 
 - [Partyline](Partyline)
@@ -121,6 +127,7 @@ Use this page before committing, before deploying, and after a fresh install. It
 ### Troubleshooting
 
 - [Troubleshooting](Troubleshooting)
+- [Radio integration](Radio)
 
 Use this page when something breaks during install, startup, runtime, Partyline, IRC handling, database validation, URL title handling, antiflood, or migrations.
 

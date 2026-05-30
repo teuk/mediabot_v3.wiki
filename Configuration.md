@@ -62,7 +62,7 @@ Important existing-instance cautions:
 | `[antiflood]` | Memory-backed antiflood guards and cache settings. These do not require database schema changes. |
 | `[chromium]` | Chromium fallback settings for URL/title rendering on JavaScript-heavy sites. |
 | `[metrics]` | Prometheus exporter settings. |
-| `[radio]` | Radio/Icecast and yt-dlp integration settings. |
+| `[radio]` | Icecast, Liquidsoap, MP3 cache, and optional `yt-dlp` integration settings. |
 | `[hailo]` | Hailo learning bounds. |
 | `[fortnite]` | Optional Fortnite API integration. |
 | `[tmdb]` | Optional TMDB API integration. |
@@ -263,16 +263,43 @@ See:
 
 ### `[radio]`
 
-Radio/Icecast and yt-dlp integration settings.
+Radio/Icecast, Liquidsoap queue control, MP3 cache, and optional `yt-dlp` integration.
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `YOUTUBEDL_INCOMING` | `/tmp` | Temporary/download directory for media helpers. |
-| `YTDLP_PATH` | `/usr/bin/yt-dlp` | Path to yt-dlp. |
+| `YOUTUBEDL_INCOMING` | `/home/mediabot/mediabot_v3/mp3` | Local MP3 cache/incoming directory. Runtime cache files should not be committed. |
+| `RADIO_DOWNLOAD_ENABLED` | `0` | Safety toggle. `0` = cache-only; `1` = cache first, then allow `yt-dlp` downloads. Keep production instances at `0` unless deliberately opened. |
+| `YTDLP_PATH` | `/usr/local/bin/yt-dlp` | Path to the `yt-dlp` executable. |
+| `YTDLP_TIMEOUT` | `180` | Maximum download job age in seconds before the child process is cancelled. |
+| `YTDLP_COOKIES_FILE` | `/home/mediabot/.config/yt-dlp/youtube.cookies.txt` | Optional YouTube cookies file. Must stay outside Git and public snapshots. |
+| `YTDLP_REMOTE_COMPONENTS` | `ejs:github` | Optional `yt-dlp` remote components setting for YouTube challenge solving. |
+| `LIQUIDSOAP_TELNET_HOST` | `127.0.0.1` | Liquidsoap telnet host. |
+| `LIQUIDSOAP_TELNET_PORT` | `1235` | Liquidsoap telnet port for the dev radio stack. |
+| `LIQUIDSOAP_QUEUE_ID` | `mediabot_queue` | Liquidsoap queue id used to build queue commands. |
 | `RADIO_ICECAST_STATUS_BASE_URL` | `http://127.0.0.1:8000` | Local/private Icecast status base URL. |
-| `RADIO_ICECAST_PUBLIC_BASE_URL` | `http://example.com:8000` | Public stream base URL shown to users. |
+| `RADIO_ICECAST_PUBLIC_BASE_URL` | `http://teuk.org:8000` | Public stream base URL shown to users. |
 | `RADIO_ICECAST_TIMEOUT` | `5` | Icecast HTTP timeout. |
-| `RADIO_ICECAST_PRIMARY_MOUNT` | `/radio160.mp3` | Default Icecast mount. |
+| `RADIO_ICECAST_PRIMARY_MOUNT` | `/radio.mp3` | Default Icecast mount for the current radio stack. |
+
+Recommended production/cache-only policy:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=0
+```
+
+Recommended dev/download-enabled policy:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=1
+YTDLP_COOKIES_FILE=/home/mediabot/.config/yt-dlp/youtube.cookies.txt
+YTDLP_REMOTE_COMPONENTS=ejs:github
+```
+
+`radiocheck` can verify that paths are visible and that cookies are readable, but it cannot guarantee that YouTube will accept the session.
+
+See:
+
+- [Radio integration](Radio)
 
 ### `[hailo]`
 

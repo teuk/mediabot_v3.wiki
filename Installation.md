@@ -388,6 +388,56 @@ OK: logs written successfully
 
 #---
 
+## Optional: enable radio / Icecast / Liquidsoap
+
+The radio features are optional. They require a configured Icecast/Liquidsoap stack and, for remote downloads, a working `yt-dlp`.
+
+At minimum, review the `[radio]` section in `mediabot.conf`:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=0
+RADIO_ICECAST_STATUS_BASE_URL=http://127.0.0.1:8000
+RADIO_ICECAST_PUBLIC_BASE_URL=http://example.com:8000
+RADIO_ICECAST_PRIMARY_MOUNT=/radio.mp3
+LIQUIDSOAP_TELNET_HOST=127.0.0.1
+LIQUIDSOAP_TELNET_PORT=1235
+LIQUIDSOAP_QUEUE_ID=mediabot_queue
+```
+
+For production/public instances, keep downloads disabled until the policy is deliberate:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=0
+```
+
+For a dev instance that is allowed to populate the cache:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=1
+YTDLP_PATH=/usr/local/bin/yt-dlp
+YTDLP_TIMEOUT=180
+YTDLP_COOKIES_FILE=/home/mediabot/.config/yt-dlp/youtube.cookies.txt
+YTDLP_REMOTE_COMPONENTS=ejs:github
+```
+
+The cookies file must stay outside Git and public snapshots.
+
+After configuration, validate from IRC:
+
+```text
+m radiocheck
+m radiocache
+m radioqueue
+m song
+m listeners
+```
+
+See:
+
+- [Radio integration](Radio)
+
+---
+
 ## Optional: enable Prometheus/Grafana monitoring
 
 Prometheus/Grafana support is optional and enabled per Mediabot instance.

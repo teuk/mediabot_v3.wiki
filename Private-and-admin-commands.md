@@ -8,6 +8,38 @@ Generated from the current Mediabot source tree.
 
 These commands are not plain public commands. They may require authentication, channel privileges, Administrator, Master, or Owner level.
 
+
+## Radio integration note
+
+The radio integration added or updated several commands after the original command documentation generation date.
+
+Important radio-related commands include:
+
+```text
+listeners
+song
+radiostatus
+radiomounts
+radiocheck
+radiocache
+radiocacheprune
+radiodlstatus
+radiodlcancel
+radioimport
+radioimportdir
+radioqueue
+radiopush
+radioskip
+radioflush
+play
+```
+
+Most radio administration commands are Master-only during rollout. `m play` is also kept Master-only for now, even if it appears in user-facing help, because it can start download/cache operations when enabled.
+
+See:
+
+- [Radio integration](Radio)
+
 | Command | Syntax | Level | Description |
 |---|---|---:|---|
 | `act` | `act #channel <text>` | `operator+` | Send an IRC action to a channel through the bot. |

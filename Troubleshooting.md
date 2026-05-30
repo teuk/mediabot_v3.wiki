@@ -934,6 +934,169 @@ Then run the relevant URL/title tests if present.
 
 ---
 
+# Radio problems
+
+## `m radiocheck` says downloads are disabled
+
+### Symptom
+
+`m play <query>` works only for cached MP3 files. Cache misses do not start `yt-dlp`.
+
+### Cause
+
+`RADIO_DOWNLOAD_ENABLED=0`.
+
+### Fix
+
+This is the recommended production/cache-only mode.
+
+Only enable downloads on an instance that is meant to populate the cache:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=1
+```
+
+Then restart the bot and run:
+
+```text
+m radiocheck
+```
+
+---
+
+## YouTube cookies are readable but downloads fail
+
+### Symptom
+
+`radiocheck` reports:
+
+```text
+cookies: OK readable (...)
+```
+
+but `m play` fails with a YouTube cookie/authentication/player-token message.
+
+### Cause
+
+The cookies file exists and is readable, but YouTube rejected the session. Cookies may be expired, rotated by the browser, or no longer sufficient for the current YouTube challenge.
+
+### Fix
+
+Refresh the cookies file outside the repository:
+
+```text
+/home/mediabot/.config/yt-dlp/youtube.cookies.txt
+```
+
+Recommended permissions:
+
+```bash
+chown mediabot:mediabot /home/mediabot/.config/yt-dlp/youtube.cookies.txt
+chmod 600 /home/mediabot/.config/yt-dlp/youtube.cookies.txt
+```
+
+Then test directly:
+
+```bash
+/usr/local/bin/yt-dlp \
+  --cookies /home/mediabot/.config/yt-dlp/youtube.cookies.txt \
+  --remote-components ejs:github \
+  --skip-download \
+  --no-playlist \
+  --print "%(title)s" \
+  "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+```
+
+---
+
+## YouTube challenge solving fails
+
+### Symptom
+
+`yt-dlp` reports signature, `n challenge`, EJS, player-token, PO token, or HTTP 403 problems.
+
+### Cause
+
+YouTube changed or rejected the extraction path.
+
+### Fix
+
+Check:
+
+```ini
+YTDLP_REMOTE_COMPONENTS=ejs:github
+```
+
+Also verify the installed `yt-dlp` version:
+
+```bash
+/usr/local/bin/yt-dlp --version
+```
+
+If cookies are stale, refresh them first.
+
+---
+
+## `m play` finds a cache row but nothing plays
+
+### Symptom
+
+`m play <query>` finds a cached MP3 but the stream does not change or Liquidsoap returns an error.
+
+### Cause
+
+Likely causes:
+
+- the MP3 file is unreadable;
+- the configured path is wrong;
+- Liquidsoap telnet is not reachable;
+- `LIQUIDSOAP_QUEUE_ID` does not match the running Liquidsoap script.
+
+### Fix
+
+Run:
+
+```text
+m radiocheck
+m radiocache
+m radioqueue
+```
+
+Then validate the configured Liquidsoap commands manually if needed:
+
+```text
+mediabot_queue.queue
+mediabot_queue.push <uri>
+```
+
+---
+
+## `m radiodlstatus` always shows a stuck download
+
+### Symptom
+
+A download appears to remain active for too long.
+
+### Cause
+
+The child `yt-dlp` process may be hung or slow.
+
+### Fix
+
+Cancel it:
+
+```text
+m radiodlcancel
+```
+
+Then check logs and temporary job files under:
+
+```text
+YOUTUBEDL_INCOMING/.mediabot_jobs
+```
+
+---
+
 # Metrics problems
 
 ## Metrics port already in use

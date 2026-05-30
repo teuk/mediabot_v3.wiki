@@ -8,6 +8,38 @@ Generated from the current Mediabot source tree.
 
 These commands are documented as `public` in the internal help table. Some of them may still depend on channel settings, API keys, network availability, or optional runtime features.
 
+
+## Radio integration note
+
+The radio integration added or updated several commands after the original command documentation generation date.
+
+Important radio-related commands include:
+
+```text
+listeners
+song
+radiostatus
+radiomounts
+radiocheck
+radiocache
+radiocacheprune
+radiodlstatus
+radiodlcancel
+radioimport
+radioimportdir
+radioqueue
+radiopush
+radioskip
+radioflush
+play
+```
+
+Most radio administration commands are Master-only during rollout. `m play` is also kept Master-only for now, even if it appears in user-facing help, because it can start download/cache operations when enabled.
+
+See:
+
+- [Radio integration](Radio)
+
 | Command | Syntax | Level | Description |
 |---|---|---:|---|
 | `8ball` | `8ball <question>` | `public` | Ask the Magic 8-ball a yes/no question. |
