@@ -40,6 +40,18 @@ See:
 
 - [Radio integration](Radio)
 
+## Recent admin command notes — 2026-06
+
+Trivia administration can now be reached through both the legacy command and the `trivia` subcommand:
+
+```text
+triviareset <nick>
+trivia reset <nick>     # Master+
+trivia reset            # Owner only, resets all scores on the current channel
+```
+
+Karma persistence now depends on `KARMA_LOG` for historical vote records. `karmareset` still resets the current score in `KARMA`; it does not delete historical `KARMA_LOG` rows.
+
 | Command | Syntax | Level | Description |
 |---|---|---:|---|
 | `act` | `act #channel <text>` | `operator+` | Send an IRC action to a channel through the bot. |
@@ -101,7 +113,7 @@ See:
 | `pollstop` | `pollstop` | `master` | Close the active poll. |
 | `pollvoters` | `pollvoters` | `master` | Show who voted for what in the current poll. |
 | `rehash` | `rehash` | `master` | Reload bot configuration. |
-| `triviareset` | `triviareset <nick>` | `master` | Reset a nick's trivia score in DB. |
+| `triviareset` | `triviareset <nick>` | `master` | Reset a nick's trivia score in DB. Also available as `trivia reset <nick>`. |
 | `triviastop` | `triviastop` | `master` | Stop the active trivia game on this channel. |
 | `update` | `update` | `master` | Disabled IRC update command. Use the deploy script manually. |
 | `alias` | `alias <alias> <command>` | `owner` | Create or manage IRC command aliases (alias list, alias del <alias>). |

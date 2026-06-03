@@ -54,6 +54,54 @@ OK: logs written successfully
 
 ---
 
+## Recent regression checklist — mb101 to mb109
+
+After applying the 2026-06 development changes, run targeted live checks.
+
+IRC:
+
+```irc
+m q random
+m q view 1
+m q search teuk trivia
+m q stats
+
+m trivia leaderboard
+m trivia myscore
+m trivia hard
+m trivia reset teuk
+
+m active now
+m active month
+m last teuk 3
+
+m karmadiff all 7d
+m karmahist teuk
+
+m ai models
+m ai summary today teuk
+```
+
+Partyline:
+
+```text
+.nickinfo teuk
+.who #teuk
+.seen Te[u]K
+.seen teu*
+.top
+.top #teuk 5
+```
+
+Schema:
+
+```bash
+grep -n "CREATE TABLE .*KARMA_LOG" install/mediabot.sql
+grep -n "fk_karma_log_channel" install/mediabot.sql
+grep -n "20260603_karma_log.sql" install/migrations/README.md
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
 ## Test categories
 
 Mediabot currently uses several kinds of validation.

@@ -36,7 +36,7 @@ Mediabot's schema is organized around five main ideas:
 - `WEBLOG.password` is intentionally absent.
 - `CHANNEL_LOG.publictext` is `TEXT`, not a small varchar.
 - `CHANNEL_FLOOD` remains the DB-backed configuration for the legacy **outgoing** antiflood guard. Newer in-memory antiflood thresholds live in `mediabot.conf` under `[antiflood]`.
-- `KARMA_LOG` is not part of the current reference schema. Karma scores are stored in `KARMA`; any persistent karma history table should be treated as a future schema decision, not assumed here.
+- `KARMA_LOG` is now part of the current reference schema. `KARMA` stores the current score; `KARMA_LOG` stores the persistent vote history used by `!karmahist`.
 
 ## Reference values seeded by the schema
 
@@ -98,6 +98,7 @@ These are enabled per channel through `CHANNEL_SET`.
 | `REMINDERS` | `id_reminder` | Reminder storage for remind/remindlist/remindcancel/remindsnooze. | `id_reminder`, `id_channel`, `from_nick`, `to_nick`, `message`, `created_at`, `delivered` |
 | `BOT_ALIAS` | `id_alias` | Public command aliases. | `id_alias`, `alias`, `command`, `created_by`, `created_at` |
 | `KARMA` | `id_karma` | Per-channel karma scores by nick. | `id_karma`, `id_channel`, `nick`, `score`, `updated_at` |
+| `KARMA_LOG` | `id_karma_log` | Persistent per-channel karma vote history. | `id_karma_log`, `id_channel`, `nick`, `delta`, `from_nick`, `score`, `ts` |
 | `TRIVIA_SCORES` | `id_channel`, `nick` | Per-channel trivia score table keyed by channel and nick. | `id_channel`, `nick`, `score`, `last_correct` |
 | `NOTE` | `id_note` | Persistent notes table. | `id_note`, `nick`, `text`, `created_at` |
 | `MP3` | `id_mp3` | MP3/YouTube download metadata. | `id_mp3`, `id_user`, `id_youtube`, `folder`, `filename`, `artist`, `title` |
@@ -136,6 +137,7 @@ These are enabled per channel through `CHANNEL_SET`.
 | `HAILO_CHANNEL` | `id_channel` | `CHANNEL`.`id_channel` | CASCADE | `fk_hailo_channel_channel` |
 | `REMINDERS` | `id_channel` | `CHANNEL`.`id_channel` | CASCADE | `fk_reminders_channel` |
 | `KARMA` | `id_channel` | `CHANNEL`.`id_channel` | CASCADE | `fk_karma_channel` |
+| `KARMA_LOG` | `id_channel` | `CHANNEL`.`id_channel` | CASCADE | `fk_karma_log_channel` |
 | `TRIVIA_SCORES` | `id_channel` | `CHANNEL`.`id_channel` | CASCADE | `fk_trivia_scores_channel` |
 | `MP3` | `id_user` | `USER`.`id_user` | CASCADE | `fk_mp3_user` |
 | `PUBLIC_COMMANDS` | `id_user` | `USER`.`id_user` | SET NULL | `fk_pc_user` |
@@ -190,13 +192,27 @@ Production instances that preserve history may intentionally set these to `0`.
 
 `REMINDERS` stores pending and delivered reminders. Recent commands such as `remindcancel all` and `remindsnooze` operate on this table without schema changes.
 
-### `KARMA` and `TRIVIA_SCORES`
+### `KARMA`, `KARMA_LOG` and `TRIVIA_SCORES`
 
-`KARMA` stores the current per-channel score for a nick. `TRIVIA_SCORES` stores trivia scoreboard data. They are intentionally simple score tables.
+`KARMA` stores the current per-channel score for a nick. `KARMA_LOG` stores the persistent history of karma votes (`nick`, `delta`, `from_nick`, resulting `score`, and timestamp) used by `!karmahist`. `TRIVIA_SCORES` stores trivia scoreboard data.
+
+`KARMA_LOG` was introduced by `install/migrations/20260603_karma_log.sql` and is also included in the fresh-install schema. Older databases must apply the migration if they want persistent karma history across restarts.
 
 ### `NOTE`
 
 `NOTE` is the persistent notes table in the reference schema. In-memory note helpers may also use runtime structures; keep docs and code clear about which behavior is persistent.
+
+### 2026-06 karma history migration
+
+Existing databases created before the `KARMA_LOG` table was added should apply:
+
+```sql
+SET NAMES utf8mb4;
+USE mediabot;
+SOURCE /home/mediabot/mediabot_v3/install/migrations/20260603_karma_log.sql;
+```
+
+A fresh install using the current `install/mediabot.sql` already includes `KARMA_LOG`; do not apply the migration again blindly on a new database.
 
 ## Fresh install versus migration
 
@@ -511,6 +527,22 @@ Primary key: `id_karma`
 
 Unique keys:
 - `UNIQUE KEY `uniq_karma_channel_nick` (`id_channel`, `nick`)`
+
+### `KARMA_LOG`
+
+Persistent karma vote history used by `!karmahist`.
+
+Important columns:
+
+| Column | Meaning |
+|---|---|
+| `id_karma_log` | Primary key |
+| `id_channel` | Channel id |
+| `nick` | Nick whose karma changed |
+| `delta` | Vote delta, normally `+1` or `-1` |
+| `from_nick` | Nick who cast the vote |
+| `score` | Score after the vote |
+| `ts` | Vote timestamp |
 
 ### `MP3`
 

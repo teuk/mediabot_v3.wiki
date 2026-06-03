@@ -299,9 +299,26 @@ Shows information about your authenticated Partyline identity.
 
 Shows connected Partyline users/sessions.
 
-Recent versions may include IRC flags or richer status information when the runtime object exposes it.
+For IRC channel user inspection, use `.who #channel`. Recent versions may include IRC flags or richer status information when the runtime object exposes it.
 
 ---
+
+### Seen, nick information and channel user listing
+
+```text
+.seen <nick|pattern>
+.nickinfo <nick>
+.who #channel
+```
+
+Recent Partyline builds align these commands with the current database schema:
+
+- `.seen Te[u]K` normalizes the exact-match lookup;
+- `.seen teu*` supports `*` and `?` wildcards;
+- `.nickinfo <nick>` reads `USER.nickname`, `USER_LEVEL`, `USER_HOSTMASK` and related real tables;
+- `.who #channel` lists known users for the channel using `USER_LEVEL`.
+
+These commands are useful after autologin, hostmask or user-level changes.
 
 ### Claude / AI
 
@@ -347,6 +364,24 @@ Behavior:
 `.ai summary` reads recent `CHANNEL_LOG` rows and may contain Unicode text from IRC logs. The Claude prompt cache hashes UTF-8 bytes explicitly so accented text, emojis, and block characters do not trigger `Wide character in subroutine entry`.
 
 ---
+
+### Top speakers
+
+```text
+.top
+.top #channel [n]
+.top all [n]
+```
+
+`.top` without arguments is intentionally safe: it prints usage instead of scanning every channel. Use `.top #channel [n]` for a scoped query, or `.top all [n]` only when a global query is deliberate.
+
+### Partyline reminders
+
+```text
+.remind <nick> <message>
+```
+
+Partyline reminders validate the target nick before creating the reminder, matching the IRC-side `!remind` behavior. The validation checks live nicklists, `USER_SEEN`, and registered `USER` rows to avoid orphan reminders for typoed nicks.
 
 ### Karma
 

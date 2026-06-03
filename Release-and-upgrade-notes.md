@@ -148,6 +148,26 @@ Before touching it:
 
 ---
 
+### 2026-06 karma history migration
+
+Existing databases that predate `KARMA_LOG` should apply:
+
+```sql
+SET NAMES utf8mb4;
+USE mediabot;
+SOURCE /home/mediabot/mediabot_v3/install/migrations/20260603_karma_log.sql;
+```
+
+The current fresh-install schema already includes `KARMA_LOG`. Do not apply this migration blindly after a fresh install.
+
+After applying it, verify:
+
+```bash
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
+
+`!karmahist` uses `KARMA_LOG` when available and falls back to the in-memory ring buffer otherwise.
+
 ## Backup before upgrade
 
 Before upgrading code or schema:

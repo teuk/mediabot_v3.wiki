@@ -40,13 +40,33 @@ See:
 
 - [Radio integration](Radio)
 
+## Recent command updates — 2026-06
+
+The generated table below may lag behind the current development tree. Recent command syntax additions include:
+
+```text
+active [today|yesterday|week|month|now|Nd|Nh]
+ai models
+ai summary [today|yesterday|week|last|Nd|Nh] [nick]
+karmadiff [nick|all] [Nd|Nh]
+karmahist [nick]        # uses KARMA_LOG when available, memory fallback otherwise
+last <nick> [n]         # n = 1-5
+trivia leaderboard [n]
+trivia myscore [nick]
+trivia reset [nick]
+trivia [category] [easy|medium|hard]
+wordcount [nick] [today|yesterday|week|Nd|Nh|all]
+```
+
+`wordcount all` may be slow on large channels. The bounded modes are preferred for routine use.
+
 | Command | Syntax | Level | Description |
 |---|---|---:|---|
 | `8ball` | `8ball <question>` | `public` | Ask the Magic 8-ball a yes/no question. |
 | `abbrev` | `abbrev <text>` | `public` | Generate an acronym from the initials of each word. |
 | `access` | `access [#channel]` | `public` | Show your access level on a channel. |
-| `active` | `active [period]` | `public` | List nicks active in the last N hours or days (e.g. 24h, 7d). |
-| `ai` | `ai <prompt>` | `public` | Ask Claude. Subcommands: quota, summary, pin, relay, forget, models, stats, reset, history, ai persona. |
+| `active` | `active [today\|yesterday\|week\|month\|now\|Nd\|Nh]` | `public` | List active nicks for named calendar periods or rolling windows. `now` also reports present-but-silent nicks. |
+| `ai` | `ai <prompt> ; ai models ; ai summary [period] [nick]` | `public` | Ask Claude. Includes dynamic model listing, history, quota, pin/persona tools, and channel-log summaries. |
 | `auth` | `auth` | `public` | Check or refresh your authentication status. |
 | `birthdate` | `birthdate [nick]` | `public` | Display a stored user birthdate. |
 | `birthday` | `birthday [nick]` | `public` | Display birthday information. |
@@ -69,13 +89,13 @@ See:
 | `heatmap` | `heatmap [nick]` | `public` | Show hourly activity chart as ASCII bars. |
 | `help` | `help [#channel\|command\|docs\|search <term>\|level <level>]` | `public` | Show command lists, search internal help, or documentation pointers. |
 | `karma` | `karma [nick] \| karma + <nick> \| karma - <nick>` | `public` | Show karma/rank or explicitly vote +1/-1 for a nick present on the channel. Automatic nick++/nick-- scanning is disabled to avoid false positives such as Notepad++. Subcommands: top, bottom, log, diff, graph [nick] (sparkline 7d). |
-| `karmadiff` | `karmadiff [nick]` | `public` | Show karma delta for nick in the last 24h. |
-| `karmahist` | `karmahist [nick]` | `public` | Show the last 5 karma changes on the channel (optionally filtered by nick). |
+| `karmadiff` | `karmadiff [nick\|all] [Nd\|Nh]` | `public` | Show karma delta for one nick, or top movers with `all`, over a configurable period. |
+| `karmahist` | `karmahist [nick]` | `public` | Show recent karma changes from `KARMA_LOG` when available, with memory fallback. |
 | `karmainfo` | `karmainfo <nick>` | `public` | Detailed karma stats: received, given, top voter. |
 | `karmatop` | `karmatop [n]` | `public` | Show the top N karma scores (default 5). Use 'karmatop bottom [n]' for lowest scores. |
 | `karmawatch` | `karmawatch [nick]` | `public` | Watch a nick's karma. Get notified on any vote (max 5 watches). Toggle on/off. |
 | `karmgraph` | `karmgraph [nick]` | `public` | ASCII sparkline of karma changes over the last 7 days. |
-| `last` | `last <nick>` | `public` | Show the last message posted by a nick on this channel. |
+| `last` | `last <nick> [n]` | `public` | Show the last message(s) from a nick on this channel, up to 5. |
 | `lastcom` | `lastcom [nick]` | `public` | Show recent command usage. |
 | `leet` | `leet <text>` | `public` | Convert text to leetspeak. |
 | `listeners` | `listeners` | `public` | Show Icecast listener counts. |
@@ -113,7 +133,7 @@ See:
 | `tmdb` | `tmdb <movie or show>` | `public` | Search TMDB when configured. |
 | `top` | `top [limit]` | `public` | Show top channel activity statistics. |
 | `topsay` | `topsay [#channel]` | `public` | Show top talkers. |
-| `trivia` | `trivia [cat] [start N]` | `public` | Trivia. 'categories' to list. Named cats: science, history, music, film, tv... |
+| `trivia` | `trivia [category] [easy\|medium\|hard] ; trivia leaderboard [n] ; trivia myscore [nick] ; trivia reset [nick]` | `public` | Trivia game with difficulty tags, leaderboard, personal score, and reset helpers. |
 | `triviascore` | `triviascore` | `public` | Show trivia scores for the current channel session. |
 | `triviatop` | `triviatop [n]` | `public` | Show top trivia scores from DB (hall of fame, max 15). |
 | `unvote` | `unvote` | `public` | Cancel your vote in the current poll. |
@@ -127,7 +147,7 @@ See:
 | `whoami` | `whoami` | `public` | Show who the bot thinks you are. |
 | `whotalk` | `whotalk #channel` | `public` | Show channel talk statistics. |
 | `whotalks` | `whotalks #channel` | `public` | Alias for whotalk. |
-| `wordcount` | `wordcount [nick]` | `public` | Count distinct words spoken by a nick on the channel. |
+| `wordcount` | `wordcount [nick] [today\|yesterday\|week\|Nd\|Nh\|all]` | `public` | Count distinct words for a nick with optional period; `all` bypasses the 50k safety limit. |
 | `xlogin` | `xlogin <account>` | `public` | Authenticate or check X login integration when configured. |
 | `yomomma` | `yomomma` | `public` | Return a yomomma joke. |
 | `yt` | `yt <query>` | `public` | Search YouTube when configured. |

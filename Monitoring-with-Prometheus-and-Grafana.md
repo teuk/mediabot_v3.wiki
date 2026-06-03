@@ -101,6 +101,24 @@ mediabot_build_info
 
 ---
 
+## URL and IRC life metrics
+
+Recent development builds add counters that make IRC activity and URL title handling easier to graph:
+
+```text
+mediabot_urltitle_requests_total{type="youtube|instagram|spotify|applemusic|facebook|x_twitter|generic"}
+mediabot_nick_changes_total
+mediabot_joins_total{channel="#channel"}
+mediabot_parts_total{channel="#channel"}
+```
+
+Useful Grafana panels:
+
+- URL title requests by type;
+- nick changes over time, useful for netsplit-like bursts;
+- joins and parts by channel;
+- channel activity correlated with command usage.
+
 ## Prometheus scrape example
 
 A minimal Prometheus scrape job can look like this:
