@@ -102,6 +102,67 @@ grep -n "20260603_karma_log.sql" install/migrations/README.md
 perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 ```
 
+---
+
+## Recent regression checklist — mb122 to mb129
+
+The Astronomy Tower development pass added social diagnostics, proactive games, period-aware leaderboards, and new parser/refdata tests.
+
+Syntax and static checks:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl -I. -c Mediabot/Mediabot.pm
+perl -I. -c Mediabot/UserCommands.pm
+perl -I. -c Mediabot/Achievements.pm
+perl -I. -c Mediabot/Helpers.pm
+perl -I. -c Mediabot/Metrics.pm
+perl -I. -c mediabot.pl
+
+perl -c tools/check_schema_drift.pl
+perl -c t/cases/382_check_schema_drift_parser.t
+perl -c t/cases/383_dispatch_integrity.t
+perl -c t/cases/384_schema_drift_refdata.t
+
+git diff --check
+```
+
+Targeted test files:
+
+| Test | Purpose |
+|---|---|
+| `382_check_schema_drift_parser.t` | Protects the SQL splitter against multi-line columns, inline comments, strings, nested parentheses, and reserved-word false positives. |
+| `383_dispatch_integrity.t` | Protects public command dispatch, old `!top`, social command exports, and recent aliases such as `features`, `observatory`, and `leaderboard`. |
+| `384_schema_drift_refdata.t` | Protects `CHANSET_LIST` reference-data drift detection, including `INSERT IGNORE`, missing `Games`, and missing-table noise suppression. |
+
+IRC smoke tests:
+
+```irc
+m top
+m leaderboard
+m leaderboard 7d
+m leaderboard karma 7d
+m quotegame
+m quotegame stop
+m help social
+m help games
+m help chansets
+m features
+m observatory
+m chronos short
+m chronos full
+```
+
+Expected highlights:
+
+- `m top` remains the historical top command;
+- `m leaderboard` and `m lb` use the new leaderboard;
+- `m quotegame` times out automatically after 60 seconds if nobody answers;
+- `m features` sends capabilities by NOTICE;
+- `m observatory` prints a compact live channel status;
+- `m chronos short` is compact while `m chronos full` keeps the narrative view.
+
 ## Test categories
 
 Mediabot currently uses several kinds of validation.

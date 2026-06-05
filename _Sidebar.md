@@ -10,6 +10,7 @@
 ## Commands
 
 - [Public commands](Public-commands)
+- [Social features and community analytics](Social-features-and-community-analytics)
 - [Private and admin commands](Private-and-admin-commands)
 - [Command level index](Command-level-index)
 
