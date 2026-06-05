@@ -76,12 +76,6 @@ For upgrades and existing databases, also read:
 
 Use this page for normal channel commands available to public users, depending on channel settings and enabled integrations.
 
-### Social features and community analytics
-
-- [Social features and community analytics](Social-features-and-community-analytics)
-
-Use this page for the newer community layer: achievements, profiles, radar, dashboard, leaderboards, chronos, mood, features/capabilities, observatory, and playful commands such as duel, horoscope, compat, and quotegame.
-
 ### Private, admin, and privileged commands
 
 - [Private and admin commands](Private-and-admin-commands)
@@ -200,7 +194,6 @@ The wiki is being cleaned in phases:
 - [Configuration](Configuration)
 - [Database model](Database-model)
 - [Public commands](Public-commands)
-- [Social features and community analytics](Social-features-and-community-analytics)
 - [Private and admin commands](Private-and-admin-commands)
 - [Command level index](Command-level-index)
 - [Partyline](Partyline)

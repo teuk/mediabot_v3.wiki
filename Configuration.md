@@ -367,53 +367,6 @@ See:
 
 ---
 
----
-
-## Channel behavior flags / chansets
-
-Mediabot uses `CHANSET_LIST` and `CHANNEL_SET` to enable or disable optional behavior per channel.
-
-Use the IRC `chanset` command rather than editing `CHANNEL_SET` manually whenever possible:
-
-```irc
-m chanset #channel +Games
-m chanset #channel -Games
-m chanset #channel +AchievementAnnounce
-m chanset #channel -AchievementAnnounce
-```
-
-Important recent chansets:
-
-| Chanset | Purpose |
-|---|---|
-| `AchievementAnnounce` | Controls public achievement unlock announcements. Achievements still unlock silently when disabled. |
-| `Games` | Controls playful commands such as `duel`, `horoscope`, `compat`, and `quotegame`. |
-| `UrlTitle` | Enables URL title fetching. |
-| `Youtube` | Enables YouTube URL details. |
-| `YoutubeSearch` | Enables YouTube search commands. |
-| `RandomQuote` | Enables random quote behavior. |
-| `Claude` | Enables Claude-related behavior when configured. |
-| `NoColors` | Strips colors from bot output where supported. |
-| `AntiFlood` | Enables channel anti-flood checks. |
-
-Recommended defaults for busy channels:
-
-```text
--AchievementAnnounce
-+Games only if the channel accepts playful commands
-```
-
-Recommended defaults for beta/test channels such as `#i/o`:
-
-```text
-+Games
-+UrlTitle
-+Youtube
-+AchievementAnnounce only if users accept public unlock messages
-```
-
-The command `features` / `capabilities` / `caps` shows the current channel capabilities by NOTICE. The command `observatory` / `obs` shows a compact public live status view.
-
 ## Secrets
 
 The sample must never contain real secrets.

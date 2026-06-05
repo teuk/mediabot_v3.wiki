@@ -2,8 +2,6 @@
 
 Generated from the current Mediabot source tree.
 
-> Note: this page has been manually updated for the 2026-06 social/community analytics work after the original generated table date.
-
 - Project version: `3.2dev-20260523_014607`
 - Generated: `2026-05-24 05:26:25`
 - Source: `Mediabot/Mediabot.pm` internal help table
@@ -60,20 +58,6 @@ trivia myscore [nick]
 trivia reset [nick]
 trivia [category] [easy|medium|hard]
 wordcount [nick] [today|yesterday|week|Nd|Nh|all]
-
-achievements [nick|list|all|top]
-profil [nick]
-radar [Nd]
-dashboard
-leaderboard [msgs|karma|trivia|duels|achievs] [24h|7d|30d]
-chronos [short|full]
-features / capabilities / caps
-observatory / obs
-mood
-duel <nick>
-horoscope [nick]
-compat <nick1> [nick2]
-quotegame [stop|top]
 ```
 
 `wordcount all` may be slow on large channels. The bounded modes are preferred for routine use.
@@ -84,19 +68,6 @@ quotegame [stop|top]
 | `abbrev` | `abbrev <text>` | `public` | Generate an acronym from the initials of each word. |
 | `access` | `access [#channel]` | `public` | Show your access level on a channel. |
 | `active` | `active [today\|yesterday\|week\|month\|now\|Nd\|Nh]` | `public` | List active nicks for named calendar periods or rolling windows. `now` also reports present-but-silent nicks. |
-| `achievements` | `achievements [nick\|list\|all\|top]` | `public` | Show achievements for yourself, a nick, the catalogue, or top unlocks. Public unlock announcements are controlled by `+AchievementAnnounce`. |
-| `profil` | `profil [nick]` | `public` | Show a compact channel profile for a nick. Alias: `profile`. |
-| `radar` | `radar [Nd]` | `public` | Show current or historical channel activity signals. |
-| `dashboard` | `dashboard` | `public` | Show a compact channel dashboard. Alias: `chanstats`. |
-| `leaderboard` | `leaderboard [msgs\|karma\|trivia\|duels\|achievs] [24h\|7d\|30d]` | `public` | Show channel rankings. Period filters apply to timestamped `msgs` and `karma`. Alias: `lb`. |
-| `chronos` | `chronos [short\|full]` | `public` | Show a compact or full channel timeline. Aliases: `chrono`, `timeline`. |
-| `features` | `features` | `public` | Send the requester a NOTICE with active channel capabilities and important chansets. Aliases: `capabilities`, `caps`. |
-| `observatory` | `observatory` | `public` | Show a compact public live channel/bot status view. Alias: `obs`. |
-| `mood` | `mood` | `public` | Read the current channel mood from recent activity. Alias: `ambiance`. |
-| `duel` | `duel <nick>` | `public` | Challenge a present nick to a d20 duel. Controlled by `+Games`. |
-| `horoscope` | `horoscope [nick]` | `public` | Show a deterministic daily IRC horoscope. Controlled by `+Games`. Alias: `horo`. |
-| `compat` | `compat <nick1> [nick2]` | `public` | Compare IRC affinity between two nicks. Controlled by `+Games`. Alias: `affinity`. |
-| `quotegame` | `quotegame [stop\|top]` | `public` | Guess who said a stored quote. Uses a proactive 60s timer. Controlled by `+Games`. Alias: `qg`. |
 | `ai` | `ai <prompt> ; ai models ; ai summary [period] [nick]` | `public` | Ask Claude. Includes dynamic model listing, history, quota, pin/persona tools, and channel-log summaries. |
 | `auth` | `auth` | `public` | Check or refresh your authentication status. |
 | `birthdate` | `birthdate [nick]` | `public` | Display a stored user birthdate. |
