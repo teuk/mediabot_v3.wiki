@@ -585,3 +585,26 @@ Do not improvise rollback during an outage.
 - [Testing](Testing)
 - [Partyline](Partyline)
 - [Troubleshooting](Troubleshooting)
+
+---
+
+## 3.2-dev social and observability notes
+
+Recent development builds added:
+
+- social/community commands: `profil`, `radar`, `dashboard`, `leaderboard`, `chronos`, `features`, `observatory`, `mood`;
+- games: `duel`, `horoscope`, `compat`, `quotegame`;
+- proactive `quotegame` timeout;
+- `chronos short|full`;
+- `leaderboard` period filters for timestamped categories (`msgs`, `karma`);
+- `+Games` and `+AchievementAnnounce`;
+- schema drift parser hardening;
+- dispatch and reference-data tests.
+
+Before deployment, verify:
+
+```bash
+perl -c t/cases/383_dispatch_integrity.t
+perl t/cases/383_dispatch_integrity.t
+perl -c t/cases/384_schema_drift_refdata.t
+```

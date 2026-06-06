@@ -13,17 +13,17 @@
 - [Social features and community analytics](Social-features-and-community-analytics)
 - [Private and admin commands](Private-and-admin-commands)
 - [Command level index](Command-level-index)
+- [Maintainer command audit](Maintainer-command-audit)
 
 ## Operations
 
 - [Running with systemd](Running-with-systemd)
-- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
-- [Radio integration](Radio)
 - [Partyline](Partyline)
+- [Radio integration](Radio)
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
 - [Testing](Testing)
 - [Troubleshooting](Troubleshooting)
 
 ## Maintainers
 
 - [Release and upgrade notes](Release-and-upgrade-notes)
-- [Command documentation audit](Command-documentation-audit)

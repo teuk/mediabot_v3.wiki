@@ -649,3 +649,33 @@ When using the project `commit.sh`, review untracked files carefully before acce
 - [Partyline](Partyline)
 - [Troubleshooting](Troubleshooting)
 - [Release and upgrade notes](Release-and-upgrade-notes)
+
+---
+
+## Recent release-safety tests
+
+Recent development passes added tests to prevent regressions around dispatch and schema drift.
+
+Important test files:
+
+| Test | Purpose |
+|---|---|
+| `t/cases/382_check_schema_drift_parser.t` | Verifies the SQL parser used by the schema drift checker. |
+| `t/cases/383_dispatch_integrity.t` | Verifies command dispatch integrity, important aliases, and exported handlers. |
+| `t/cases/384_schema_drift_refdata.t` | Verifies `CHANSET_LIST` reference-data drift detection. |
+
+Recommended pre-commit checks:
+
+```bash
+perl -I. -c Mediabot/Mediabot.pm
+perl -I. -c Mediabot/UserCommands.pm
+perl -I. -c Mediabot/Achievements.pm
+perl -I. -c Mediabot/Helpers.pm
+perl -I. -c Mediabot/Metrics.pm
+perl -I. -c mediabot.pl
+
+perl -c tools/check_schema_drift.pl
+perl -c t/cases/382_check_schema_drift_parser.t
+perl -c t/cases/383_dispatch_integrity.t
+perl -c t/cases/384_schema_drift_refdata.t
+```

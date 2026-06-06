@@ -1,10 +1,10 @@
 # Social features and community analytics
 
-This page documents the newer Mediabot v3 social and community-analysis layer.
+This page documents the current Mediabot v3 social and community-analysis layer.
 
-These commands turn existing IRC data into lightweight portraits, dashboards, games, timelines, achievements, and channel diagnostics.
+These commands turn existing IRC data into lightweight portraits, dashboards, games, timelines, achievements and channel diagnostics.
 
-No additional database schema is required for the commands listed here beyond the current reference schema. Most commands read existing tables such as `CHANNEL_LOG`, `KARMA`, `KARMA_LOG`, `TRIVIA_SCORES`, `QUOTES`, `CHANSET_LIST`, and `CHANNEL_SET`, plus the achievements JSON store.
+No extra database schema is required beyond the current reference schema. The commands read existing data such as `CHANNEL_LOG`, `KARMA`, `KARMA_LOG`, `TRIVIA_SCORES`, `QUOTES`, `CHANSET_LIST`, `CHANNEL_SET`, the achievements JSON store, and runtime memory.
 
 ---
 
@@ -12,333 +12,268 @@ No additional database schema is required for the commands listed here beyond th
 
 | Command | Aliases | Purpose |
 |---|---|---|
-| `achievements [nick\|list\|all\|top]` | `achievs` | Show unlocked achievements, the catalogue, or top unlock counts. |
+| `achievements [nick|list|all|top]` | `achievs` | Show unlocked achievements, the catalogue, or top unlock counts. |
 | `profil [nick]` | `profile` | Show a compact channel profile for a nick. |
-| `radar [Nd]` |  | Show current or historical channel activity signals. |
-| `dashboard` | `chanstats` | Show a compact channel dashboard. |
-| `leaderboard [category] [period]` | `lb` | Show rankings for messages, karma, trivia, duels, and achievements. |
-| `chronos [short\|full]` | `chrono`, `timeline` | Show a channel timeline, compact or full narrative mode. |
-| `mood` | `ambiance` | Read the current channel mood from recent messages. |
-| `features` | `capabilities`, `caps` | Show active channel capabilities and important chansets by NOTICE. |
+| `radar [Nd]` |  | Show current or historical activity signals. |
+| `dashboard` | `chanstats` | Show a compact dashboard for the current channel. |
+| `leaderboard [category] [period]` | `lb` | Show rankings for messages, karma, trivia, duels and achievements. |
+| `chronos [short|full]` | `chrono`, `timeline` | Show a compact or full channel timeline. |
+| `features` | `capabilities`, `caps` | Show channel capabilities and key chanset state by NOTICE. |
 | `observatory` | `obs` | Show a compact live channel/bot status view. |
-| `duel <nick>` |  | Start a d20 duel against a present nick. |
+| `mood` | `ambiance` | Read the current channel mood from recent messages. |
+| `duel <nick>` |  | Challenge a present nick to a d20 duel. |
 | `horoscope [nick]` | `horo` | Show a deterministic daily IRC horoscope. |
-| `compat <nick1> [nick2]` | `affinity` | Compare IRC affinity between nicks. |
-| `quotegame [stop\|top]` | `qg` | Guess who said a stored quote, with a proactive 60s timer. |
+| `compat <nick1> [nick2]` | `affinity` | Compare IRC affinity between two nicks. |
+| `quotegame [stop|top]` | `qg` | Guess who said a stored quote, with a proactive 60-second timer. |
 
 ---
 
-## Chansets controlling the social layer
+## Channel feature flags
 
-Two recent chansets are especially important:
+Some public behavior is controlled per channel through chansets.
+
+### `+AchievementAnnounce`
+
+Controls public achievement unlock announcements.
+
+When disabled, achievements still unlock and persist silently.
 
 ```irc
 chanset #channel +AchievementAnnounce
 chanset #channel -AchievementAnnounce
-
-chanset #channel +Games
-chanset #channel -Games
 ```
-
-### `+AchievementAnnounce`
-
-Controls only public achievement unlock announcements.
-
-When disabled, achievements still unlock and persist. The bot simply does not announce every unlock publicly.
-
-This is the recommended default for busy channels.
 
 ### `+Games`
 
-Controls playful commands such as:
+Controls playful public commands such as:
 
-```text
-duel
-horoscope
-compat
-quotegame
+- `duel`
+- `horoscope`
+- `compat`
+- `quotegame`
+
+```irc
+chanset #channel +Games
+chanset #channel -Games
 ```
-
-Use `+Games` for relaxed/social/test channels and `-Games` for channels where playful output would be too noisy.
 
 ---
 
 ## Achievements
 
-Syntax:
-
 ```irc
-m achievements
-m achievements Te[u]K
-m achievements list
-m achievements all
-m achievements top
+achievements
+achievements Te[u]K
+achievements list
+achievements top
 ```
 
-Achievements are stored in JSON, not in a SQL table.
+Achievements are persisted in JSON and can be unlocked through normal channel activity, karma, trivia, wordcount, duels, quote games and other social features.
 
-Important behavior:
-
-- unlocks are persisted immediately when possible;
-- a forced save is attempted during clean shutdown;
-- public announcements are controlled by `+AchievementAnnounce`;
-- achievements continue to unlock even when public announcements are disabled.
-
-Example:
-
-```text
-🏆 Achievement Unlocked! Te[u]K → 🌙 Night Owl (uncommon)
-```
+Public announcements are controlled by `+AchievementAnnounce`.
 
 ---
 
-## Profiles and channel memory
+## Profiles and activity views
 
 ### `profil`
 
-Syntax:
-
 ```irc
-m profil
-m profil Te[u]K
+profil
+profil Te[u]K
 ```
 
-Shows a compact per-channel identity card:
+Shows a compact channel profile for a nick:
 
-```text
-═══ teuk on #i/o ═══  joined 2026-06-03 · last 1m ago
-  💬 330 msgs (rank #1, 1d seen) · 🌟 karma 0 · 🧠 trivia 0
-  📈 24h: ▃▄█▁ · peak 13h-14h (73 msgs) · 🏆 2/24
-```
+- first/last seen;
+- message count;
+- channel rank;
+- karma;
+- trivia score;
+- activity pattern;
+- achievement count.
 
 ### `radar`
 
-Syntax:
-
 ```irc
-m radar
-m radar 7d
+radar
+radar 7d
 ```
 
-Shows channel activity signals, spikes, recent movement, and other lightweight diagnostics.
+Shows activity signals such as channel activity, newcomers, silent users and notable recent patterns.
 
 ### `dashboard`
 
-Syntax:
-
 ```irc
-m dashboard
-m chanstats
+dashboard
+chanstats
 ```
 
-Shows a compact channel summary: recent message volume, active users, top talkers, karma activity, and achievements.
+Shows a compact channel dashboard with messages, active nicks, top contributors, activity shapes, karma and achievements.
 
 ---
 
-## Leaderboards
-
-Syntax:
+## Leaderboard
 
 ```irc
-m leaderboard
-m lb
-m leaderboard msgs
-m leaderboard karma
-m leaderboard trivia
-m leaderboard duels
-m leaderboard achievs
+leaderboard
+leaderboard msgs
+leaderboard karma
+leaderboard trivia
+leaderboard duels
+leaderboard achievs
 ```
 
-Recent development builds also support period filters for categories with reliable timestamps:
+Recent period filters are supported when the underlying data has a reliable timestamp:
 
 ```irc
-m leaderboard 24h
-m leaderboard 7d
-m leaderboard 30d
-m leaderboard msgs 7d
-m leaderboard karma 7d
+leaderboard 24h
+leaderboard 7d
+leaderboard 30d
+leaderboard msgs 7d
+leaderboard karma 7d
 ```
 
-Period filters currently apply only to:
+Period filters currently apply to:
 
-```text
-msgs  -> CHANNEL_LOG.ts
-karma -> KARMA_LOG.ts
-```
+- `msgs` through `CHANNEL_LOG.ts`;
+- `karma` through `KARMA_LOG.ts`.
 
-The bot deliberately does not fake time-windowed results for categories that do not have reliable timestamped history, such as `trivia`, `duels`, and `achievs`.
+Other categories are all-time only.
 
 ---
 
 ## Chronos
 
-Syntax:
-
 ```irc
-m chronos
-m chronos short
-m chronos full
-m chrono short
-m timeline full
+chronos
+chronos short
+chronos full
+chrono short
+timeline full
 ```
 
-`chronos` tells the story of a channel from existing data.
+`chronos` turns channel history into a timeline.
 
-`short` mode is compact and suitable for normal channel use:
-
-```text
-📜 Chronos #i/o — genesis 2026-06-03 by Te[u]K | peak day 2026-06-05 (123 msgs) | karma king teuk (+42)
-📍 now: last activity 2026-06-05 by MenzAgitat | use: chronos full
-```
-
-`full` mode keeps the more narrative timeline.
+- `short` gives a compact summary;
+- `full` gives the narrative version.
 
 ---
 
-## Features and Observatory
+## Features and observatory
 
 ### `features`
 
-Syntax:
-
 ```irc
-m features
-m capabilities
-m caps
+features
+capabilities
+caps
 ```
 
-This command sends the requester a NOTICE with the channel capabilities:
+Shows channel capabilities and important chanset state by NOTICE to the requester.
 
-```text
-🔭 Capabilities for #i/o
-  🏆 achievements: on | announce: off | catalogue: 24
-  🎲 games: on | commands: duel, horoscope, compat, quotegame
-  🔗 links: UrlTitle=on Youtube=on YoutubeSearch=off
-  💬 social memory: profil/radar/dashboard/leaderboard/chronos/mood available
-  🤖 integrations: Claude=on RandomQuote=off Radio=off
-  🛡 safety/output: AntiFlood=on NoColors=off Metrics=on
-```
-
-Because it is diagnostic output, it is sent as NOTICE to avoid spamming the channel.
+Useful to understand why a feature is enabled or silent on a channel.
 
 ### `observatory`
 
-Syntax:
-
 ```irc
-m observatory
-m obs
+observatory
+obs
 ```
 
-Shows a compact public live state view:
+Shows a compact public view of the current channel and bot state:
 
-```text
-🔭 Observatory #i/o — alive 2d 04h | games on | achievements on (24) | announce off
-🫀 last hour: 42 msg(s) / 8 nick(s) | energy lively | UrlTitle on | Claude on | AntiFlood on | metrics on
-```
-
-`features` answers “what can this channel do?”.
-
-`observatory` answers “how alive does it feel right now?”.
-
----
-
-## Games
-
-The playful commands are controlled by `+Games`.
-
-### `duel`
-
-Syntax:
-
-```irc
-m duel SomeNick
-m duel stats
-m duel top
-```
-
-Duel uses d20-style rolls. Recent builds fix streak tracking so the `Underdog` achievement can trigger correctly after a real losing streak followed by a win.
-
-### `quotegame`
-
-Syntax:
-
-```irc
-m quotegame
-m quotegame stop
-m quotegame top
-```
-
-The bot picks a quote and hides the author. Users answer with the nick.
-
-Recent builds use a proactive 60-second timer:
-
-- correct answer cancels the timer;
-- `quotegame stop` cancels the timer;
-- if nobody answers, the bot announces the answer automatically after 60 seconds;
-- the older lazy timeout remains as a safety net.
-
-### `horoscope`
-
-Syntax:
-
-```irc
-m horoscope
-m horoscope Te[u]K
-```
-
-Daily deterministic IRC horoscope. Same nick and date produce the same result.
-
-### `compat`
-
-Syntax:
-
-```irc
-m compat nick1 nick2
-m affinity nick1 nick2
-```
-
-Compares IRC affinity between nicks using available channel signals.
+- uptime;
+- last-hour activity;
+- energy level;
+- games status;
+- achievement status;
+- announcement status;
+- selected chansets;
+- metrics status.
 
 ---
 
 ## Mood
 
-Syntax:
-
 ```irc
-m mood
-m ambiance
+mood
+ambiance
 ```
 
-Analyzes recent activity to provide a lightweight channel mood/energy estimate.
+Analyzes recent public messages to provide a playful summary of channel energy and mood.
 
-This is intentionally playful and approximate. It should not be interpreted as a serious sentiment-analysis system.
+This is not a moderation decision engine. It is a lightweight social signal.
 
 ---
 
-## Suggested smoke tests
+## Games
+
+### Duel
 
 ```irc
-m achievements
-m profil Te[u]K
-m radar 7d
-m dashboard
-m leaderboard 7d
-m chronos short
-m features
-m observatory
-m mood
-m quotegame
-m quotegame stop
+duel SomeNick
+duel stats
+duel top
 ```
 
-Watch logs for:
+Challenges a present nick to a d20 duel. Duel wins/losses can unlock achievements.
 
-```text
-Undefined subroutine
-Wide character
-Incorrect string value
-SQL error
-Use of uninitialized value
+### Horoscope
+
+```irc
+horoscope
+horoscope SomeNick
 ```
+
+Produces a deterministic daily IRC horoscope.
+
+### Compatibility
+
+```irc
+compat NickA NickB
+affinity NickA NickB
+```
+
+Compares two nicks using IRC-derived signals such as overlap and interaction.
+
+### Quote game
+
+```irc
+quotegame
+quotegame top
+quotegame stop
+```
+
+Starts a quote guessing game from stored quotes. The game now uses a proactive 60-second timer and announces the answer if nobody wins.
+
+---
+
+## Help topics
+
+Useful help commands:
+
+```irc
+help social
+help games
+help chansets
+help features
+help observatory
+help leaderboard
+help quotegame
+```
+
+---
+
+## Operator notes
+
+These features are designed to be fun but not noisy.
+
+Recommended defaults for a new or quiet channel:
+
+```irc
+chanset #channel +Games
+chanset #channel -AchievementAnnounce
+```
+
+Enable `+AchievementAnnounce` only where public achievement messages are welcome.

@@ -450,3 +450,38 @@ See also:
 - [Database model](Database-model)
 - [Testing](Testing)
 - [Troubleshooting](Troubleshooting)
+
+---
+
+## Channel feature flags and social commands
+
+Recent Mediabot v3 development builds use `CHANSET_LIST` / `CHANNEL_SET` as runtime reference data for channel behavior.
+
+Important flags:
+
+| Chanset | Meaning |
+|---|---|
+| `AchievementAnnounce` | Publicly announce achievement unlocks. Without it, achievements still unlock silently. |
+| `Games` | Allows playful public commands: `duel`, `horoscope`, `compat`, `quotegame`. |
+| `UrlTitle` | Enables URL title fetching. |
+| `Youtube` | Enables YouTube URL details. |
+| `YoutubeSearch` | Enables YouTube search commands. |
+| `RandomQuote` | Enables random quote behavior. |
+| `Claude` | Enables Claude-related behavior when configured. |
+| `NoColors` | Reduces/strips colors where supported. |
+| `AntiFlood` | Enables anti-flood checks. |
+
+Example:
+
+```irc
+chanset #i/o +Games
+chanset #i/o -AchievementAnnounce
+```
+
+Useful diagnostics:
+
+```irc
+features
+observatory
+help chansets
+```

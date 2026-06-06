@@ -287,3 +287,35 @@ Hourly graphs are designed for real IRC activity. A quiet bot may need a 7-day o
 - [Configuration](Configuration)
 - [Running with systemd](Running-with-systemd)
 - [Troubleshooting](Troubleshooting)
+
+---
+
+## Social and observability metrics
+
+Recent development builds expose metrics for social/community commands.
+
+Examples include:
+
+```text
+mediabot_observatory_total
+mediabot_leaderboard_total
+mediabot_chronos_total
+mediabot_quotegame_started_total
+mediabot_quotegame_correct_total
+mediabot_mood_total
+mediabot_compat_total
+mediabot_duel_total
+mediabot_wordcount_requests_total
+mediabot_karmahist_requests_total
+```
+
+The exact label set depends on the implementation and command.
+
+Useful dashboard ideas:
+
+- command usage by channel;
+- `observatory` calls by channel;
+- quote game starts/correct answers;
+- duel usage;
+- leaderboard/chronos usage;
+- achievements unlocked.

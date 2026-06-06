@@ -825,3 +825,27 @@ Primary key: `id_note`
 | `nick` | `VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL` |
 | `text` | `VARCHAR(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL` |
 | `created_at` | `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP` |
+
+---
+
+## Reference data used by runtime features
+
+`CHANSET_LIST` is runtime reference data, not just user content.
+
+Important current entries include:
+
+```text
+AchievementAnnounce
+Games
+UrlTitle
+Youtube
+YoutubeSearch
+RandomQuote
+Claude
+NoColors
+AntiFlood
+```
+
+The schema drift checker now compares these seeds against the live database and can report missing reference rows.
+
+This matters because code may depend on `CHANSET_LIST` entries even when the table structure is correct.
