@@ -119,6 +119,37 @@ Useful Grafana panels:
 - joins and parts by channel;
 - channel activity correlated with command usage.
 
+
+## Social/community metrics
+
+Recent development builds add counters for the social/community layer.
+
+Depending on enabled features and runtime activity, useful metric families include:
+
+```text
+mediabot_wordcount_requests_total
+mediabot_karmahist_requests_total
+mediabot_achievements_unlocked_total{achievement="..."}
+mediabot_duel_total{channel="#channel"}
+mediabot_horoscope_total
+mediabot_compat_total{channel="#channel"}
+mediabot_quotegame_correct_total
+mediabot_mood_total{channel="#channel"}
+mediabot_chronos_total{channel="#channel"}
+mediabot_observatory_total{channel="#channel"}
+```
+
+Suggested panels:
+
+- social commands over time;
+- achievement unlocks by achievement name;
+- duel and quotegame activity by channel;
+- mood/observatory usage by channel;
+- `wordcount` and `karmahist` request volume;
+- correlation between `mediabot_channel_lines_in_total` and social command usage.
+
+For quiet channels, prefer hourly or daily rates over per-minute panels.
+
 ## Prometheus scrape example
 
 A minimal Prometheus scrape job can look like this:

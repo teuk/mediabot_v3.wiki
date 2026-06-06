@@ -87,6 +87,22 @@ These are enabled per channel through `CHANNEL_SET`.
 | `CHANNEL_LOG` | `id_channel_log` | Channel event/message log used by seen/activity/stat commands. | `id_channel_log`, `id_channel`, `ts`, `event_type`, `nick`, `userhost`, `publictext` |
 | `CHANNEL_PURGED` | `id_channel_purged` | Archive of channels removed/purged from active CHANNEL. | `id_channel_purged`, `id_channel`, `name`, `purge_date`, `description`, `key`, `chanmode`, `auto_join`, … (10 cols) |
 
+
+### Reference data: `CHANSET_LIST`
+
+`CHANSET_LIST` is small reference data, but it is part of the runtime contract.
+
+Recent development builds rely on at least these social/community chansets:
+
+```text
+AchievementAnnounce
+Games
+```
+
+`AchievementAnnounce` controls public achievement unlock announcements. `Games` controls playful commands such as `duel`, `horoscope`, `compat`, and `quotegame`.
+
+The schema drift checker now compares expected `CHANSET_LIST` seed rows from `install/mediabot.sql` with the live database. Missing reference rows may be reported even when the table structure itself is correct.
+
 ### User-facing features
 
 | Table | Primary key | Purpose | Main columns |

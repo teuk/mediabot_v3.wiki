@@ -168,6 +168,58 @@ perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 
 `!karmahist` uses `KARMA_LOG` when available and falls back to the in-memory ring buffer otherwise.
 
+---
+
+## 2026-06 Astronomy Tower social/community pass
+
+Recent development builds add a social/community analytics layer and related maintenance guards.
+
+New or updated public commands include:
+
+```text
+achievements / achievs
+profil / profile
+radar
+dashboard / chanstats
+leaderboard / lb
+chronos / chrono / timeline
+features / capabilities / caps
+observatory / obs
+mood / ambiance
+duel
+horoscope / horo
+compat / affinity
+quotegame / qg
+```
+
+Important behavior notes:
+
+- `quotegame` now uses a proactive 60-second timer while keeping the old lazy timeout as a safety net;
+- `chronos` supports `short` and `full` modes;
+- `leaderboard` supports period filters for `msgs` and `karma` where timestamped history exists;
+- `features` sends channel capability diagnostics by NOTICE;
+- `observatory` prints a compact public live channel status;
+- `+AchievementAnnounce` controls only public unlock announcements, not achievement persistence;
+- `+Games` controls playful commands such as duel, horoscope, compat, and quotegame.
+
+No database schema migration is required for these commands when upgrading from a database already aligned with the current reference schema.
+
+Reference data note:
+
+- existing databases should contain the `CHANSET_LIST` entries `AchievementAnnounce` and `Games`;
+- the drift checker now reports missing `CHANSET_LIST` seed rows;
+- `tools/check_schema_drift.pl --generate-migration` may emit idempotent `INSERT` statements for missing chansets.
+
+Testing additions:
+
+```text
+t/cases/382_check_schema_drift_parser.t
+t/cases/383_dispatch_integrity.t
+t/cases/384_schema_drift_refdata.t
+```
+
+Before deploying this pass, run the static checks and the IRC smoke tests documented in [Testing](Testing).
+
 ## Backup before upgrade
 
 Before upgrading code or schema:
