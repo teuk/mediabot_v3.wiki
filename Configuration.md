@@ -485,3 +485,29 @@ features
 observatory
 help chansets
 ```
+
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+## Plugin and ScriptDryRun configuration
+
+Mediabot v3 can load trusted Perl plugins and, through `Mediabot::Plugin::ScriptDryRun`, route selected public commands to external Perl/Python/Tcl scripts.
+
+Safe defaults:
+
+```ini
+#[plugins]
+#AUTOLOAD=0
+#ENABLED=Mediabot::Plugin::ScriptDryRun
+
+#[plugins.ScriptDryRun]
+#ACTION_MODE=dry-run
+#ALLOW_IRC=no
+#APPLY_REQUIRE_SCOPE=yes
+#ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl
+```
+
+Important rule: external scripts do not call Mediabot internals directly. They read a `mediabot-script-v1` JSON envelope from STDIN and return a JSON object on STDOUT.
+
+For the full protocol, action schema, safety gates and examples, see:
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->

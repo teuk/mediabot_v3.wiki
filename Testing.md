@@ -679,3 +679,32 @@ perl -c t/cases/382_check_schema_drift_parser.t
 perl -c t/cases/383_dispatch_integrity.t
 perl -c t/cases/384_schema_drift_refdata.t
 ```
+
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+## Plugin/script bridge validation
+
+For changes touching the plugin bridge, ScriptDryRun, ScriptRunner, ScriptActionRunner, Perl/Python/Tcl examples, or `commit.sh` preflight logic, run:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+./commit.sh --preflight-full
+```
+
+Focused tests:
+
+```bash
+perl -I. t/cases/420_mb181_multilang_script_examples.t
+perl -I. t/cases/425_mb186_script_action_runner_apply_gate.t
+perl -I. t/cases/426_mb187_scriptdryrun_action_mode.t
+perl -I. t/cases/435_mb198_scriptdryrun_multilang_apply_smoke.t
+perl -I. t/cases/438_mb201_script_runner_failure_modes.t
+perl -I. t/cases/441_mb204_precommit_repository_hygiene.t
+perl -I. t/cases/442_mb226_scriptrunner_declared_failure.t
+```
+
+These tests protect the JSON protocol, dry-run behavior, apply gates, IRC gate, path validation, timeout handling, declared failure handling, and repository hygiene.
+
+See:
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->

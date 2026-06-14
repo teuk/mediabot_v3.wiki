@@ -1491,3 +1491,55 @@ perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 - [Partyline](Partyline)
 - [Database model](Database-model)
 - [Release and upgrade notes](Release-and-upgrade-notes)
+
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+## Plugin/script bridge troubleshooting
+
+### `Public command 'pyhello' not found`
+
+Check that the plugin is loaded and the command is routed:
+
+```text
+.plugins loaded
+.scriptdryrun status
+.scriptdryrun config
+```
+
+### The script runs but no IRC answer appears
+
+Check:
+
+```text
+.scriptdryrun last
+```
+
+Common causes:
+
+- `ACTION_MODE=dry-run`;
+- `ALLOW_IRC=no`;
+- action plan invalid;
+- script returned `ok:false`;
+- script returned a non-empty `errors` array;
+- script timed out;
+- route points to the wrong script.
+
+### Invalid JSON response
+
+A script must write only JSON to STDOUT. Debug text belongs on STDERR or in a `log` action.
+
+Correct success shape:
+
+```json
+{"ok":true,"actions":[{"type":"reply","text":"hello"}]}
+```
+
+Correct failure shape:
+
+```json
+{"ok":false,"errors":["reason here"]}
+```
+
+See:
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->

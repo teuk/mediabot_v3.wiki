@@ -608,3 +608,24 @@ perl -c t/cases/383_dispatch_integrity.t
 perl t/cases/383_dispatch_integrity.t
 perl -c t/cases/384_schema_drift_refdata.t
 ```
+
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+## Plugin/script bridge release note
+
+The current 3.2 development line includes a new guarded plugin/script bridge for trusted external Perl, Python and Tcl scripts.
+
+The feature is intentionally safe by default:
+
+- disabled by default;
+- dry-run by default;
+- JSON protocol only;
+- no shell execution;
+- path containment checks;
+- bounded timeouts and output;
+- declared script failures block all actions;
+- IRC output requires explicit `ACTION_MODE=apply` plus `ALLOW_IRC=yes`.
+
+Documentation:
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->

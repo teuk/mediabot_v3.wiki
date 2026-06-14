@@ -841,3 +841,40 @@ Before leaving a production Partyline session open:
 - [Troubleshooting](Troubleshooting)
 - [Private and admin commands](Private-and-admin-commands)
 - [Release and upgrade notes](Release-and-upgrade-notes)
+
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+## Plugin/script bridge Partyline diagnostics
+
+The plugin bridge adds read-only Partyline diagnostics:
+
+```text
+.plugins
+.plugins loaded
+.plugins config
+.scriptdryrun
+.scriptdryrun status
+.scriptdryrun last
+.scriptdryrun config
+```
+
+These commands do not execute external scripts and do not send IRC messages. They only report PluginManager and ScriptDryRun state.
+
+Useful sequence:
+
+```text
+.plugins config
+.plugins loaded
+.scriptdryrun config
+.scriptdryrun status
+```
+
+After testing a routed command such as `m pyhello`:
+
+```text
+.scriptdryrun last
+```
+
+See:
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->

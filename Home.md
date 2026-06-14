@@ -77,6 +77,18 @@ For runtime operation and troubleshooting:
 
 ---
 
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+### Plugin and script bridge
+
+Recent Mediabot v3 development builds include a guarded extension bridge for trusted external **Perl**, **Python** and **Tcl** scripts.
+
+Start here:
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
+
+The bridge is disabled by default, dry-run by default, and scripts must talk to Mediabot through a strict JSON protocol. This keeps existing IRC commands safe while allowing maintainers to add small language-specific integrations when needed.
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+
 ## What Mediabot can do
 
 Depending on configuration and enabled features, Mediabot can handle:

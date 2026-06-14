@@ -15,6 +15,12 @@
 - [Command level index](Command-level-index)
 - [Maintainer command audit](Maintainer-command-audit)
 
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+## Extensibility
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
+<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+
 ## Operations
 
 - [Running with systemd](Running-with-systemd)
