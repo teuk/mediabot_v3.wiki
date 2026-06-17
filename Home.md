@@ -77,17 +77,21 @@ For runtime operation and troubleshooting:
 
 ---
 
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
-### Plugin and script bridge
+<!-- MB298-PLUGIN-DOCS-START -->
+### Plugins and external scripts
 
-Recent Mediabot v3 development builds include a guarded extension bridge for trusted external **Perl**, **Python** and **Tcl** scripts.
+Mediabot v3 now has two guarded extension models:
+
+- trusted in-process Perl plugins loaded by `Mediabot::PluginManager`;
+- trusted external Perl, Python and Tcl scripts routed through `Mediabot::Plugin::ScriptDryRun`.
 
 Start here:
 
-- [Plugin and script bridge](Plugin-and-script-bridge)
+- [Developing plugins](Developing-plugins) — lifecycle, complete skeletons, tests and review checklist;
+- [Plugin and script bridge](Plugin-and-script-bridge) — runtime protocol, configuration and operations.
 
-The bridge is disabled by default, dry-run by default, and scripts must talk to Mediabot through a strict JSON protocol. This keeps existing IRC commands safe while allowing maintainers to add small language-specific integrations when needed.
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+The extension system is disabled by default. External script actions are dry-run by default, real IRC output needs explicit apply and IRC gates, and production routes should remain command-scoped.
+<!-- MB298-PLUGIN-DOCS-END -->
 
 ## What Mediabot can do
 
@@ -145,6 +149,8 @@ If you are new to the project:
 
 If you are working on the bot rather than only using it, the most useful pages after installation are:
 
+- [Developing plugins](Developing-plugins)
+- [Plugin and script bridge](Plugin-and-script-bridge)
 - [Testing](Testing)
 - [Database model](Database-model)
 - [Maintainer command audit](Maintainer-command-audit)

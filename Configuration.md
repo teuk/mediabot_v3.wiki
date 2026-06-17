@@ -486,12 +486,12 @@ observatory
 help chansets
 ```
 
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
-## Plugin and ScriptDryRun configuration
+<!-- MB298-PLUGIN-DOCS-START -->
+## Plugin and external-script configuration
 
-Mediabot v3 can load trusted Perl plugins and, through `Mediabot::Plugin::ScriptDryRun`, route selected public commands to external Perl/Python/Tcl scripts.
+Mediabot supports trusted in-process Perl plugins and a guarded external-script bridge for Perl, Python and Tcl.
 
-Safe defaults:
+Keep the public sample disabled:
 
 ```ini
 #[plugins]
@@ -499,15 +499,83 @@ Safe defaults:
 #ENABLED=Mediabot::Plugin::ScriptDryRun
 
 #[plugins.ScriptDryRun]
+#COMMANDS=hello
+#ROUTES=hello=examples/hello_perl.pl
 #ACTION_MODE=dry-run
 #ALLOW_IRC=no
 #APPLY_REQUIRE_SCOPE=yes
-#ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl
 ```
 
-Important rule: external scripts do not call Mediabot internals directly. They read a `mediabot-script-v1` JSON envelope from STDIN and return a JSON object on STDOUT.
+Full reference route set:
 
-For the full protocol, action schema, safety gates and examples, see:
+```ini
+[plugins]
+AUTOLOAD=1
+ENABLED=Mediabot::Plugin::ScriptDryRun
 
+[plugins.ScriptDryRun]
+COMMANDS=hello,pyhello,tclhello,proll,p8ball,pchoose
+ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl, proll=examples/roll.py, p8ball=examples/eightball.tcl, pchoose=examples/choose.pl
+ACTION_MODE=apply
+ALLOW_IRC=yes
+APPLY_REQUIRE_SCOPE=yes
+```
+
+`roll`, `8ball` and `choose` already exist as built-in commands. The external examples therefore use `proll`, `p8ball` and `pchoose` to avoid shadowing them.
+
+Canonical plugin keys:
+
+```text
+plugins.AUTOLOAD
+plugins.ENABLED
+```
+
+Canonical ScriptDryRun keys:
+
+```text
+plugins.ScriptDryRun.SCRIPT
+plugins.ScriptDryRun.COMMANDS
+plugins.ScriptDryRun.ROUTES
+plugins.ScriptDryRun.ACTION_MODE
+plugins.ScriptDryRun.ALLOW_IRC
+plugins.ScriptDryRun.APPLY_REQUIRE_SCOPE
+```
+
+Important behavior:
+
+- `AUTOLOAD=0` means no configured plugin is loaded;
+- `ACTION_MODE=dry-run` executes and validates scripts but applies nothing;
+- `ACTION_MODE=apply` allows validated runtime actions;
+- IRC `reply` and `notice` actions additionally require `ALLOW_IRC=yes`;
+- `APPLY_REQUIRE_SCOPE=yes` is the safe default and rejects broad unscoped fallback execution;
+- `ROUTES` is preferred over a broad `SCRIPT` fallback;
+- script paths are relative to `plugins/scripts`;
+- only `.pl`, `.py` and `.tcl` are supported;
+- scripts exchange one `mediabot-script-v1` JSON object on STDIN/STDOUT.
+
+Compatibility aliases remain accepted for older configurations, including:
+
+```text
+PLUGIN_AUTOLOAD
+PLUGINS_AUTOLOAD
+PLUGIN_ENABLED
+PLUGINS_ENABLED
+PLUGINS
+SCRIPT_DRYRUN_SCRIPT
+SCRIPT_DRYRUN_PATH
+SCRIPT_DRYRUN_COMMANDS
+SCRIPT_DRYRUN_ROUTES
+SCRIPT_DRYRUN_ACTION_MODE
+SCRIPT_DRYRUN_ALLOW_IRC
+SCRIPT_DRYRUN_APPLY_REQUIRE_SCOPE
+```
+
+Prefer canonical keys for new deployments.
+
+Never copy the sample over a live configuration. Merge the required keys into the instance-specific file while preserving credentials and local settings.
+
+See:
+
+- [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+<!-- MB298-PLUGIN-DOCS-END -->

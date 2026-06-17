@@ -2,6 +2,8 @@
 
 This page documents the Mediabot v3 plugin foundation and the external script bridge used by **ScriptDryRun**.
 
+For a step-by-step guide to writing both native Perl plugins and external Perl/Python/Tcl scripts, see [Developing plugins](Developing-plugins).
+
 The goal of this integration is to let trusted maintainers extend Mediabot with small external scripts written in **Perl**, **Python** or **Tcl**, while keeping the historical IRC bot safe by default.
 
 The bridge is intentionally conservative:
@@ -27,12 +29,16 @@ The plugin/script bridge is built around these components:
 | `Mediabot::CommandRegistry` | Internal command registry foundation. It allows command metadata and aliases to be represented cleanly instead of being scattered only in dispatch logic. |
 | `Mediabot::EventBus` | Internal event bus. It lets the bot publish events such as `public_command_observed` without hard-wiring every future feature into the main dispatch block. |
 | `Mediabot::PluginManager` | Controlled plugin loader for trusted Perl modules. It loads named Perl modules, not arbitrary paths. |
-| `Mediabot::Plugin::ScriptDryRun` | Bridge plugin observing public commands and mapping them to external scripts. |
+| `Mediabot::Plugin::Demo` | Minimal in-process Perl plugin showing safe EventBus registration and exact unregister cleanup. |
+| `Mediabot::Plugin::ScriptDryRun` | In-process bridge plugin observing public commands and mapping them to external scripts. |
 | `Mediabot::ScriptRunner` | Safe out-of-process runner for Perl, Python and Tcl scripts. It builds the JSON event envelope, starts the interpreter with an argv array, enforces limits, and decodes JSON responses. |
 | `Mediabot::ScriptActionRunner` | Validates and optionally applies actions returned by scripts. In dry-run mode it only plans actions. In apply mode it can apply `log` actions and, if allowed, IRC actions. |
-| `plugins/scripts/examples/hello_perl.pl` | Minimal Perl example. |
-| `plugins/scripts/examples/hello_python.py` | Minimal Python example. |
-| `plugins/scripts/examples/hello_tcl.tcl` | Minimal dependency-free Tcl example. |
+| `plugins/scripts/examples/hello_perl.pl` | Minimal Perl external-script example. |
+| `plugins/scripts/examples/hello_python.py` | Minimal Python external-script example. |
+| `plugins/scripts/examples/hello_tcl.tcl` | Minimal dependency-free Tcl external-script example. |
+| `plugins/scripts/examples/roll.py` | Dice example routed through the conflict-free `proll` command. |
+| `plugins/scripts/examples/eightball.tcl` | Magic 8-Ball example routed through `p8ball`. |
+| `plugins/scripts/examples/choose.pl` | Choice example routed through `pchoose`. |
 
 The important architectural point is that scripts do **not** call random Mediabot internals. They receive JSON on STDIN and return JSON on STDOUT. Mediabot remains the authority that validates and applies actions.
 
@@ -97,7 +103,7 @@ Safe documentation example:
 #ACTION_MODE=dry-run
 #ALLOW_IRC=no
 #APPLY_REQUIRE_SCOPE=yes
-#ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl
+#ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl, proll=examples/roll.py, p8ball=examples/eightball.tcl, pchoose=examples/choose.pl
 ```
 
 A live test instance can use:
@@ -108,7 +114,7 @@ AUTOLOAD=1
 ENABLED=Mediabot::Plugin::ScriptDryRun
 
 [plugins.ScriptDryRun]
-ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl
+ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl, proll=examples/roll.py, p8ball=examples/eightball.tcl, pchoose=examples/choose.pl
 ACTION_MODE=apply
 ALLOW_IRC=yes
 APPLY_REQUIRE_SCOPE=yes
@@ -120,6 +126,9 @@ Recommended live smoke test from IRC:
 m hello
 m pyhello
 m tclhello
+m proll 2d6+1
+m p8ball Will this work?
+m pchoose tea | coffee | pumpkin juice
 ```
 
 Expected output:
@@ -128,6 +137,9 @@ Expected output:
 Perl script bridge OK for command: hello
 Python script bridge OK for command: pyhello
 Tcl script bridge OK for command: tclhello
+A dice result from proll
+A Magic 8-Ball answer from p8ball
+One selected option from pchoose
 ```
 
 ---
@@ -140,8 +152,8 @@ Tcl script bridge OK for command: tclhello
 |---|---|
 | `plugins.AUTOLOAD` | Enables plugin loading at startup when truthy. Default should stay disabled in the sample. |
 | `plugins.ENABLED` | Comma/list of plugin modules to load. For this bridge: `Mediabot::Plugin::ScriptDryRun`. |
-| `PLUGINS_AUTOLOAD` | Compatibility key accepted by the loader. |
-| `PLUGINS_ENABLED` / `PLUGINS` | Compatibility keys for enabled plugins. |
+| `PLUGIN_AUTOLOAD` / `PLUGINS_AUTOLOAD` | Compatibility keys accepted by the autoload gate. |
+| `PLUGIN_ENABLED` / `PLUGINS_ENABLED` / `PLUGINS` | Compatibility keys for enabled plugins. |
 
 ### ScriptDryRun routing
 
@@ -187,7 +199,7 @@ Use `ROUTES` for dedicated script commands:
 
 ```ini
 [plugins.ScriptDryRun]
-ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl
+ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl, proll=examples/roll.py, p8ball=examples/eightball.tcl, pchoose=examples/choose.pl
 ACTION_MODE=apply
 ALLOW_IRC=yes
 APPLY_REQUIRE_SCOPE=yes
@@ -222,6 +234,47 @@ SCRIPT=examples/router.py
 With a fallback `SCRIPT` and no `COMMANDS` or `ROUTES`, ScriptDryRun can treat every public command as eligible for the fallback script. This is useful for low-level experiments, but it is dangerous on a bot with existing legacy commands because it can swallow commands that users expect to be handled by the old dispatcher.
 
 If you ever use fallback mode, use it first in dry-run on a test channel and watch `.scriptdryrun status`.
+
+---
+
+
+## Two extension models
+
+The word “plugin” covers two related but distinct mechanisms.
+
+### In-process Perl plugins
+
+Loaded by `Mediabot::PluginManager`:
+
+```text
+Mediabot/Plugin/MyPlugin.pm
+```
+
+They can use Mediabot objects directly, subscribe to EventBus events and register startup-time command handlers.
+
+They must implement a clean lifecycle:
+
+```text
+register()
+enabled-state guard
+unregister()
+```
+
+Any plugin that adds an EventBus listener must keep the exact listener entry and remove it during unregister/replacement.
+
+### External script plugins
+
+Executed by `Mediabot::ScriptRunner` through ScriptDryRun:
+
+```text
+plugins/scripts/example.pl
+plugins/scripts/example.py
+plugins/scripts/example.tcl
+```
+
+They do not access Mediabot internals. They exchange JSON and return validated actions.
+
+Use [Developing plugins](Developing-plugins) for complete native-plugin and external-script tutorials.
 
 ---
 
@@ -286,6 +339,7 @@ Recommended successful response:
 
 ```json
 {
+  "protocol": "mediabot-script-v1",
   "ok": true,
   "actions": [
     {
@@ -307,6 +361,7 @@ Recommended failure response:
 
 ```json
 {
+  "protocol": "mediabot-script-v1",
   "ok": false,
   "errors": [
     "script refused this command"
@@ -440,7 +495,7 @@ Recommended production-style test setup:
 
 ```ini
 [plugins.ScriptDryRun]
-ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl
+ROUTES=hello=examples/hello_perl.pl, pyhello=examples/hello_python.py, tclhello=examples/hello_tcl.tcl, proll=examples/roll.py, p8ball=examples/eightball.tcl, pchoose=examples/choose.pl
 ACTION_MODE=apply
 ALLOW_IRC=yes
 APPLY_REQUIRE_SCOPE=yes
@@ -463,7 +518,8 @@ my $command = $payload->{data}{command} || 'unknown';
 my $channel = $payload->{data}{channel} || $payload->{data}{target} || '';
 
 print encode_json({
-    ok => JSON::PP::true,
+    protocol => 'mediabot-script-v1',
+    ok       => JSON::PP::true,
     actions => [
         {
             type   => 'reply',
@@ -497,6 +553,7 @@ data = payload.get("data", {})
 command = data.get("command") or "unknown"
 
 print(json.dumps({
+    "protocol": "mediabot-script-v1",
     "ok": True,
     "actions": [
         {
@@ -533,7 +590,7 @@ proc json_escape {value} {
 set reply_text "Tcl script bridge OK for command: $command"
 set reply_json [json_escape $reply_text]
 
-puts [format {{"ok":true,"actions":[{"type":"reply","text":"%s"}]}} $reply_json]
+puts [format {{"protocol":"mediabot-script-v1","ok":true,"actions":[{"type":"reply","text":"%s"}]}} $reply_json]
 ```
 
 ---
@@ -557,6 +614,9 @@ Important protections:
 | Non-blocking stdin write | Large stdin payloads cannot block the bot indefinitely. |
 | Declared script failure | `ok: false` or non-empty `errors` blocks all actions. |
 | Action validation | Every returned action is validated before it can be planned or applied. |
+| Scalar contracts | Command names, paths, protocol fields, action fields and diagnostics reject references or malformed structured values. |
+| Action-list contract | `actions` must be an array when present; false scalars such as `0`, `"0"` and `""` are rejected. |
+| Plugin lifecycle | In-process plugins keep exact listener entries, honour enabled state and unregister hooks during replacement. |
 | IRC gate | IRC output needs both `ACTION_MODE=apply` and `ALLOW_IRC=yes`. |
 | Apply scope guard | Recommended `APPLY_REQUIRE_SCOPE=yes` prevents broad apply mode without `COMMANDS` or `ROUTES`. |
 
@@ -668,6 +728,13 @@ Important regression tests for the bridge include:
 | `t/cases/435_mb198_scriptdryrun_multilang_apply_smoke.t` | End-to-end multilingual apply smoke test. |
 | `t/cases/438_mb201_script_runner_failure_modes.t` | Invalid path, invalid JSON, non-zero exit, timeout and unsupported action coverage. |
 | `t/cases/442_mb226_scriptrunner_declared_failure.t` | Ensures script-declared failures do not expose actions. |
+| `t/cases/455_mb242_plugin_replace_listener_cleanup.t` | Ensures plugin replacement removes only the old EventBus listener. |
+| `t/cases/457_mb244_plugin_manager_unregister_cleanup.t` | Validates explicit plugin unregister cleanup. |
+| `t/cases/506_mb282_end_to_end_apply_chain.t` | Exercises the complete subprocess-to-action apply chain. |
+| `t/cases/514_mb291_plugin_bridge_docs_contract.t` | Keeps docs, aliases and apply semantics coherent. |
+| `t/cases/517_mb295_sample_plugin_config_contract.t` | Keeps `mediabot.sample.conf` synchronized with runtime aliases and safety defaults. |
+| `t/cases/518_mb296_action_list_false_scalar_contract.t` | Rejects malformed false scalar action lists. |
+| `t/cases/519_mb297_commit_secret_scanner_precision.t` | Keeps the staged-secret scanner strict without blocking legitimate sample settings. |
 
 Recommended pre-commit check:
 
@@ -683,6 +750,13 @@ perl -I. t/cases/435_mb198_scriptdryrun_multilang_apply_smoke.t
 perl -I. t/cases/438_mb201_script_runner_failure_modes.t
 perl -I. t/cases/441_mb204_precommit_repository_hygiene.t
 perl -I. t/cases/442_mb226_scriptrunner_declared_failure.t
+perl -I. t/cases/455_mb242_plugin_replace_listener_cleanup.t
+perl -I. t/cases/457_mb244_plugin_manager_unregister_cleanup.t
+perl -I. t/cases/506_mb282_end_to_end_apply_chain.t
+perl -I. t/cases/514_mb291_plugin_bridge_docs_contract.t
+perl -I. t/cases/517_mb295_sample_plugin_config_contract.t
+perl -I. t/cases/518_mb296_action_list_false_scalar_contract.t
+perl -I. t/cases/519_mb297_commit_secret_scanner_precision.t
 ```
 
 ---
@@ -787,6 +861,7 @@ When adding a new script:
 
 ## See also
 
+- [Developing plugins](Developing-plugins)
 - [Configuration](Configuration)
 - [Partyline](Partyline)
 - [Testing](Testing)

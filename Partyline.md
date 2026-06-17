@@ -842,10 +842,10 @@ Before leaving a production Partyline session open:
 - [Private and admin commands](Private-and-admin-commands)
 - [Release and upgrade notes](Release-and-upgrade-notes)
 
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
-## Plugin/script bridge Partyline diagnostics
+<!-- MB298-PLUGIN-DOCS-START -->
+## Plugin and external-script diagnostics
 
-The plugin bridge adds read-only Partyline diagnostics:
+Read-only Partyline commands:
 
 ```text
 .plugins
@@ -857,9 +857,7 @@ The plugin bridge adds read-only Partyline diagnostics:
 .scriptdryrun config
 ```
 
-These commands do not execute external scripts and do not send IRC messages. They only report PluginManager and ScriptDryRun state.
-
-Useful sequence:
+Recommended sequence:
 
 ```text
 .plugins config
@@ -868,13 +866,28 @@ Useful sequence:
 .scriptdryrun status
 ```
 
-After testing a routed command such as `m pyhello`:
+After testing a routed command:
 
 ```text
 .scriptdryrun last
 ```
 
+Interpretation:
+
+- `.plugins config` shows the autoload and plugin-list keys understood by the runtime;
+- `.plugins loaded` shows the modules currently registered with PluginManager;
+- `.scriptdryrun config` shows routes, fallback, action mode, IRC gate and scope guard;
+- `.scriptdryrun status` shows counters and current bridge state;
+- `.scriptdryrun last` shows the latest script result, elapsed time, plan and apply errors.
+
+A plugin can be loaded but disabled.
+
+Disabling a plugin changes PluginManager state; it does not remove EventBus listeners automatically. A correctly written plugin checks its enabled state before side effects and implements `unregister()` for listener cleanup.
+
+These commands do not load modules, execute scripts, apply actions, send IRC messages or modify the database.
+
 See:
 
+- [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+<!-- MB298-PLUGIN-DOCS-END -->

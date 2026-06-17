@@ -15,11 +15,12 @@
 - [Command level index](Command-level-index)
 - [Maintainer command audit](Maintainer-command-audit)
 
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
+<!-- MB298-PLUGIN-DOCS-START -->
 ## Extensibility
 
+- [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+<!-- MB298-PLUGIN-DOCS-END -->
 
 ## Operations
 

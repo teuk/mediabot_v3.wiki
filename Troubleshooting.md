@@ -1492,22 +1492,44 @@ perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
 - [Database model](Database-model)
 - [Release and upgrade notes](Release-and-upgrade-notes)
 
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
-## Plugin/script bridge troubleshooting
+<!-- MB298-PLUGIN-DOCS-START -->
+## Plugin and external-script troubleshooting
 
 ### `Public command 'pyhello' not found`
 
-Check that the plugin is loaded and the command is routed:
+Check:
 
 ```text
+.plugins config
 .plugins loaded
-.scriptdryrun status
 .scriptdryrun config
+.scriptdryrun status
 ```
+
+Common causes:
+
+- plugin autoload is disabled;
+- `Mediabot::Plugin::ScriptDryRun` is not in the enabled module list;
+- the plugin is loaded but disabled;
+- the command is missing from `ROUTES` or `COMMANDS`;
+- the route uses the built-in name instead of the conflict-free alias;
+- the script path is not relative to `plugins/scripts`;
+- the extension is not `.pl`, `.py` or `.tcl`;
+- the apply scope guard rejected a broad fallback.
+
+Reference aliases:
+
+```text
+proll
+p8ball
+pchoose
+```
+
+Do not replace the built-in `roll`, `8ball` or `choose` commands accidentally.
 
 ### The script runs but no IRC answer appears
 
-Check:
+Inspect:
 
 ```text
 .scriptdryrun last
@@ -1517,29 +1539,97 @@ Common causes:
 
 - `ACTION_MODE=dry-run`;
 - `ALLOW_IRC=no`;
-- action plan invalid;
-- script returned `ok:false`;
-- script returned a non-empty `errors` array;
-- script timed out;
-- route points to the wrong script.
+- the action plan is invalid;
+- the script returned `ok:false`;
+- the script returned a non-empty `errors` array;
+- the script timed out;
+- the subprocess exited non-zero;
+- the reply target was rejected;
+- the output contained CR, LF or NUL characters.
 
 ### Invalid JSON response
 
-A script must write only JSON to STDOUT. Debug text belongs on STDERR or in a `log` action.
+STDOUT must contain exactly one JSON object.
 
 Correct success shape:
 
 ```json
-{"ok":true,"actions":[{"type":"reply","text":"hello"}]}
+{
+  "protocol": "mediabot-script-v1",
+  "ok": true,
+  "actions": [
+    {
+      "type": "reply",
+      "text": "hello"
+    }
+  ]
+}
 ```
 
 Correct failure shape:
 
 ```json
-{"ok":false,"errors":["reason here"]}
+{
+  "protocol": "mediabot-script-v1",
+  "ok": false,
+  "errors": [
+    "reason here"
+  ]
+}
+```
+
+Debug text belongs on STDERR or in a `log` action.
+
+### Plugin reload creates duplicate behavior
+
+The plugin probably registered an EventBus listener without removing it.
+
+A reload-safe plugin must:
+
+1. store the exact entry returned by `events->on(...)`;
+2. implement `unregister()`;
+3. call `events->off($event => $entry)`;
+4. avoid clearing listeners owned by other plugins.
+
+See the complete lifecycle example in [Developing plugins](Developing-plugins).
+
+### Plugin is disabled but still reacts
+
+`PluginManager->disable()` changes manager state but leaves existing EventBus subscriptions in place.
+
+The callback must check the manager enabled state before side effects:
+
+```perl
+return unless $self->plugin_enabled;
+```
+
+### The commit helper rejects a legitimate sample setting
+
+The hardened scanner should accept non-secret settings such as:
+
+```text
+MAX_TOKENS=400
+TOKEN_TTL=3600
+PASSWORD_COLUMNS=password
+```
+
+It should still reject real credentials such as:
+
+```text
+API_KEY=<real value>
+DBPASS=<real value>
+AUTH_TOKEN=<real value>
+```
+
+Run:
+
+```bash
+perl -I. t/cases/519_mb297_commit_secret_scanner_precision.t
 ```
 
 See:
 
+- [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+- [Testing](Testing)
+<!-- MB298-PLUGIN-DOCS-END -->

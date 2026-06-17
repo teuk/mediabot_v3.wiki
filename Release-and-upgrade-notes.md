@@ -25,6 +25,61 @@ The development tree may contain features and fixes that are newer than the last
 
 ---
 
+## 2026-06 multilingual plugin bridge
+
+The current development tree includes a guarded extension architecture built around:
+
+```text
+Mediabot::CommandRegistry
+Mediabot::EventBus
+Mediabot::PluginManager
+Mediabot::Plugin::ScriptDryRun
+Mediabot::ScriptRunner
+Mediabot::ScriptActionRunner
+```
+
+It supports:
+
+- trusted in-process Perl plugins;
+- external Perl, Python and Tcl scripts;
+- command-to-script routes;
+- a strict `mediabot-script-v1` JSON protocol;
+- dry-run action planning;
+- explicitly gated apply mode;
+- separate IRC permission;
+- command-scope protection;
+- Partyline diagnostics;
+- extensive timeout, path, scalar, listener-lifecycle and action validation.
+
+Reference external commands:
+
+```text
+hello
+pyhello
+tclhello
+proll
+p8ball
+pchoose
+```
+
+Upgrade notes:
+
+- no database migration is required;
+- existing commands remain unchanged while plugin autoload stays disabled;
+- merge plugin keys from `mediabot.sample.conf` into the local instance config;
+- never overwrite a live configuration with the sample;
+- keep `APPLY_REQUIRE_SCOPE=yes`;
+- test external scripts in dry-run first;
+- use `./commit.sh --preflight-full` before deploying;
+- verify `.plugins loaded` and `.scriptdryrun status` after restart.
+
+Documentation:
+
+- [Developing plugins](Developing-plugins)
+- [Plugin and script bridge](Plugin-and-script-bridge)
+
+---
+
 ## Radio integration safety notes
 
 The current development tree includes a new radio foundation built around Icecast, Liquidsoap, MP3 cache-first playback, and optional non-blocking `yt-dlp` downloads.

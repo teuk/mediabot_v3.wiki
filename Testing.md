@@ -680,31 +680,88 @@ perl -c t/cases/383_dispatch_integrity.t
 perl -c t/cases/384_schema_drift_refdata.t
 ```
 
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
-## Plugin/script bridge validation
+<!-- MB298-PLUGIN-DOCS-START -->
+## Plugin and external-script validation
 
-For changes touching the plugin bridge, ScriptDryRun, ScriptRunner, ScriptActionRunner, Perl/Python/Tcl examples, or `commit.sh` preflight logic, run:
+Run the full plugin preflight for changes touching:
+
+```text
+Mediabot/PluginManager.pm
+Mediabot/EventBus.pm
+Mediabot/CommandRegistry.pm
+Mediabot/Plugin/
+Mediabot/ScriptRunner.pm
+Mediabot/ScriptActionRunner.pm
+plugins/scripts/
+mediabot.sample.conf
+commit.sh
+```
+
+Command:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
 ./commit.sh --preflight-full
 ```
 
-Focused tests:
+Focused syntax checks:
+
+```bash
+perl -I. -c Mediabot/PluginManager.pm
+perl -I. -c Mediabot/EventBus.pm
+perl -I. -c Mediabot/CommandRegistry.pm
+perl -I. -c Mediabot/Plugin/ScriptDryRun.pm
+perl -I. -c Mediabot/ScriptRunner.pm
+perl -I. -c Mediabot/ScriptActionRunner.pm
+
+perl -c plugins/scripts/examples/hello_perl.pl
+python3 -m py_compile plugins/scripts/examples/hello_python.py
+tclsh plugins/scripts/examples/hello_tcl.tcl < /dev/null
+```
+
+Focused regression tests:
 
 ```bash
 perl -I. t/cases/420_mb181_multilang_script_examples.t
 perl -I. t/cases/425_mb186_script_action_runner_apply_gate.t
-perl -I. t/cases/426_mb187_scriptdryrun_action_mode.t
 perl -I. t/cases/435_mb198_scriptdryrun_multilang_apply_smoke.t
 perl -I. t/cases/438_mb201_script_runner_failure_modes.t
 perl -I. t/cases/441_mb204_precommit_repository_hygiene.t
-perl -I. t/cases/442_mb226_scriptrunner_declared_failure.t
+perl -I. t/cases/455_mb242_plugin_replace_listener_cleanup.t
+perl -I. t/cases/457_mb244_plugin_manager_unregister_cleanup.t
+perl -I. t/cases/506_mb282_end_to_end_apply_chain.t
+perl -I. t/cases/514_mb291_plugin_bridge_docs_contract.t
+perl -I. t/cases/517_mb295_sample_plugin_config_contract.t
+perl -I. t/cases/518_mb296_action_list_false_scalar_contract.t
+perl -I. t/cases/519_mb297_commit_secret_scanner_precision.t
 ```
 
-These tests protect the JSON protocol, dry-run behavior, apply gates, IRC gate, path validation, timeout handling, declared failure handling, and repository hygiene.
+New tests should use `Test::More`.
+
+Do not use the old assertion callback pattern where a failed regex can disappear in list context and produce a false success.
+
+For a new in-process plugin, test:
+
+- explicit loading;
+- EventBus listener count;
+- enabled/disabled behavior;
+- exact unregister cleanup;
+- replacement without ghost listeners;
+- bounded scalar diagnostics.
+
+For a new external script, test:
+
+- valid protocol input;
+- invalid/missing arguments;
+- explicit `ok`;
+- failure response;
+- valid action array;
+- malformed scalar action lists;
+- control-character rejection;
+- timeout and non-zero exit behavior when applicable.
 
 See:
 
+- [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->
+<!-- MB298-PLUGIN-DOCS-END -->
