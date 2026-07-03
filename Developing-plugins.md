@@ -403,13 +403,11 @@ Use `Test::More` for new tests.
 
 Avoid legacy assertion callbacks.
 
-### Full plugin preflight
+### Full plugin validation
 
-```bash
-./commit.sh --preflight-full
-```
+Run the focused plugin/script group, then the complete public static/live workflow before publishing changes.
 
-This is mandatory before committing changes to:
+This is required for changes to:
 
 ```text
 Mediabot/PluginManager.pm
@@ -854,8 +852,11 @@ Add a test under `t/cases/` that verifies:
 ### Full validation
 
 ```bash
-./commit.sh --preflight-full
+perl t/test_commands.pl \
+  --filter '420_mb181|425_mb186|435_mb198|438_mb201|441_mb204|442_mb226|455_mb242|457_mb244|506_mb282|514_mb291|517_mb295|518_mb296'
 ```
+
+Run the complete static/live test workflow before release.
 
 ---
 
@@ -874,7 +875,7 @@ Before enabling a new plugin or script:
 9. Keep `APPLY_REQUIRE_SCOPE=yes`.
 10. Use a conflict-free command name.
 11. Inspect `.scriptdryrun last`.
-12. Run `./commit.sh --preflight-full`.
+12. Run the focused plugin/script test group and the complete public validation workflow.
 13. Check `git status --short`.
 14. Confirm `mp3/`, real configs and local follow-up files are protected.
 15. Commit only after the full preflight passes.

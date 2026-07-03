@@ -11,22 +11,24 @@ This wiki is the documentation hub for the project.
 ## Current release status
 
 - Stable release: `3.1`
-- Current development line: `3.2-dev`
+- Current development line: `3.2dev-*`
+- Next stable target: `3.3` — **not released yet**
 
-The project follows a simple versioning rule:
+Mediabot uses odd minor versions for stable lines and even minor versions for
+development/beta lines.
 
-- odd minor versions are stable releases;
-- even minor versions are development / beta lines.
+```text
+3.1                 current stable line
+3.2dev-YYYYMMDD_*   current development builds
+3.3                 future stable target
+```
 
-Examples:
+This wiki follows the current development tree. It may therefore document fixes
+and configuration keys newer than the latest stable archive.
 
-- `3.1` = stable release;
-- `3.2-dev` = current development branch;
-- `3.3` = next stable release target.
-
-Use the stable release if you want a predictable install baseline. Use the development line if you want the current work-in-progress version from Git.
-
----
+New users should follow the development installation guide only when they are
+comfortable testing the current Git tree. A stable release should be installed
+from its tagged release assets and matching notes.
 
 ## Start here
 
@@ -36,7 +38,7 @@ If you want to install Mediabot from scratch, start here:
 
 - [Installation](Installation)
 
-This page covers the Debian install path, database setup, Perl modules, runtime dependencies, and release-vs-development installation choices.
+This page provides a novice-safe Debian 13 path, explains which commands run as `root` or `mediabot`, and documents the CPAN-only Perl dependency model.
 
 ### Configuration
 
@@ -161,7 +163,7 @@ These pages are especially important when preparing a new release, validating a 
 
 ---
 
-## Project philosophy for 3.1 and beyond
+## Project philosophy
 
 The goal is not just to keep adding features.
 

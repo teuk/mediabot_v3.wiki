@@ -5,24 +5,16 @@
 - [Home](Home)
 - [Installation](Installation)
 - [Configuration](Configuration)
-- [Database model](Database-model)
+- [Release and upgrade notes](Release-and-upgrade-notes)
 
-## Commands
+## Use the bot
 
 - [Public commands](Public-commands)
 - [Social features and community analytics](Social-features-and-community-analytics)
 - [Private and admin commands](Private-and-admin-commands)
 - [Command level index](Command-level-index)
-- [Maintainer command audit](Maintainer-command-audit)
 
-<!-- MB298-PLUGIN-DOCS-START -->
-## Extensibility
-
-- [Developing plugins](Developing-plugins)
-- [Plugin and script bridge](Plugin-and-script-bridge)
-<!-- MB298-PLUGIN-DOCS-END -->
-
-## Operations
+## Operate the bot
 
 - [Running with systemd](Running-with-systemd)
 - [Partyline](Partyline)
@@ -31,6 +23,12 @@
 - [Testing](Testing)
 - [Troubleshooting](Troubleshooting)
 
-## Maintainers
+## Extend the bot
 
-- [Release and upgrade notes](Release-and-upgrade-notes)
+- [Developing plugins](Developing-plugins)
+- [Plugin and script bridge](Plugin-and-script-bridge)
+
+## Reference and maintenance
+
+- [Database model](Database-model)
+- [Maintainer command audit](Maintainer-command-audit)

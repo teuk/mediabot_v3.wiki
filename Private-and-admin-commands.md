@@ -2,8 +2,7 @@
 
 Generated from the current Mediabot source tree.
 
-- Project version: `3.2dev-20260523_014607`
-- Generated: `2026-05-24 05:26:25`
+- Documentation target: current `3.2dev-*` development tree
 - Source: `Mediabot/Mediabot.pm` internal help table
 
 These commands are not plain public commands. They may require authentication, channel privileges, Administrator, Master, or Owner level.
@@ -100,7 +99,7 @@ Karma persistence now depends on `KARMA_LOG` for historical vote records. `karma
 | `qlog` | `qlog #channel <query>` | `admin` | Search channel logs. |
 | `remtimer` | `remtimer <name>` | `admin` | Remove a bot timer. |
 | `say` | `say #channel <text>` | `admin` | Send a channel message through the bot. |
-| `status` | `status` | `admin` | Show bot runtime status. |
+| `status` | `status [full\|scheduler\|tasks]` | `admin` | Show compact bot/runtime status; optional detail is packed into bounded Scheduler lines. |
 | `timers` | `timers` | `admin` | List bot timers. |
 | `unignore` | `unignore <nick\|mask>` | `admin` | Remove an ignore entry. |
 | `userinfo` | `userinfo <nick>` | `admin` | Show information about a user. |

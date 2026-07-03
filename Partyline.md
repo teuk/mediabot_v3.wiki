@@ -274,7 +274,7 @@ Shows available Partyline commands.
 
 Shows bot status.
 
-Recent versions may include extra runtime information such as:
+Current builds use the same process-start timestamp as IRC `uptime` and `status`. A reconnect does not reset the reported process age. Additional runtime information may include:
 
 - uptime;
 - connected sessions;
@@ -660,7 +660,7 @@ There are two broad paths:
 
 Passive DCC tokens are needed for the protocol but must not be logged in clear.
 
-Recent versions redact DCC passive tokens in logs and Partyline console output while still using the real token for the DCC handshake.
+Current builds redact DCC passive tokens and private authentication payloads in normal/debug logs while still using the real values for the protocol handshake. Outbound CR, LF and NUL are normalised before logs, history and wire output.
 
 Expected logging behavior:
 

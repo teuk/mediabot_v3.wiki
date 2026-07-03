@@ -83,161 +83,252 @@ Live failures usually mean real runtime behavior changed.
 Can't locate Some/Module.pm in @INC
 ```
 
-or:
+### Supported fix
+
+Mediabot installs Perl dependencies through CPAN. Do not install Debian Perl
+packages as a substitute for the normal dependency phase.
+
+From the repository:
+
+```bash
+cd /home/mediabot/mediabot_v3/install || exit 1
+sudo ./cpan_install.sh
+```
+
+Then verify as the runtime user:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+install/cpan_install.sh --verify-only
+```
+
+Logs:
 
 ```text
-Can't locate DBD/mysql.pm in @INC
+install/cpan_install.log
+install/cpan_install_details.log
 ```
 
-### Cause
-
-A required Perl module is not installed for the Perl interpreter used by the bot.
-
-### Fix
-
-Install the Debian package when available:
+Inspect the detailed log when compilation fails:
 
 ```bash
-apt install -y libdbi-perl libdbd-mariadb-perl libdbd-mysql-perl
-```
-
-For CPAN-only modules, install as appropriate for the environment.
-
-Then re-run:
-
-```bash
-perl -c mediabot.pl
+tail -n 160 install/cpan_install_details.log
 ```
 
 ---
 
-## `check_schema_drift.pl` cannot find a DB driver
-
-### Symptom
-
-```text
-install_driver(mysql) failed: Can't locate DBD/mysql.pm
-Available drivers: DBM, ExampleP, File, Gofer, MariaDB, Mem, Proxy, SQLite, Sponge
-```
-
-### Cause
-
-The config or tool path requested the MySQL DBI driver, but only the MariaDB driver is installed.
-
-### Fix
-
-Install both driver packages on Debian systems:
-
-```bash
-apt install -y libdbd-mariadb-perl libdbd-mysql-perl
-```
-
-Then re-run:
-
-```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
-```
-
----
-
-## MariaDB error: port cannot be specified when host is localhost
-
-### Symptom
-
-```text
-DBI connect('database=mediabot;host=localhost;port=3306', ...)
-failed: Connection error: port cannot be specified when host is localhost or embedded
-```
-
-### Cause
-
-Some `DBD::MariaDB` connection modes do not accept `port=3306` when `host=localhost`.
-
-### Fix
-
-Use the current hardened version of `tools/check_schema_drift.pl`, which avoids this combination when appropriate.
-
-Also verify your config:
-
-```ini
-[mysql]
-MAIN_PROG_DBHOST=localhost
-MAIN_PROG_DBPORT=3306
-```
-
-For normal bot runtime this may still be acceptable depending on driver behavior, but the tooling must handle MariaDB/MySQL differences carefully.
-
----
-
-## Unknown DBI attribute
+## `DBD::MariaDB` cannot be installed or loaded
 
 ### Symptoms
 
 ```text
-Unknown attribute mysql_enable_utf8mb4
+Can't locate DBD/MariaDB.pm in @INC
 ```
 
-or:
+or the CPAN build cannot find MariaDB client headers.
+
+### Cause
+
+The runtime uses `DBI:MariaDB`. CPAN installs `DBD::MariaDB`, but compilation
+requires the native MariaDB Connector/C development files.
+
+### Fix on Debian
+
+```bash
+apt install -y libmariadb-dev
+command -v mariadb_config || command -v mysql_config
+```
+
+Then rerun the CPAN installer:
+
+```bash
+cd /home/mediabot/mediabot_v3/install || exit 1
+sudo ./cpan_install.sh
+```
+
+Do not install these as a workaround:
 
 ```text
-Unknown attribute mariadb_enable_utf8mb4
+libdbi-perl
+libdbd-mariadb-perl
+libdbd-mysql-perl
+```
+
+They bypass the supported CPAN-only validation.
+
+---
+
+## CPAN verification passes as root but fails as `mediabot`
+
+### Symptom
+
+```text
+Can't locate strict.pm: Permission denied
 ```
 
 ### Cause
 
-`DBD::mysql` and `DBD::MariaDB` do not support exactly the same connection attributes.
+Perl modules or parent directories under `/usr/local` were installed with
+permissions readable only by root.
 
 ### Fix
 
-Use `CHARSET_MODE` in config and the current DB connection code/tooling.
+The current CPAN installer uses `umask 022` and verifies modules again as the
+runtime user:
 
-For fresh installs:
-
-```ini
-CHARSET_MODE=utf8mb4
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+install/cpan_install.sh --verify-only
 ```
 
-For legacy instances, especially old Undernet databases, confirm whether `latin1` or `off` is safer before changing it.
+Use the current installer rather than applying a recursive permission change to
+all of `/usr/local`.
+
+---
+
+## Schema drift tool reports a MySQL driver error
+
+### Symptom
+
+```text
+install_driver(mysql) failed
+```
+
+### Cause
+
+An old config, helper or checkout still requests `DBD::mysql` while the current
+runtime contract is `DBD::MariaDB`.
+
+### Fix
+
+Confirm the current driver:
+
+```bash
+perl -MDBI -MDBD::MariaDB \
+  -e 'print "DBI $DBI::VERSION / DBD::MariaDB $DBD::MariaDB::VERSION\\n"'
+```
+
+Use the current `configure`, `install/configure.pl`,
+`install/conf_servers.pl` and schema drift tool. Do not add `DBD::mysql` merely
+to hide stale code.
+
+---
+
+## MariaDB localhost/port error
+
+### Symptom
+
+```text
+port cannot be specified when host is localhost or embedded
+```
+
+### Cause
+
+The MariaDB driver may select the local socket for `localhost`; some connection
+forms must then omit an explicit TCP port.
+
+### Fix
+
+Keep the normal config values and use the current hardened connection helpers:
+
+```ini
+MAIN_PROG_DBHOST=localhost
+MAIN_PROG_DBPORT=3306
+```
+
+The runtime/tooling decides whether to build a socket or TCP DSN.
 
 ---
 
 ## Fresh install versus migrations confusion
 
-### Symptom
+A fresh install must use `./configure` and the current reference schema. Do not
+load the current schema and then blindly apply every historical migration.
 
-A fresh database fails after applying migrations, or schema drift appears after loading both `install/mediabot.sql` and old migration files.
-
-### Cause
-
-Fresh installs should use the current reference schema:
-
-```text
-install/mediabot.sql
-```
-
-Migrations are for existing older databases, not necessarily for a newly imported current schema.
-
-### Fix
-
-For fresh install:
-
-```sql
-SET NAMES utf8mb4;
-USE mediabot;
-SOURCE /home/mediabot/mediabot_v3/install/mediabot.sql;
-```
-
-Then:
+For an existing database, back up first and use:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+./configure --config mediabot.conf --drift-only
 ```
 
-For existing databases, follow release/upgrade notes and apply only needed migrations.
+Generated SQL is diagnostic only and is never applied automatically.
+
+# Startup problems
+
+## Version displays `Undefined`
+
+Current builds resolve `VERSION` from the source tree rather than the process
+working directory. An unavailable GitHub check must not overwrite a valid local
+identity.
+
+Verify:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+cat VERSION
+```
+
+Then compare IRC output:
+
+```text
+<prefix>version
+<prefix>status
+```
+
+Both must use the same local version.
 
 ---
 
-# Startup problems
+## The bot pauses at startup while checking GitHub
+
+Current startup reads only the local `VERSION`. GitHub is checked
+asynchronously only after an explicit `version` command.
+
+A startup log that waits on GitHub usually indicates an older checkout.
+
+---
+
+## A second instance is refused
+
+This is expected when the same configured PID file is already locked by a live
+process.
+
+Check both manual and systemd processes:
+
+```bash
+ps -fu mediabot | grep '[m]ediabot.pl'
+systemctl status mediabot@dev --no-pager
+```
+
+Do not delete the PID file while the owner is alive. Current builds hold an
+atomic lock and remove the file on clean shutdown.
+
+---
+
+## A second IRC disconnection never reconnects
+
+Current builds clear all reconnect guards on both successful and failed
+attempts. If only the first disconnection reconnects, verify that the checkout
+contains the current reconnect lifecycle code and inspect:
+
+```bash
+journalctl -u mediabot@dev -n 200 --no-pager | grep -i reconnect
+```
+
+---
+
+## `status` or `help` causes `Excess Flood`
+
+Current `status` is bounded, `status full` packs Scheduler details, and help
+output uses a serialised NOTICE queue.
+
+If the server still disconnects:
+
+1. confirm the current checkout/version;
+2. check whether a custom command bypasses the output helpers;
+3. inspect the number and cadence of raw IRC writes;
+4. avoid calling several long help commands concurrently during diagnosis.
+
 
 ## `mediabot.pl` has syntax errors after a patch
 
@@ -1601,30 +1692,6 @@ The callback must check the manager enabled state before side effects:
 
 ```perl
 return unless $self->plugin_enabled;
-```
-
-### The commit helper rejects a legitimate sample setting
-
-The hardened scanner should accept non-secret settings such as:
-
-```text
-MAX_TOKENS=400
-TOKEN_TTL=3600
-PASSWORD_COLUMNS=password
-```
-
-It should still reject real credentials such as:
-
-```text
-API_KEY=<real value>
-DBPASS=<real value>
-AUTH_TOKEN=<real value>
-```
-
-Run:
-
-```bash
-perl -I. t/cases/519_mb297_commit_secret_scanner_precision.t
 ```
 
 See:

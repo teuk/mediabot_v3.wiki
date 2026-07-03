@@ -1,1 +1,3 @@
-(c) TeuK 2019-2026
+---
+
+[Mediabot v3](Home) · [Installation](Installation) · [Configuration](Configuration) · [Testing](Testing) · [Troubleshooting](Troubleshooting)

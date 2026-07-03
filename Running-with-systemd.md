@@ -15,7 +15,8 @@ systemd is preferred because it provides:
 - restart-loop protection;
 - `journalctl` logs;
 - better multi-instance management;
-- no dependency on fragile PID-file polling or cron watchdog loops.
+- no dependency on fragile PID-file polling or cron watchdog loops;
+- atomic single-instance protection through the configured PID-file lock.
 
 Mediabot should run in the foreground under systemd. Do **not** use `--daemon` in the systemd unit.
 
@@ -265,6 +266,14 @@ ps -fu mediabot | grep -E 'mediabot\.pl|perl' | grep -v grep
 
 You should not run the same instance both manually and through systemd.
 
+Current builds keep an exclusive lock on `MAIN_PID_FILE` for the complete
+process lifetime. A second process using the same config/PID path is refused
+before it connects to IRC. The PID file is removed during a clean `SIGINT` or
+`SIGTERM` shutdown.
+
+Do not delete a PID file while its owner is alive. If a stale file contains a
+dead PID and no lock is held, the next legitimate process replaces it.
+
 If an old root-level script was used, stop that old process first.
 
 ---
@@ -321,11 +330,17 @@ journalctl -u mediabot@dev -n 80 --no-pager
 Then verify from IRC:
 
 ```text
-<prefix>help
 <prefix>version
 <prefix>uptime
+<prefix>help
+<prefix>commands
+<prefix>status
+<prefix>status full
 <prefix>whoami
 ```
+
+`version` must answer locally, `uptime` and `status` must agree on process age,
+and long help output must arrive gradually without `Excess Flood`.
 
 And from Partyline if enabled:
 

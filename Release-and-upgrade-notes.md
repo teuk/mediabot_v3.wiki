@@ -17,7 +17,7 @@ Examples:
 
 ```text
 3.1      stable release line
-3.2dev   current development line
+3.2dev-* current development line
 3.3      next stable target
 ```
 
@@ -70,7 +70,7 @@ Upgrade notes:
 - never overwrite a live configuration with the sample;
 - keep `APPLY_REQUIRE_SCOPE=yes`;
 - test external scripts in dry-run first;
-- use `./commit.sh --preflight-full` before deploying;
+- run the focused plugin/script tests and the complete public validation workflow before deploying;
 - verify `.plugins loaded` and `.scriptdryrun status` after restart.
 
 Documentation:
@@ -79,6 +79,33 @@ Documentation:
 - [Plugin and script bridge](Plugin-and-script-bridge)
 
 ---
+
+## 2026-07 release-hardening and fresh-install validation
+
+The current `3.2dev-*` tree includes a release-hardening pass covering:
+
+```text
+private credential redaction in normal and debug logs
+CR/LF/NUL sanitisation before logs, history and IRC output
+truthful LIVE/history logging after output guards
+local VERSION identity independent of the working directory
+startup without synchronous GitHub access
+semantic stable/development version comparison
+repeatable reconnect lifecycle
+atomic PID ownership and clean removal
+consistent process uptime across IRC and Partyline
+queued help/commands NOTICE output
+bounded status and Scheduler output
+CPAN-only DBI and DBD::MariaDB installation
+```
+
+A clean Debian 13 test completed without installing Debian Perl DBI driver
+packages. The system package manager supplied only native build dependencies,
+including `libmariadb-dev`; CPAN installed and verified the Perl modules.
+
+The project remains on the `3.2dev-*` line. `3.3` is still a future stable
+target and must not be announced until broader functionality and upgrade tests
+are complete.
 
 ## Radio integration safety notes
 
@@ -163,29 +190,38 @@ This distinction matters.
 
 ### Fresh install
 
-A fresh install should load the current reference schema:
-
-```text
-install/mediabot.sql
-```
-
-Recommended MariaDB flow:
-
-```sql
-SET NAMES utf8mb4;
-USE mediabot;
-SOURCE /home/mediabot/mediabot_v3/install/mediabot.sql;
-```
-
-Then validate:
+Use the supported wizard:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+cd /home/mediabot/mediabot_v3 || exit 1
+./configure
 ```
 
-Do **not** blindly apply every migration after a fresh install.
+It generates the complete configuration from `mediabot.sample.conf`, creates the
+fresh database and DB account, installs Perl modules through CPAN, configures
+IRC records, validates drift and performs a strict final audit.
 
-The current reference schema should already represent the intended fresh-install structure.
+The supported dependency split is:
+
+```text
+Perl modules       : CPAN
+native C libraries : operating-system package manager
+runtime DB driver  : DBD::MariaDB
+```
+
+On Debian, install `libmariadb-dev` for the native headers. Do not use
+`libdbi-perl`, `libdbd-mariadb-perl` or `libdbd-mysql-perl` as substitutes for
+the CPAN phase.
+
+Do not blindly apply every migration after a fresh install. The current
+reference schema already represents the intended fresh structure.
+
+Validate:
+
+```bash
+install/cpan_install.sh --verify-only
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+```
 
 ### Existing database upgrade
 
@@ -643,7 +679,7 @@ Do not improvise rollback during an outage.
 
 ---
 
-## 3.2-dev social and observability notes
+## 3.2dev social and observability notes
 
 Recent development builds added:
 

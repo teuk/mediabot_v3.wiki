@@ -734,13 +734,15 @@ Important regression tests for the bridge include:
 | `t/cases/514_mb291_plugin_bridge_docs_contract.t` | Keeps docs, aliases and apply semantics coherent. |
 | `t/cases/517_mb295_sample_plugin_config_contract.t` | Keeps `mediabot.sample.conf` synchronized with runtime aliases and safety defaults. |
 | `t/cases/518_mb296_action_list_false_scalar_contract.t` | Rejects malformed false scalar action lists. |
-| `t/cases/519_mb297_commit_secret_scanner_precision.t` | Keeps the staged-secret scanner strict without blocking legitimate sample settings. |
 
-Recommended pre-commit check:
+Recommended validation:
 
 ```bash
-./commit.sh --preflight-full
+perl t/test_commands.pl \
+  --filter '420_mb181|425_mb186|435_mb198|438_mb201|441_mb204|442_mb226|455_mb242|457_mb244|506_mb282|514_mb291|517_mb295|518_mb296'
 ```
+
+Run the complete public static/live workflow before release.
 
 Manual focused check:
 
@@ -756,7 +758,6 @@ perl -I. t/cases/506_mb282_end_to_end_apply_chain.t
 perl -I. t/cases/514_mb291_plugin_bridge_docs_contract.t
 perl -I. t/cases/517_mb295_sample_plugin_config_contract.t
 perl -I. t/cases/518_mb296_action_list_false_scalar_contract.t
-perl -I. t/cases/519_mb297_commit_secret_scanner_precision.t
 ```
 
 ---
@@ -855,7 +856,7 @@ When adding a new script:
 9. Use `ROUTES` rather than a broad fallback `SCRIPT`.
 10. Enable `ALLOW_IRC=yes` only on a test instance first.
 11. Check `.scriptdryrun last`.
-12. Run `./commit.sh --preflight-full` before committing.
+12. Run the focused plugin/script tests and the complete public validation workflow before publishing.
 
 ---
 

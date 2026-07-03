@@ -17,27 +17,42 @@ A change should not be considered ready until the relevant tests are green.
 
 ---
 
-## Quick validation path
+## Quick validation strategy
 
-From the project root:
+Use the smallest useful level while developing, then widen the scope at release
+milestones.
+
+### During a focused bug fix
+
+Run:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
 
-perl -c mediabot.pl
-find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
-perl -c tools/check_schema_drift.pl
-perl -c t/test_commands.pl
-perl -c t/test_live.pl
+perl -I. -c <changed-file>
+perl t/test_commands.pl --filter '<relevant test names or numbers>'
+git diff --check
 ```
 
-Then run:
+Do not run the complete suite after every one-line change when a focused test
+protects the exact contract.
+
+### Before a fresh-install or release-candidate test
+
+Run:
 
 ```bash
+perl -I. -c mediabot.pl
+find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
 perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl t/test_commands.pl --verbose
 ```
 
-Then:
+Then run the live suite in a dedicated IRC test environment.
+
+### Final helper
+
+When `t/full_test.sh` is present:
 
 ```bash
 ./t/full_test.sh -d /tmp/mediabot_tests
@@ -51,8 +66,6 @@ OK: static tests passed
 OK: live tests passed
 OK: logs written successfully
 ```
-
----
 
 ## Recent regression checklist — mb101 to mb109
 
@@ -637,7 +650,7 @@ Check that no backup files are staged:
 git status --short | grep -E '\.bak|\.old|\.orig|\.rej|~$' && echo "WARNING: cleanup needed"
 ```
 
-When using the project `commit.sh`, review untracked files carefully before accepting staging of all untracked files.
+Review tracked and untracked files carefully. Local operator tools, real configs, logs, backups, runtime caches and secret files must not be staged.
 
 ---
 
@@ -663,8 +676,14 @@ Important test files:
 | `t/cases/382_check_schema_drift_parser.t` | Verifies the SQL parser used by the schema drift checker. |
 | `t/cases/383_dispatch_integrity.t` | Verifies command dispatch integrity, important aliases, and exported handlers. |
 | `t/cases/384_schema_drift_refdata.t` | Verifies `CHANSET_LIST` reference-data drift detection. |
+| `t/cases/606_mb388_release_version_identity.t` | Protects local VERSION identity and failure fallback. |
+| `t/cases/607_mb389_local_startup_semantic_version_compare.t` | Protects network-independent startup and semantic version comparison. |
+| `t/cases/608_mb390_reconnect_pid_lifecycle.t` | Protects repeated reconnects and atomic PID ownership. |
+| `t/cases/609_mb391_core_command_release_contract.t` | Protects immediate version replies, consistent uptime and queued help output. |
+| `t/cases/610_mb393_cpan_mariadb_driver_contract.t` | Protects the CPAN-only `DBD::MariaDB` installation contract. |
+| `t/live/14_release_core_smoke.t` | Live smoke contract for version, uptime, help, commands and status. |
 
-Recommended pre-commit checks:
+Recommended release-safety checks:
 
 ```bash
 perl -I. -c Mediabot/Mediabot.pm
@@ -683,7 +702,7 @@ perl -c t/cases/384_schema_drift_refdata.t
 <!-- MB298-PLUGIN-DOCS-START -->
 ## Plugin and external-script validation
 
-Run the full plugin preflight for changes touching:
+Run focused public checks for changes touching:
 
 ```text
 Mediabot/PluginManager.pm
@@ -694,17 +713,9 @@ Mediabot/ScriptRunner.pm
 Mediabot/ScriptActionRunner.pm
 plugins/scripts/
 mediabot.sample.conf
-commit.sh
 ```
 
-Command:
-
-```bash
-cd /home/mediabot/mediabot_v3 || exit 1
-./commit.sh --preflight-full
-```
-
-Focused syntax checks:
+Syntax checks:
 
 ```bash
 perl -I. -c Mediabot/PluginManager.pm
@@ -719,49 +730,27 @@ python3 -m py_compile plugins/scripts/examples/hello_python.py
 tclsh plugins/scripts/examples/hello_tcl.tcl < /dev/null
 ```
 
-Focused regression tests:
+Focused regression group:
 
 ```bash
-perl -I. t/cases/420_mb181_multilang_script_examples.t
-perl -I. t/cases/425_mb186_script_action_runner_apply_gate.t
-perl -I. t/cases/435_mb198_scriptdryrun_multilang_apply_smoke.t
-perl -I. t/cases/438_mb201_script_runner_failure_modes.t
-perl -I. t/cases/441_mb204_precommit_repository_hygiene.t
-perl -I. t/cases/455_mb242_plugin_replace_listener_cleanup.t
-perl -I. t/cases/457_mb244_plugin_manager_unregister_cleanup.t
-perl -I. t/cases/506_mb282_end_to_end_apply_chain.t
-perl -I. t/cases/514_mb291_plugin_bridge_docs_contract.t
-perl -I. t/cases/517_mb295_sample_plugin_config_contract.t
-perl -I. t/cases/518_mb296_action_list_false_scalar_contract.t
-perl -I. t/cases/519_mb297_commit_secret_scanner_precision.t
+perl t/test_commands.pl \
+  --filter '420_mb181|425_mb186|435_mb198|438_mb201|441_mb204|442_mb226|455_mb242|457_mb244|506_mb282|514_mb291|517_mb295|518_mb296'
 ```
 
-New tests should use `Test::More`.
+For the final validation, use the complete public static/live test workflow.
 
-Do not use the old assertion callback pattern where a failed regex can disappear in list context and produce a false success.
+New tests should use `Test::More`. Do not use the old assertion callback pattern
+where a failed regex can disappear in list context and produce a false success.
 
-For a new in-process plugin, test:
+For a new in-process plugin, test explicit loading, enabled/disabled behaviour,
+listener counts, unregister cleanup and replacement without ghost listeners.
 
-- explicit loading;
-- EventBus listener count;
-- enabled/disabled behavior;
-- exact unregister cleanup;
-- replacement without ghost listeners;
-- bounded scalar diagnostics.
-
-For a new external script, test:
-
-- valid protocol input;
-- invalid/missing arguments;
-- explicit `ok`;
-- failure response;
-- valid action array;
-- malformed scalar action lists;
-- control-character rejection;
-- timeout and non-zero exit behavior when applicable.
+For an external script, test valid and invalid protocol input, explicit `ok`,
+action-array validation, control characters, timeouts and non-zero exits.
 
 See:
 
 - [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
+
 <!-- MB298-PLUGIN-DOCS-END -->

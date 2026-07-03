@@ -2,8 +2,7 @@
 
 Generated from the current Mediabot source tree.
 
-- Project version: `3.2dev-20260523_014607`
-- Generated: `2026-05-24 05:26:25`
+- Documentation target: current `3.2dev-*` development tree
 - Source: `Mediabot/Mediabot.pm`
 
 This page is a maintainer aid, not a user guide.

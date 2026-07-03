@@ -23,6 +23,15 @@ version
 uptime
 ```
 
+Core command behaviour in current builds:
+
+- `version` answers immediately from the local `VERSION` file; an asynchronous
+  repository check may add a useful follow-up;
+- `uptime` reports process lifetime, RAM and load;
+- `help` and `commands` use a serialised NOTICE queue to avoid IRC floods;
+- `status` is compact and `status full` packs Scheduler detail into bounded
+  output.
+
 Recent help topics:
 
 - `help social`

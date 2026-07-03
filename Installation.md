@@ -1,381 +1,486 @@
 # Installation
 
-This page documents the current recommended installation path for **Mediabot v3**.
+This page is the supported installation guide for the **current Mediabot v3 development tree**.
 
-It is written for the current development tree and the real validation workflow used on fresh Debian systems.
+The current public code remains on the `3.2dev-*` line. The future stable `3.3`
+release has **not** been declared yet.
 
-> If you are installing an old stable release, use the release notes for that exact release. This page follows the current Git tree.
+The reference platform is Debian 13 with MariaDB. The same principles apply to
+recent Debian-based systems, but package names may differ.
 
----
-
-## Supported baseline
-
-The current reference install target is:
-
-- Debian 13 or a recent Debian-based system;
-- local MariaDB/Mysql server;
-- Perl with a working build toolchain;
-- a dedicated Unix user, usually `mediabot`;
-- a dedicated working directory, usually `/home/mediabot/mediabot_v3`;
-- an IRC server/network reachable from the host.
-
-Some optional features require additional services or API keys:
-
-- OpenAI / Claude API keys for AI commands;
-- Chromium for JavaScript-heavy URL/title handling;
-- Icecast status endpoints for radio commands;
-- Prometheus/Grafana for metrics.
+> The supported dependency model is **CPAN-only for Perl modules**. Debian
+> packages are used for system tools and native C libraries only.
 
 ---
 
-## Installation overview
+## The short path
 
-A clean install should follow this order:
+A normal fresh installation has six stages:
 
-1. create the Unix user;
-2. install system dependencies;
-3. clone the repository;
-4. run the project `./configure` script;
-5. let `./configure` create/recreate the fresh database when asked;
-6. review the generated `mediabot.conf`;
-7. run configuration and schema checks;
-8. run syntax checks;
-9. run static tests;
-10. run live tests when possible;
-11. start the bot in foreground;
-12. register/login and validate Partyline.
+1. install the Debian bootstrap packages as `root`;
+2. create the dedicated `mediabot` Unix account;
+3. clone the repository as `mediabot`;
+4. run `./configure` as `mediabot`;
+5. validate the generated configuration, CPAN modules and database;
+6. start once in foreground, then install the systemd service.
 
-Do not skip `./configure` on a fresh install. It is part of the supported installation flow and performs project-specific setup that should not be replaced by manual copy/paste steps.
+For a standard fresh installation, do **not**:
 
-Do not skip validation either. Mediabot has many optional features, and a silent missing dependency can show up later as a runtime bug.
+- copy `mediabot.sample.conf` manually over `mediabot.conf`;
+- create the schema by hand before trying `./configure`;
+- install `libdbi-perl`, `libdbd-mariadb-perl` or `libdbd-mysql-perl`;
+- run Mediabot as `root`;
+- apply every migration after loading the current fresh schema;
+- start with systemd before the foreground test is clean.
 
 ---
 
-## 1. Create the Unix user
+## Before you start: understand the two users
 
-As root:
+The commands on this page use two different accounts.
+
+### `root`
+
+Use `root` only for:
+
+- `apt`;
+- MariaDB service management;
+- creating the Unix account;
+- installing the systemd unit;
+- enabling or starting the systemd service.
+
+### `mediabot`
+
+Use the dedicated `mediabot` account for:
+
+- cloning the repository;
+- running `./configure`;
+- editing `mediabot.conf`;
+- running tests;
+- starting the bot manually.
+
+The configuration wizard uses `sudo` for the limited phases that require root,
+such as database creation and the system-wide CPAN installation. The account
+must therefore be allowed to use `sudo` during installation.
+
+---
+
+## 1. Install the Debian bootstrap packages
+
+Run as `root`:
 
 ```bash
-adduser --disabled-password --gecos "Mediabot" mediabot
+apt update
+
+apt install -y \
+  sudo \
+  git \
+  curl \
+  wget \
+  jq \
+  unzip \
+  zip \
+  ca-certificates \
+  perl \
+  build-essential \
+  make \
+  gcc \
+  pkg-config \
+  mariadb-server \
+  mariadb-client \
+  libmariadb-dev \
+  libssl-dev \
+  zlib1g-dev
+
+systemctl enable --now mariadb
 ```
 
-Then become the bot user:
+### Why `libmariadb-dev` is required
+
+Mediabot uses the Perl driver:
+
+```text
+DBD::MariaDB
+```
+
+`./configure` installs that Perl module through CPAN. CPAN must compile it, so
+it needs the MariaDB Connector/C headers and `mariadb_config` supplied by:
+
+```text
+libmariadb-dev
+```
+
+This package is a **native build dependency**, not a Debian-packaged Perl
+module.
+
+### Packages that must not be installed for the CPAN-only test
+
+Do not install these packages for the supported fresh path:
+
+```text
+libdbi-perl
+libdbd-mariadb-perl
+libdbd-mysql-perl
+```
+
+They would hide a broken CPAN dependency flow by pre-installing the Perl DBI
+stack from Debian.
+
+`cpanminus` is not required. The installer uses the standard `cpan` client
+shipped with Perl.
+
+Optional check before the fresh install:
+
+```bash
+dpkg-query -W \
+  libdbi-perl \
+  libdbd-mariadb-perl \
+  libdbd-mysql-perl 2>&1 \
+  || true
+```
+
+For a clean CPAN-only test, these packages should be reported as not installed.
+
+### Optional packages
+
+Install only the optional tools you need:
+
+```bash
+apt install -y \
+  screen \
+  tmux \
+  htop \
+  lsof \
+  net-tools \
+  iproute2 \
+  dnsutils \
+  rsync \
+  chromium
+```
+
+`chromium` is recommended when JavaScript-heavy URL/title fallbacks are wanted,
+but it is not required for the core IRC bot.
+
+---
+
+## 2. Create the dedicated Unix user
+
+Run as `root`:
+
+```bash
+adduser mediabot
+usermod -aG sudo mediabot
+```
+
+Then open a **new login session** so the group change is active:
 
 ```bash
 su - mediabot
 ```
 
-All project commands below assume you are running as `mediabot`, unless explicitly stated otherwise.
-
----
-
-## 2. Install system dependencies
-
-As root:
+Verify:
 
 ```bash
-apt update
-apt install -y \
-  git \
-  perl \
-  cpanminus \
-  make \
-  gcc \
-  g++ \
-  pkg-config \
-  curl \
-  wget \
-  tar \
-  unzip \
-  mariadb-server \
-  mariadb-client \
-  libdbi-perl \
-  libdbd-mariadb-perl \
-  libdbd-mysql-perl \
-  libssl-dev \
-  zlib1g-dev \
-  chromium \
-  sudo
+whoami
+pwd
+groups
 ```
 
-Notes:
+Expected basics:
 
-- `libdbd-mariadb-perl` is preferred on modern Debian/MariaDB installs.
-- `libdbd-mysql-perl` is still useful for compatibility with some DBI driver paths.
-- `chromium` is recommended for modern URL title extraction fallback paths.
-- Some Perl modules may still need build tools.
+```text
+mediabot
+/home/mediabot
+```
+
+The `groups` output must include `sudo` while running the installation wizard.
+After installation, an administrator may remove that group membership if local
+operations no longer require it.
+
+Mediabot itself must never run as `root`.
 
 ---
 
 ## 3. Clone the repository
 
-As `mediabot`:
+Run as `mediabot`:
 
 ```bash
 cd /home/mediabot || exit 1
+
 git clone https://github.com/teuk/mediabot_v3.git
+
 cd /home/mediabot/mediabot_v3 || exit 1
-```
-
-Check the version:
-
-```bash
 cat VERSION
 ```
 
----
-
-## 4. Run the project configure script
-
-From the project root, run:
-
-```bash
-cd /home/mediabot/mediabot_v3 || exit 1
-
-./configure
-```
-
-`./configure` is the supported fresh-install entry point. It should guide the creation of:
-
-- `mediabot.conf`;
-- database connection settings;
-- required install-time choices;
-- the initial database/schema setup.
-
-Do not replace it with a manual `cp mediabot.sample.conf mediabot.conf` workflow for a normal fresh install.
-
-### About the database creation prompt
-
-During a fresh install, `./configure` may detect that the target database already exists and ask whether it should recreate it.
-
-On a **brand new installation**, this is expected if you already created an empty database or if a previous failed attempt left one behind.
-
-For a clean fresh install, answer **yes** when `./configure` asks to recreate the new Mediabot database.
-
-That lets the installer load the schema cleanly.
-
-Important:
-
-- answer **yes** only for a new/empty install database;
-- never answer yes on a production or historical database unless you deliberately want to destroy and recreate it;
-- always confirm the database name before accepting recreation.
-
-### After configure
-
-Review the generated config:
-
-```bash
-vi mediabot.conf
-chmod 600 mediabot.conf
-```
-
-At minimum, review:
-
-- `[main]`
-- `[mysql]`
-- `[connection]`
-- `[undernet]` or `[libera]` depending on the target network
-- `[metrics]`
-- `[antiflood]`
-- `[openai]` and `[anthropic]` if AI features are wanted
-- `[chromium]`
-- `[radio]` if radio commands are wanted
-
-Important:
-
-- do not commit `mediabot.conf`;
-- never put real secrets in `mediabot.sample.conf`;
-- keep `PARTYLINE_STATUS_JSON` unique for each running bot instance;
-- keep `METRICS_PORT` unique if multiple bots run on the same host;
-- use `CHARSET_MODE=utf8mb4` for fresh installs unless you have a specific legacy reason not to.
-
-See also:
-
-- [Configuration](Configuration)
-
----
-
-## 5. Database creation and schema loading
-
-For a normal fresh install, let `./configure` handle database/schema creation.
-
-The reference schema is:
+The current development tree uses a version such as:
 
 ```text
-install/mediabot.sql
+3.2dev-YYYYMMDD_HHMMSS
 ```
 
-If `./configure` asks whether to recreate the database during a brand new install, answer yes.
-
-### Manual database loading is fallback only
-
-Use manual loading only when debugging installer behavior or performing a controlled recovery.
-
-The recommended manual MariaDB flow is:
-
-```bash
-mysql --default-character-set=utf8mb4 -u root -p
-```
-
-Inside the MariaDB shell:
-
-```sql
-CREATE DATABASE mediabot CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-CREATE USER 'mediabot'@'localhost' IDENTIFIED BY 'CHANGE_ME_STRONG_PASSWORD';
-GRANT ALL PRIVILEGES ON mediabot.* TO 'mediabot'@'localhost';
-FLUSH PRIVILEGES;
-
-SET NAMES utf8mb4;
-USE mediabot;
-SOURCE /home/mediabot/mediabot_v3/install/mediabot.sql;
-```
-
-Then quit:
-
-```sql
-QUIT;
-```
-
-Update `mediabot.conf` accordingly if you created the database manually:
-
-```ini
-[mysql]
-MAIN_PROG_DDBNAME=mediabot
-MAIN_PROG_DBUSER=mediabot
-MAIN_PROG_DBPASS=CHANGE_ME_STRONG_PASSWORD
-MAIN_PROG_DBHOST=localhost
-MAIN_PROG_DBPORT=3306
-CHARSET_MODE=utf8mb4
-```
-
-### Why use `SOURCE` instead of shell redirection?
-
-When manual loading is required, prefer the interactive `SOURCE` method because it makes the charset/session state visible and avoids ambiguity around shell stdin, terminal charset, and redirection behavior.
+When a stable release is published, use the release archive and the
+instructions attached to that release instead of assuming the Git development
+tree is identical.
 
 ---
 
-## 6. Fresh install versus migrations
+## 4. Run the supported configuration wizard
 
-For a **fresh install**, the supported flow is:
-
-```bash
-./configure
-```
-
-and, when prompted for a new install database, let it recreate/load the database cleanly.
-
-Do **not** blindly apply every migration after a fresh install. The reference schema should already represent the current fresh-install state.
-
-For an **existing database upgrade**, read:
-
-- [Release and upgrade notes](Release-and-upgrade-notes)
-
-and apply only the migrations needed for that existing database.
-
-After any install or upgrade, run the schema checker.
-
----
-
-## 7. Validate database schema
-
-From the project directory:
+Run as `mediabot` from the project root:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
 
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+./configure
 ```
 
-For a non-default config path:
+This is the supported entry point for a fresh installation.
+
+Do not replace it with:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=/path/to/mediabot.conf --strict
+cp mediabot.sample.conf mediabot.conf
 ```
 
-If the checker reports missing columns or tables, fix the schema before starting the bot.
+### What `./configure` does on a fresh installation
 
-Common DBI driver notes:
+The wizard:
 
-- `DBD::MariaDB` may reject `port=3306` when `host=localhost`.
-- `DBD::mysql` and `DBD::MariaDB` do not expose identical connection attributes.
-- The checker has been hardened for MariaDB/MySQL driver differences, but installed Perl packages still matter.
+1. checks the required programs before touching the database;
+2. generates a complete `mediabot.conf` from `mediabot.sample.conf`;
+3. applies safe dynamic paths for the log, PID and Partyline status files;
+4. keeps `PARTYLINE_EVAL_ENABLED=0`;
+5. audits configuration coverage and duplicate keys;
+6. creates the MariaDB database and the application database account;
+7. updates `[mysql]` atomically without appending duplicate sections;
+8. installs all required Perl modules through CPAN;
+9. verifies the modules again as the non-root `mediabot` user;
+10. configures the IRC network, server and initial console channel;
+11. runs the database drift/reference-data checks;
+12. performs a strict final configuration audit.
+
+The current sample contains all active safe defaults. A successful audit should
+show no missing defaults, no duplicate keys and no safety warnings.
+
+### Important prompt guidance
+
+For a **brand-new** database created only for this installation, it is safe to
+accept recreation when the wizard detects an empty database left by an earlier
+failed attempt.
+
+Never accept database recreation for an existing production or historical
+database unless destruction is explicitly intended and a verified backup is
+available.
+
+Before answering, always confirm the displayed database name.
+
+### CPAN logs
+
+The dependency phase writes:
+
+```text
+install/cpan_install.log
+install/cpan_install_details.log
+```
+
+If a module fails, inspect the detailed log instead of replacing CPAN modules
+with Debian Perl packages.
+
+### No manual resume should be necessary
+
+A successful fresh workflow must run from the beginning to the final audit
+without manually installing `DBI`, `DBD::MariaDB` or `IO::Async` between steps.
 
 ---
 
-## 8. Syntax checks
+## 5. Review the generated configuration
+
+After `./configure` completes:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+stat -c '%a %U:%G %n' mediabot.conf
+vi mediabot.conf
+```
+
+Expected permissions:
+
+```text
+600 mediabot:mediabot mediabot.conf
+```
+
+Review at least:
+
+```text
+[main]
+[mysql]
+[connection]
+[undernet] or [libera]
+[metrics]
+[antiflood]
+[openai]
+[anthropic]
+[chromium]
+[radio]
+[hailo]
+```
+
+Important rules:
+
+- never commit `mediabot.conf`;
+- never put real secrets in `mediabot.sample.conf`;
+- keep `PARTYLINE_EVAL_ENABLED=0`;
+- use a unique `PARTYLINE_STATUS_JSON` per instance;
+- use a unique `METRICS_PORT` per metrics-enabled instance on the same host;
+- use `CHARSET_MODE=utf8mb4` for a fresh database unless a specific legacy
+  database requires another mode;
+- leave optional integrations disabled or without API keys until deliberately
+  configured.
+
+Read [Configuration](Configuration) for the complete model.
+
+---
+
+## 6. Verify the CPAN-only Perl installation
+
+Run as `mediabot`:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl -MDBI -MDBD::MariaDB \
+  -e 'print "DBI $DBI::VERSION / DBD::MariaDB $DBD::MariaDB::VERSION\\n"'
+
+install/cpan_install.sh --verify-only
+```
+
+The first command must print both versions. The second must verify the complete
+module set as the runtime user.
+
+The installer intentionally verifies modules twice:
+
+```text
+root      : confirms the CPAN installation completed
+mediabot  : confirms the runtime account can read and load every module
+```
+
+This catches permission problems that a root-only check cannot detect.
+
+---
+
+## 7. Validate the configuration
+
+Read-only audit:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl install/configure_config.pl \
+  --sample mediabot.sample.conf \
+  --config mediabot.conf \
+  --mode audit \
+  --strict
+```
+
+The configuration engine parses the file as data. Never `source` or `eval`
+`mediabot.conf` as shell code.
+
+Useful maintenance modes for later use:
+
+```bash
+./configure --config mediabot.conf --sync-only
+./configure --config mediabot.conf --drift-only
+```
+
+`--sync-only` creates a backup, preserves current/custom values, adds missing
+sample defaults and normalises duplicate active keys without touching the
+database.
+
+`--drift-only` runs the existing-database drift workflow. Generated SQL is
+never applied automatically.
+
+---
+
+## 8. Validate the database schema
 
 Run:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
 
-perl -c mediabot.pl
+perl tools/check_schema_drift.pl \
+  --conf=mediabot.conf \
+  --strict
+```
+
+A current fresh database should pass without manually applying historical
+migrations.
+
+Do not blindly execute every file under `install/migrations/` after a fresh
+install. Migrations are for older existing databases; the current
+`install/mediabot.sql` already represents the intended fresh schema.
+
+---
+
+## 9. Run syntax and focused tests
+
+Start with syntax checks:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+perl -I. -c mediabot.pl
 find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
 perl -c tools/check_schema_drift.pl
 perl -c t/test_commands.pl
 perl -c t/test_live.pl
 ```
 
-All files should report `syntax OK`.
-
----
-
-## 9. Static tests
-
-Run the full static suite:
+Then run the focused installation/configuration group:
 
 ```bash
-cd /home/mediabot/mediabot_v3 || exit 1
+perl t/test_commands.pl \
+  --filter '597_mb378|598_mb378|599_mb380|600_mb381|610_mb393'
+```
 
+For a release candidate or a final deployment validation, run the complete
+static suite:
+
+```bash
 perl t/test_commands.pl --verbose
 ```
 
-Targeted tests are useful during development:
+Live tests require a dedicated IRC test environment. Example:
 
 ```bash
-perl t/test_commands.pl --filter '345|346|377|378|379|380|381' --verbose
+perl t/test_live.pl \
+  --server localhost \
+  --channel '#testchan' \
+  --verbose
 ```
 
-Static tests check source-level invariants, command dispatch, help table consistency, security redaction, SQL guards, and recent regression fixes.
-
----
-
-## 10. Live tests
-
-Live tests require a reachable IRC server and a test database flow.
-
-Typical local run:
+To run one live case:
 
 ```bash
-cd /home/mediabot/mediabot_v3 || exit 1
-
-perl t/test_live.pl --server localhost --channel '#testchan' --verbose
+perl t/test_live.pl \
+  --server localhost \
+  --channel '#testchan' \
+  --from 14 \
+  --to 14 \
+  --verbose
 ```
 
-Target a specific live test:
+When `t/full_test.sh` is present, it can save static and live logs in one
+location:
 
 ```bash
-perl t/test_live.pl --server localhost --channel '#testchan' --from 13 --to 13 --verbose
-```
-
-See:
-
-- [Testing](Testing)
-
----
-
-## 11. Full test helper
-
-If `t/full_test.sh` is present, use it to write logs to a stable directory:
-
-```bash
-cd /home/mediabot/mediabot_v3 || exit 1
-
 ./t/full_test.sh -d /home/backupwws/mediabot_tests
 ```
 
-Expected final output:
+Expected final verdict:
 
 ```text
 ===== Final verdict =====
@@ -384,103 +489,13 @@ OK: live tests passed
 OK: logs written successfully
 ```
 
----
-
-#---
-
-## Optional: enable radio / Icecast / Liquidsoap
-
-The radio features are optional. They require a configured Icecast/Liquidsoap stack and, for remote downloads, a working `yt-dlp`.
-
-At minimum, review the `[radio]` section in `mediabot.conf`:
-
-```ini
-RADIO_DOWNLOAD_ENABLED=0
-RADIO_ICECAST_STATUS_BASE_URL=http://127.0.0.1:8000
-RADIO_ICECAST_PUBLIC_BASE_URL=http://example.com:8000
-RADIO_ICECAST_PRIMARY_MOUNT=/radio.mp3
-LIQUIDSOAP_TELNET_HOST=127.0.0.1
-LIQUIDSOAP_TELNET_PORT=1235
-LIQUIDSOAP_QUEUE_ID=mediabot_queue
-```
-
-For production/public instances, keep downloads disabled until the policy is deliberate:
-
-```ini
-RADIO_DOWNLOAD_ENABLED=0
-```
-
-For a dev instance that is allowed to populate the cache:
-
-```ini
-RADIO_DOWNLOAD_ENABLED=1
-YTDLP_PATH=/usr/local/bin/yt-dlp
-YTDLP_TIMEOUT=180
-YTDLP_COOKIES_FILE=/home/mediabot/.config/yt-dlp/youtube.cookies.txt
-YTDLP_REMOTE_COMPONENTS=ejs:github
-```
-
-The cookies file must stay outside Git and public snapshots.
-
-After configuration, validate from IRC:
-
-```text
-m radiocheck
-m radiocache
-m radioqueue
-m song
-m listeners
-```
-
-See:
-
-- [Radio integration](Radio)
+See [Testing](Testing) for prerequisites and log interpretation.
 
 ---
 
-## Optional: enable Prometheus/Grafana monitoring
+## 10. Start once in foreground
 
-Prometheus/Grafana support is optional and enabled per Mediabot instance.
-
-In the instance configuration file, enable metrics:
-
-```ini
-[metrics]
-METRICS_ENABLED=1
-METRICS_BIND=127.0.0.1
-METRICS_PORT=9108
-```
-
-When several Mediabot instances run on the same host, use a different metrics port for each metrics-enabled instance.
-
-Validate the endpoint:
-
-```bash
-curl -s http://127.0.0.1:9108/metrics | grep '^mediabot_'
-```
-
-Then configure Prometheus to scrape the endpoint and import the hourly dashboard from:
-
-```text
-contrib/grafana/grafana_mediabot_community_hourly_v3.json
-```
-
-See:
-
-- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
-
-
-## 12. Start in foreground
-
-Start in foreground first, using your actual configuration file:
-
-```bash
-cd /home/mediabot/mediabot_v3 || exit 1
-
-./mediabot.pl --conf=your_config_file.conf
-```
-
-For a default single-instance setup, this is usually:
+Run as `mediabot`:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
@@ -488,92 +503,82 @@ cd /home/mediabot/mediabot_v3 || exit 1
 ./mediabot.pl --conf=mediabot.conf
 ```
 
-For another instance, use that instance's own directory and configuration file, for example:
-
-```bash
-cd /home/mediabot/mediabot3 || exit 1
-
-./mediabot.pl --conf=mbundernet.conf
-```
-
-The old `./start` helper has been moved to `tools/legacy/` and should no longer be used as the primary startup method.
-
-Do not daemonize until foreground startup is clean.
+Do not use systemd or `--daemon` for the first launch.
 
 Watch for:
 
-- Perl warnings;
-- DB connection errors;
+- a correct local version, not `Undefined`;
+- successful configuration and database loading;
 - missing Perl modules;
-- IRC connection failures;
-- charset warnings;
-- `Wide character in syswrite`;
-- missing config keys;
-- failed NickServ/CService auth.
+- database connection errors;
+- IRC connection and JOIN errors;
+- charset or `Wide character in syswrite` warnings;
+- unexpected reconnect loops;
+- duplicate-instance/PID lock errors.
+
+The startup version is read locally. Starting the bot must not depend on DNS or
+GitHub availability.
 
 ---
 
-## 13. First IRC validation
+## 11. Perform the first IRC smoke test
 
-From IRC, test basic behavior:
-
-```text
-<prefix>help
-<prefix>version
-<prefix>uptime
-```
-
-The prefix is `MAIN_PROG_CMD_CHAR` from `[main]`.
-
-Examples:
-
-```text
-!help
-.help
-m help
-```
-
-depending on the instance.
-
----
-
-## 14. Register and login
-
-When the bot has joined the IRC server, the first registration/login steps must be done in private message to the bot.
-
-Example with a bot nick named `mediabot`:
+After the bot joins the test channel, register and log in by private message.
+For a bot named `mediabot`:
 
 ```text
 /msg mediabot register <user> <password>
 /msg mediabot login <user> <password>
 ```
 
-Then verify the authenticated identity with the normal command prefix:
+Private credentials must appear in logs only as redacted metadata, for example:
+
+```text
+[private payload redacted bytes=24]
+```
+
+Then use the configured command prefix:
 
 ```text
 <prefix>whoami
+<prefix>version
+<prefix>uptime
+<prefix>help
+<prefix>commands
+<prefix>status
+<prefix>status full
 ```
 
-Example:
+Examples for an instance using `m`:
 
 ```text
 m whoami
+m version
+m uptime
+m help
+m commands
+m status
+m status full
 ```
 
-or, depending on the instance prefix:
+Expected release-safety behaviour:
 
-```text
-!whoami
-.whoami
-```
+- `version` answers immediately with the local `VERSION` value;
+- `uptime` reports the process lifetime;
+- `help` and `commands` are queued instead of sent as a NOTICE burst;
+- normal `status` is compact and bounded;
+- `status full` packs Scheduler details into a small number of lines;
+- no command causes `Excess Flood`;
+- no output contains `Undefined`.
 
-Then verify privileged commands according to your level.
+Stop the foreground process with `Ctrl+C`. A clean shutdown should handle
+`SIGINT` without leaving a stale PID file.
 
 ---
 
-## 15. Partyline validation
+## 12. Validate Partyline
 
-Make sure `[main]` contains:
+The fresh config should keep:
 
 ```ini
 PARTYLINE_PORT=23456
@@ -587,27 +592,77 @@ Connect locally:
 telnet 127.0.0.1 23456
 ```
 
-Useful commands:
+Useful checks:
 
 ```text
 .help
 .stat
+.uptime
 .console 3
 .floodstatus
 .netsplit
 ```
 
-Keep `PARTYLINE_EVAL_ENABLED=0` unless you fully understand and accept the risk.
+Keep Partyline eval disabled unless the instance is fully trusted and the risk
+is explicitly accepted.
 
-See:
-
-- [Partyline](Partyline)
+See [Partyline](Partyline).
 
 ---
 
-## 16. Optional metrics validation
+## 13. Optional: radio / Icecast / Liquidsoap
 
-If metrics are enabled:
+Radio is optional. It requires a configured Icecast/Liquidsoap stack and, for
+remote downloads, a working `yt-dlp` installation.
+
+Review `[radio]` in `mediabot.conf`:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=0
+RADIO_ICECAST_STATUS_BASE_URL=http://127.0.0.1:8000
+RADIO_ICECAST_PUBLIC_BASE_URL=http://example.com:8000
+RADIO_ICECAST_PRIMARY_MOUNT=/radio.mp3
+LIQUIDSOAP_TELNET_HOST=127.0.0.1
+LIQUIDSOAP_TELNET_PORT=1235
+LIQUIDSOAP_QUEUE_ID=mediabot_queue
+```
+
+For production/public instances, keep downloads disabled until the policy is
+deliberate:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=0
+```
+
+A development instance may enable downloads:
+
+```ini
+RADIO_DOWNLOAD_ENABLED=1
+YTDLP_PATH=/usr/local/bin/yt-dlp
+YTDLP_TIMEOUT=180
+YTDLP_COOKIES_FILE=/home/mediabot/.config/yt-dlp/youtube.cookies.txt
+YTDLP_REMOTE_COMPONENTS=ejs:github
+```
+
+The cookies file must remain outside Git and public snapshots.
+
+Validate from IRC:
+
+```text
+m radiocheck
+m radiocache
+m radioqueue
+m song
+m listeners
+```
+
+See [Radio integration](Radio).
+
+---
+
+## 14. Optional: Prometheus and Grafana
+
+Enable metrics per instance:
 
 ```ini
 [metrics]
@@ -616,155 +671,259 @@ METRICS_BIND=127.0.0.1
 METRICS_PORT=9108
 ```
 
+Use a different port for every metrics-enabled instance on the same host.
+
 Validate:
 
 ```bash
-curl -s http://127.0.0.1:9108/metrics | head
+curl -s http://127.0.0.1:9108/metrics | grep '^mediabot_'
 ```
 
-If multiple bots run on the same host, each one needs a unique metrics port.
+The recommended dashboard is:
+
+```text
+contrib/grafana/grafana_mediabot_community_hourly_v3.json
+```
+
+See [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana).
 
 ---
 
-## 17. Running with systemd
+## 15. Run with systemd
 
-Once foreground startup and tests are clean, the recommended runtime supervisor is **systemd**.
+Install systemd only after the foreground test is clean.
 
-The old root-level scripts such as `start`, `stop`, and `daemon` are legacy helpers. They may be kept under `tools/legacy/`, but they are not the preferred production runtime method.
+Mediabot must run in foreground under systemd. Do not use `--daemon` in the
+service.
 
-Mediabot should run in the foreground under systemd. Do **not** use `--daemon` in the systemd service.
+The recommended template is documented in [Running with systemd](Running-with-systemd).
 
-### Single-instance model
-
-Most installations have one instance:
-
-```text
-/home/mediabot/mediabot_v3
-/home/mediabot/mediabot_v3/mediabot.conf
-```
-
-Example environment file:
-
-```text
-/etc/default/mediabot-dev
-```
+Typical commands:
 
 ```bash
-BOT_DIR=/home/mediabot/mediabot_v3
-BOT_BIN=/home/mediabot/mediabot_v3/mediabot.pl
-BOT_CONF=/home/mediabot/mediabot_v3/mediabot.conf
-```
-
-Start it with:
-
-```bash
-systemctl start mediabot@dev
+systemctl daemon-reload
+systemctl enable --now mediabot@dev
 systemctl status mediabot@dev --no-pager
-journalctl -u mediabot@dev -f
+journalctl -u mediabot@dev -n 100 --no-pager
 ```
 
-### Multi-instance model
+The runtime now keeps an atomic process lock for the configured PID file. A
+second launch of the same instance must be refused before it connects to IRC.
+The PID file is removed during a clean shutdown.
 
-Each instance can keep its own project directory and its own config file at the root of that directory.
-
-Example:
-
-```text
-/home/mediabot/mediabot_v3  -> dev instance,      mediabot.conf
-/home/mediabot/mediabot3    -> Undernet instance, mbundernet.conf
-```
-
-Matching environment files:
-
-```text
-/etc/default/mediabot-dev
-/etc/default/mediabot-undernet
-```
-
-Example Undernet-style instance:
-
-```bash
-BOT_DIR=/home/mediabot/mediabot3
-BOT_BIN=/home/mediabot/mediabot3/mediabot.pl
-BOT_CONF=/home/mediabot/mediabot3/mbundernet.conf
-```
-
-Start both instances:
-
-```bash
-systemctl start mediabot@dev
-systemctl start mediabot@undernet
-```
-
-### Temporary pause
-
-During maintenance, stop an instance and schedule a delayed restart:
-
-```bash
-systemctl stop mediabot@dev
-
-systemd-run \
-  --unit=mediabot-resume-dev \
-  --on-active=10m \
-  /bin/systemctl start mediabot@dev
-```
-
-If the repository includes `tools/dev/mbctl`, the same operation can be done with:
-
-```bash
-tools/dev/mbctl dev pause 10m
-```
-
-See:
-
-- [Running with systemd](Running-with-systemd)
+Never run the same instance manually and through systemd at the same time.
 
 ---
 
-## 18. Existing production instances
+## 16. Existing installation or upgrade
 
-Do not overwrite a production `mediabot.conf` with the sample.
+Do not overwrite a live `mediabot.conf` with the sample.
 
-Instead:
+Start with a database backup, a code-tree backup and a copy of the current
+configuration.
 
-1. compare it with `mediabot.sample.conf`;
-2. add missing runtime keys carefully;
-3. preserve instance-specific values:
-   - DB name/user/password;
-   - IRC network/nick/server password;
-   - charset mode;
-   - log/PID paths;
-   - retention settings;
-   - Partyline port/status path;
-   - metrics bind/port;
-   - radio settings;
-   - API keys.
+Then run:
 
-Historical Undernet databases may require special care around `CHARSET_MODE` and retention settings.
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+./configure --config mediabot.conf
+```
+
+For configuration synchronisation only:
+
+```bash
+./configure --config mediabot.conf --sync-only
+```
+
+For drift analysis only:
+
+```bash
+./configure --config mediabot.conf --drift-only
+```
+
+The existing-install workflow:
+
+- creates a timestamped configuration backup;
+- preserves current values, secrets, custom keys and custom sections;
+- adds missing active defaults from the sample;
+- normalises duplicate active keys and sections;
+- does not recreate the existing database by default;
+- never applies generated migration SQL automatically.
+
+Preserve instance-specific values, including:
+
+```text
+database name/user/password
+IRC network/nick/server password
+charset mode
+log and PID paths
+retention settings
+Partyline port/status path
+metrics bind/port
+radio paths and policy
+API keys
+```
+
+Historical databases may require special care around charset and retention.
+Read [Release and upgrade notes](Release-and-upgrade-notes) before applying any
+migration.
 
 ---
 
-## 19. Common install problems
+## 17. Manual database loading: recovery only
 
-### Missing DBI driver
+A normal fresh installation should let `./configure` create and load the
+database.
 
-Example:
+Use manual loading only while debugging installer behaviour or performing a
+controlled recovery.
 
-```text
-Can't locate DBD/mysql.pm
-```
-
-Install the driver package:
+Open MariaDB as an administrator:
 
 ```bash
-apt install -y libdbd-mariadb-perl libdbd-mysql-perl
+mysql --default-character-set=utf8mb4 -u root -p
 ```
+
+Inside MariaDB:
+
+```sql
+CREATE DATABASE mediabot CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'mediabot'@'localhost' IDENTIFIED BY 'CHANGE_ME_STRONG_PASSWORD';
+GRANT ALL PRIVILEGES ON mediabot.* TO 'mediabot'@'localhost';
+FLUSH PRIVILEGES;
+
+SET NAMES utf8mb4;
+USE mediabot;
+SOURCE /home/mediabot/mediabot_v3/install/mediabot.sql;
+QUIT;
+```
+
+Update the local configuration atomically through the supported wizard where
+possible. If manual editing is unavoidable:
+
+```ini
+[mysql]
+MAIN_PROG_DDBNAME=mediabot
+MAIN_PROG_DBUSER=mediabot
+MAIN_PROG_DBPASS=CHANGE_ME_STRONG_PASSWORD
+MAIN_PROG_DBHOST=localhost
+MAIN_PROG_DBPORT=3306
+CHARSET_MODE=utf8mb4
+```
+
+The interactive `SOURCE` command keeps the active database and charset visible
+and avoids ambiguity around shell redirection.
+
+---
+
+## 18. Common installation problems
+
+### `DBD::MariaDB` is missing
+
+Symptom:
+
+```text
+Can't locate DBD/MariaDB.pm in @INC
+```
+
+Check the native build dependency:
+
+```bash
+command -v mariadb_config || command -v mysql_config
+```
+
+On Debian, install the native headers if missing:
+
+```bash
+apt install -y libmariadb-dev
+```
+
+Then rerun the supported CPAN phase from the repository:
+
+```bash
+cd /home/mediabot/mediabot_v3/install || exit 1
+sudo ./cpan_install.sh
+```
+
+Inspect details if it fails:
+
+```bash
+tail -n 160 cpan_install_details.log
+```
+
+Do not solve this by installing Debian Perl DBI packages.
+
+### CPAN modules are readable by root but not by `mediabot`
+
+Symptom:
+
+```text
+Can't locate strict.pm: Permission denied
+```
+
+The current installer uses `umask 022` for CPAN and verifies all modules again
+as the runtime user.
+
+Run:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+install/cpan_install.sh --verify-only
+```
+
+Do not recursively `chmod` all of `/usr/local` without first identifying the
+actual path and cause.
 
 ### MariaDB localhost/port error
 
-Some drivers do not accept `port=3306` with `host=localhost`.
+Some MariaDB connection modes use the local socket when the host is
+`localhost`. The current tools handle this distinction.
 
-If this appears in tooling, use the hardened current tools and check your driver packages.
+Keep the normal fresh values:
+
+```ini
+MAIN_PROG_DBHOST=localhost
+MAIN_PROG_DBPORT=3306
+```
+
+Use the current scripts rather than switching the runtime back to
+`DBD::mysql`.
+
+### Fresh database and migrations were both loaded
+
+Recreate the fresh database through `./configure` and do not apply historical
+migrations afterwards. The current reference schema already contains the fresh
+structure.
+
+### `Mediabot version: Undefined`
+
+Current builds resolve `VERSION` from the source tree and preserve the local
+identity when the remote check fails.
+
+Verify:
+
+```bash
+cat VERSION
+pwd
+```
+
+Then confirm `m version` and `m status` display the same local value.
+
+### Second instance is refused
+
+This is expected when the configured PID file is already locked by a live
+process.
+
+Check:
+
+```bash
+ps -fu mediabot | grep '[m]ediabot.pl'
+systemctl status mediabot@dev --no-pager
+```
+
+Do not delete the PID file while the owning process is alive.
 
 ### Charset issues
 
@@ -774,19 +933,52 @@ Fresh installs should use:
 CHARSET_MODE=utf8mb4
 ```
 
-Legacy instances may need `latin1` or `off`.
+Legacy instances may require `latin1` or `off` until a controlled conversion is
+performed.
 
-### Wide character in syswrite
+### `Wide character in syswrite`
 
-This was fixed for Partyline console output, but if it appears again, check:
+Current output helpers encode at transport boundaries and sanitise CR, LF and
+NUL before logs/history/wire output.
 
-- Partyline console hooks;
-- raw socket writes;
-- Unicode text sent without encoding at the transport boundary.
+If the warning returns, identify the direct raw socket write that bypassed the
+helpers.
 
-### Unknown channel for mixed-case channel
+### Unknown channel for mixed-case or non-`#` channels
 
-Mixed-case channel handling has been fixed for `chanset`, but if a similar issue appears elsewhere, compare exact-case and lowercase channel cache access.
+Current context routing recognises standard IRC channel prefixes:
+
+```text
+# & ! +
+```
+
+If a command still fails, compare the exact channel cache key and the
+case-normalised lookup.
+
+---
+
+## Final fresh-install checklist
+
+Before calling the installation successful, confirm all of the following:
+
+```text
+[ ] MariaDB is active
+[ ] mediabot runs as a dedicated non-root user
+[ ] VERSION shows 3.2dev-* for the current development tree
+[ ] mediabot.conf exists, belongs to mediabot and is mode 0600
+[ ] strict configuration audit passes
+[ ] DBI and DBD::MariaDB load from Perl
+[ ] install/cpan_install.sh --verify-only passes as mediabot
+[ ] schema drift strict check passes
+[ ] syntax checks pass
+[ ] foreground startup connects and joins
+[ ] private register/login payloads are redacted in logs
+[ ] version/uptime/help/commands/status/status full work
+[ ] no Excess Flood or Undefined output occurs
+[ ] Ctrl+C performs a clean shutdown
+[ ] systemd starts only after the foreground test
+[ ] a duplicate process is refused by the PID lock
+```
 
 ---
 
@@ -795,6 +987,7 @@ Mixed-case channel handling has been fixed for `chanset`, but if a similar issue
 - [Configuration](Configuration)
 - [Database model](Database-model)
 - [Testing](Testing)
+- [Running with systemd](Running-with-systemd)
 - [Partyline](Partyline)
 - [Troubleshooting](Troubleshooting)
 - [Release and upgrade notes](Release-and-upgrade-notes)

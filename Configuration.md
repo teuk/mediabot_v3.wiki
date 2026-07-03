@@ -2,9 +2,9 @@
 
 This page documents the current Mediabot configuration model based on `mediabot.sample.conf`.
 
-- Project version: `3.2dev-20260523_014607`
-- Generated: `2026-05-24 05:39:47`
-- Source: `mediabot.sample.conf`
+- Documentation target: current `3.2dev-*` development tree
+- Source of truth: `mediabot.sample.conf`
+- Active sample keys in this snapshot: `119`
 
 ## Important rules
 
@@ -16,37 +16,80 @@ This page documents the current Mediabot configuration model based on `mediabot.
 
 ## Fresh install versus existing instance
 
-For a fresh install, use the project installer:
+`mediabot.sample.conf` is the single configuration source of truth.
+
+### Fresh installation
+
+Run:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
 ./configure
 ```
 
-`./configure` is the supported entry point. It creates a minimal `mediabot.conf` and handles the initial database setup.
+The wizard generates a **complete** `mediabot.conf` containing every active safe
+default from the sample. It also applies dynamic paths, creates the fresh
+database and application DB account, installs Perl modules through CPAN,
+configures IRC records, validates database drift and performs a strict final
+audit.
 
-`mediabot.sample.conf` is **not** the primary fresh-install starting point anymore. Use it as a reference to add optional or newer settings that `./configure` does not yet generate.
+It does not generate a minimal file that must later be completed by hand.
 
-This is especially important because the current installer may still create a minimal config while the sample documents many newer runtime keys.
+Deployment-specific or dangerous options remain commented or disabled. In
+particular:
 
-Recommended fresh-install flow:
+```ini
+PARTYLINE_EVAL_ENABLED=0
+```
 
-1. run `./configure`;
-2. let it create/recreate the new install database when prompted;
-3. review the generated `mediabot.conf`;
-4. compare it with `mediabot.sample.conf`;
-5. add missing runtime keys only when needed;
-6. run the schema checker and test suite.
+### Existing installation
 
-For an existing production instance, compare the existing `mediabot.conf` with `mediabot.sample.conf` and only add missing runtime keys. Do not overwrite local secrets or instance-specific paths.
+Running the wizard against an existing config is preservation-first:
 
-Important existing-instance cautions:
+```bash
+./configure --config mediabot.conf
+```
 
-- `CHANNEL_LOG_RETENTION_DAYS=0` disables channel log purges.
+It:
+
+- creates a timestamped backup under `config-backups/`;
+- preserves current values, secrets, custom keys and custom sections;
+- adds missing active defaults from the sample;
+- normalises duplicate active keys and sections;
+- offers dependency and IRC review without forcing them;
+- offers database drift analysis without recreating the database by default;
+- never applies generated migration SQL automatically.
+
+Useful maintenance modes:
+
+```bash
+./configure --config mediabot.conf --sync-only
+./configure --config mediabot.conf --drift-only
+```
+
+Read-only audit:
+
+```bash
+perl install/configure_config.pl \
+  --sample mediabot.sample.conf \
+  --config mediabot.conf \
+  --mode audit \
+  --strict
+```
+
+Never `source` or `eval` `mediabot.conf`. It is parsed as INI data, not shell
+code.
+
+### Instance-specific cautions
+
+- `CHANNEL_LOG_RETENTION_DAYS=0` disables channel-log purges.
 - `USER_SEEN_RETENTION_DAYS=0` disables seen/activity purges.
-- `CHARSET_MODE=utf8mb4` is recommended for new installs, but legacy databases may require `latin1` or `off`.
-- `PARTYLINE_STATUS_JSON` should be unique per running bot instance.
-- `METRICS_PORT` should be unique per host when multiple bots run on the same server.
+- `CHARSET_MODE=utf8mb4` is recommended for fresh databases; legacy databases
+  may require `latin1` or `off` until a controlled migration.
+- `PARTYLINE_STATUS_JSON` must be unique per running instance.
+- `METRICS_PORT` must be unique per host for every metrics-enabled instance.
+- `MAIN_PID_FILE` must be unique per running instance and is protected by an
+  atomic process lock.
 
 ## Section overview
 
@@ -75,23 +118,23 @@ Core bot runtime settings: command prefix, logs, PID file, debug level, Partylin
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `MAIN_PROG_NAME` | `Mediabot` | Default language used by language-aware commands. DEFINE_LANG is used by dictionary/definition lookups. |
+| `MAIN_PROG_NAME` | `Mediabot` | Human-readable bot/application name. |
 | `MAIN_PROG_MAXLEN` | `400` |  |
 | `MAIN_PROG_CMD_CHAR` | `!` | IRC command prefix. |
 | `MAIN_PROG_URL` | `http://www.domain.tld/mediabot` |  |
-| `MAIN_PROG_BIRTHDATE` | `1556692931` |  |
-| `MAIN_PID_FILE` | `/home/mediabot/mediabot_v3/mediabot.pid` | PID file path. |
+| `MAIN_PROG_BIRTHDATE` | `1556692931` | Unix timestamp used as the historical bot birth date. |
+| `MAIN_PID_FILE` | `/home/mediabot/mediabot_v3/mediabot.pid` | PID file path. Each instance needs a unique path. Current runtime keeps an atomic lock for the process lifetime and removes the file on clean shutdown. |
 | `RECONNECT_DELAY` | `30` | Delay before reconnecting after connection loss. |
 | `MAIN_PROG_QUIT_MSG` | `So long and thanks for all the fish !` |  |
 | `MAIN_LOG_FILE` | `/home/mediabot/mediabot_v3/mediabot.log` | Main log file path. |
 | `MAIN_CHANNEL_NICKLIST_REFRESH_INTERVAL` | `300` |  |
-| `MAIN_PROG_LIVE` | `1` |  |
-| `MAIN_PROG_DEBUG` | `4` | Debug verbosity. |
+| `MAIN_PROG_LIVE` | `1` | Enables live IRC-style logging when set. |
+| `MAIN_PROG_DEBUG` | `0` | Debug verbosity. |
 | `CHANNEL_LOG_RETENTION_DAYS` | `90` | Channel log cleanup retention. Use `0` to disable purge on historical instances. |
 | `USER_SEEN_RETENTION_DAYS` | `180` | USER seen/activity cleanup retention. Use `0` to disable purge on historical instances. |
 | `EXEC_TIMEOUT_SECONDS` | `8` | Owner exec command timeout guard. |
 | `MAIN_PROG_INITIAL_TRIGGER` | `1` |  |
-| `YOUTUBE_APIKEY` | `********` |  |
+| `YOUTUBE_APIKEY` | *(empty)* |  |
 | `NICK_TRIGGER` | `1` |  |
 | `PARTYLINE_PORT` | `23456` | Partyline TCP port. |
 | `DCC_DEBUG_HINTS` | `0` | Low-level DCC diagnostics. Keep disabled unless debugging. |
@@ -102,6 +145,16 @@ Core bot runtime settings: command prefix, logs, PID file, debug level, Partylin
 | `DEFINE_LANG` | `en` | Dictionary/definition lookup language. |
 | `TRIVIA_TIMEOUT` | `30` | Trivia answer timeout. |
 | `YT_SEARCH_RESULTS` | `3` | Number of YouTube search results to return. |
+| `PARTYLINE_LOGIN_MAX_FAILURES` | `5` | Maximum failed logins per Partyline session before closure. |
+| `PARTYLINE_LOGIN_IP_MAX_FAILURES` | `15` | Maximum failed logins per source IP in the configured window. |
+| `PARTYLINE_LOGIN_IP_WINDOW_SECONDS` | `600` | Per-IP Partyline login failure window. |
+| `PARTYLINE_LOGIN_IP_MAX_ENTRIES` | `1024` | Bound on the in-memory per-IP failure map. |
+| `QUOTE_DELETE_CHANNEL_LEVEL` | `100` | Minimum channel level allowed to delete quotes. |
+| `REPORT_DAILY_HOUR` | `0` | Daily report wall-clock hour. |
+| `REPORT_DAILY_MINUTE` | `0` | Daily report wall-clock minute. |
+| `REPORT_WEEKLY_WDAY` | `1` | Weekly report weekday. |
+| `REPORT_WEEKLY_HOUR` | `0` | Weekly report wall-clock hour. |
+| `REPORT_WEEKLY_MINUTE` | `0` | Weekly report wall-clock minute. |
 
 ### `[mysql]`
 
@@ -111,7 +164,7 @@ Database connection and charset behavior. Fresh installs should use `CHARSET_MOD
 |---|---|---|
 | `MAIN_PROG_DBUSER` | `mediabot` |  |
 | `MAIN_PROG_DBHOST` | `localhost` |  |
-| `MAIN_PROG_DBPASS` | `********` |  |
+| `MAIN_PROG_DBPASS` | *(empty)* |  |
 | `MAIN_PROG_DDBNAME` | `mediabot` |  |
 | `MAIN_PROG_DBPORT` | `3306` |  |
 | `CHARSET_MODE` | `utf8mb4` | Database charset/session mode: `utf8mb4`, `latin1`, or `off`. |
@@ -128,8 +181,8 @@ IRC network identity and connection settings.
 | `CONN_NETWORK_TYPE` | `1` |  |
 | `CONN_USERMODE` | `+iw` |  |
 | `CONN_USERNAME` | `mediabot` |  |
-| `CONN_PASS` | `` | Optional IRC server password. Leave empty when not needed. |
-| `CONN_BIND_IP` | `` | Optional local source IP for outbound IRC connection. |
+| `CONN_PASS` | *(empty)* | Optional IRC server password. Leave empty when not needed. |
+| `CONN_BIND_IP` | *(empty)* | Optional local source IP for outbound IRC connection. |
 
 ### `[undernet]`
 
@@ -137,8 +190,8 @@ Undernet CService/X authentication settings.
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `UNET_CSERVICE_USERNAME` | `mediabot` |  |
-| `UNET_CSERVICE_PASSWORD` | `********` |  |
+| `UNET_CSERVICE_USERNAME` | *(empty)* |  |
+| `UNET_CSERVICE_PASSWORD` | *(empty)* |  |
 | `UNET_CSERVICE_LOGIN` | `x@channels.undernet.org` |  |
 
 ### `[libera]`
@@ -147,7 +200,7 @@ Libera-style NickServ password support, used when `connection.CONN_NETWORK_TYPE=
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `LIBERA_NICKSERV_PASSWORD` | `` | Used only when connection.CONN_NETWORK_TYPE=2. NickServ password for Libera-style NickServ authentication. |
+| `LIBERA_NICKSERV_PASSWORD` | *(empty)* | Used only when connection.CONN_NETWORK_TYPE=2. NickServ password for Libera-style NickServ authentication. |
 
 ### `[openai]`
 
@@ -155,14 +208,14 @@ Optional OpenAI integration used by ChatGPT/tellme-style commands.
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `API_KEY` | `` | Secret API key. Keep empty in sample and real value only in local config. |
+| `API_KEY` | *(empty)* | Secret API key. Keep empty in sample and real value only in local config. |
 | `API_URL` | `https://api.openai.com/v1/chat/completions` | API endpoint. |
 | `MODEL` | `gpt-4o-mini` | Default AI model. |
-| `FALLBACK_MODEL` | `` | Optional model fallback for some OpenAI errors. |
-| `SYSTEM_PROMPT` | `You always answer in a helpful and serious way, precise and never start your answer wit...` | Default AI system behavior prompt. |
+| `FALLBACK_MODEL` | *(empty)* | Optional model fallback for some OpenAI errors. |
+| `SYSTEM_PROMPT` | `You always answer in a helpful and serious way, precise and never start your answer with « Oh là là » when the answer is in French. Always respond using a maximum of 10 lines of text and line-based. There is one chance on two the answer contains emojis.` | Default AI system behavior prompt. |
 | `TEMPERATURE` | `0.7` | AI sampling temperature. |
 | `TIMEOUT` | `20` | HTTP timeout in seconds. |
-| `MAX_TOKENS` | `********` | AI max token budget. |
+| `MAX_TOKENS` | `400` | AI max token budget. |
 | `MAX_PRIVMSG` | `4` | Maximum IRC messages used for wrapped AI output. |
 | `WRAP_BYTES` | `400` | Wrapping limit for IRC output. |
 | `SLEEP_US` | `750000` | Delay between multi-line IRC outputs. |
@@ -173,17 +226,18 @@ Optional Anthropic Claude integration used by the `ai` command.
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `API_KEY` | `` | Secret API key. Keep empty in sample and real value only in local config. |
+| `API_KEY` | *(empty)* | Secret API key. Keep empty in sample and real value only in local config. |
 | `API_URL` | `https://api.anthropic.com/v1/messages` | API endpoint. |
 | `API_VERSION` | `2023-06-01` | API version header/value. |
 | `MODEL` | `claude-haiku-4-5-20251001` | Default AI model. |
 | `RATE_MAX` | `5` | Claude per nick/channel request limit. |
 | `RATE_WINDOW` | `60` | Claude rate-limit window in seconds. |
-| `MAX_TOKENS` | `********` | AI max token budget. |
+| `MAX_TOKENS` | `400` | AI max token budget. |
 | `MAX_PRIVMSG` | `4` | Maximum IRC messages used for wrapped AI output. |
 | `WRAP_BYTES` | `400` | Wrapping limit for IRC output. |
 | `SLEEP_US` | `750000` | Delay between multi-line IRC outputs. |
 | `SYSTEM_PROMPT` | `You are a helpful IRC assistant. Be concise.` | Default AI system behavior prompt. |
+| `PERSONA_TTL_HOURS` | `1` | Retention time for cached Claude persona/history state. |
 
 ### `[antiflood]`
 
@@ -202,6 +256,9 @@ Memory-backed antiflood guards and cache settings. These do not require database
 | `OUTPUT_PARAMS_CACHE_TTL` | `60` | AF1 DB-backed output flood parameter cache TTL. |
 | `OUTPUT_STATE_TTL` | `300` | AF1 output state cleanup TTL. |
 | `OUTPUT_PARAMS_STATE_TTL` | `600` | AF1 parameter cache cleanup TTL. |
+| `OUTPUT_GLOBAL_WINDOW` | `10` | Global outbound flood window in seconds. |
+| `OUTPUT_GLOBAL_MAX_MSG` | `20` | Maximum outbound messages in the global window. |
+| `OUTPUT_GLOBAL_SILENCE` | `15` | Global outbound silence duration after the limit is reached. |
 
 ### `[chromium]`
 
@@ -267,17 +324,17 @@ Radio/Icecast, Liquidsoap queue control, MP3 cache, and optional `yt-dlp` integr
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `YOUTUBEDL_INCOMING` | `/home/mediabot/mediabot_v3/mp3` | Local MP3 cache/incoming directory. Runtime cache files should not be committed. |
+| `YOUTUBEDL_INCOMING` | `/tmp` | Local MP3 cache/incoming directory. Runtime cache files should not be committed. |
 | `RADIO_DOWNLOAD_ENABLED` | `0` | Safety toggle. `0` = cache-only; `1` = cache first, then allow `yt-dlp` downloads. Keep production instances at `0` unless deliberately opened. |
-| `YTDLP_PATH` | `/usr/local/bin/yt-dlp` | Path to the `yt-dlp` executable. |
+| `YTDLP_PATH` | `/usr/bin/yt-dlp` | Path to the `yt-dlp` executable. |
 | `YTDLP_TIMEOUT` | `180` | Maximum download job age in seconds before the child process is cancelled. |
-| `YTDLP_COOKIES_FILE` | `/home/mediabot/.config/yt-dlp/youtube.cookies.txt` | Optional YouTube cookies file. Must stay outside Git and public snapshots. |
+| `YTDLP_COOKIES_FILE` | *(empty)* | Optional YouTube cookies file. Must stay outside Git and public snapshots. |
 | `YTDLP_REMOTE_COMPONENTS` | `ejs:github` | Optional `yt-dlp` remote components setting for YouTube challenge solving. |
 | `LIQUIDSOAP_TELNET_HOST` | `127.0.0.1` | Liquidsoap telnet host. |
 | `LIQUIDSOAP_TELNET_PORT` | `1235` | Liquidsoap telnet port for the dev radio stack. |
 | `LIQUIDSOAP_QUEUE_ID` | `mediabot_queue` | Liquidsoap queue id used to build queue commands. |
 | `RADIO_ICECAST_STATUS_BASE_URL` | `http://127.0.0.1:8000` | Local/private Icecast status base URL. |
-| `RADIO_ICECAST_PUBLIC_BASE_URL` | `http://teuk.org:8000` | Public stream base URL shown to users. |
+| `RADIO_ICECAST_PUBLIC_BASE_URL` | `http://example.com:8000` | Public stream base URL shown to users. |
 | `RADIO_ICECAST_TIMEOUT` | `5` | Icecast HTTP timeout. |
 | `RADIO_ICECAST_PRIMARY_MOUNT` | `/radio.mp3` | Default Icecast mount for the current radio stack. |
 
@@ -309,6 +366,9 @@ Hailo learning bounds.
 |---|---|---|
 | `HAILO_LEARN_MAX_WORDS` | `20` |  |
 | `HAILO_LEARN_MIN_WORDS` | `3` |  |
+| `HAILO_CHATTER_RATE_WINDOW` | `60` | Window used to measure channel activity for adaptive chatter. |
+| `HAILO_CHATTER_REFERENCE_MSGS` | `10` | Reference number of messages used by adaptive chatter. |
+| `HAILO_CHATTER_MIN_FACTOR_PCT` | `10` | Minimum adaptive chatter factor as a percentage. |
 
 ### `[fortnite]`
 
@@ -316,7 +376,7 @@ Optional Fortnite API integration.
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `API_KEY` | `` | Secret API key. Keep empty in sample and real value only in local config. |
+| `API_KEY` | *(empty)* | Secret API key. Keep empty in sample and real value only in local config. |
 
 ### `[tmdb]`
 
@@ -324,7 +384,7 @@ Optional TMDB API integration.
 
 | Key | Sample value | Notes |
 |---|---|---|
-| `API_KEY` | `` | Secret API key. Keep empty in sample and real value only in local config. |
+| `API_KEY` | *(empty)* | Secret API key. Keep empty in sample and real value only in local config. |
 
 ## Runtime instance files
 
@@ -428,7 +488,7 @@ Common secret-bearing keys include:
 - `LIBERA_NICKSERV_PASSWORD`
 - Twitter legacy keys if present in an old local config
 
-Runtime redaction work in the bot also avoids logging some transient secrets, such as DCC passive tokens and channel JOIN keys. The configuration files still need to be protected separately.
+Runtime output redaction also protects private authentication payloads, passive DCC tokens and service credentials in normal/debug logs. CR, LF and NUL are normalised before outbound logs, history and wire output. Configuration files still require mode `0600` and separate backup protection.
 
 ## Database validation after config changes
 
