@@ -2,7 +2,7 @@
 
 Welcome to the official wiki for **Mediabot v3**.
 
-Mediabot is a multi-purpose IRC bot written in Perl and built around real IRC operations: channel administration, user and channel management, command dispatching, database-backed public commands, URL and media helpers, Partyline administration, monitoring, testing, and long-running bot maintenance.
+Mediabot is a multi-purpose IRC bot written in Perl and built for real IRC communities: public commands, channel memory, quotes, factoids, URL details, radio helpers, social analytics, Partyline administration, monitoring, testing and long-running operations.
 
 This wiki is the documentation hub for the project.
 
@@ -14,8 +14,7 @@ This wiki is the documentation hub for the project.
 - Current development line: `3.2dev-*`
 - Next stable target: `3.3` — **not released yet**
 
-Mediabot uses odd minor versions for stable lines and even minor versions for
-development/beta lines.
+Mediabot uses odd minor versions for stable lines and even minor versions for development/beta lines.
 
 ```text
 3.1                 current stable line
@@ -23,171 +22,124 @@ development/beta lines.
 3.3                 future stable target
 ```
 
-This wiki follows the current development tree. It may therefore document fixes
-and configuration keys newer than the latest stable archive.
-
-New users should follow the development installation guide only when they are
-comfortable testing the current Git tree. A stable release should be installed
-from its tagged release assets and matching notes.
-
-## Start here
-
-### Installation
-
-If you want to install Mediabot from scratch, start here:
-
-- [Installation](Installation)
-
-This page provides a novice-safe Debian 13 path, explains which commands run as `root` or `mediabot`, and documents the CPAN-only Perl dependency model.
-
-### Configuration
-
-If you already installed the bot and want to understand the configuration files and channel feature flags:
-
-- [Configuration](Configuration)
-
-Important runtime flags include:
-
-- `+Games`
-- `+AchievementAnnounce`
-- `+UrlTitle`
-- `+Youtube`
-- `+YoutubeSearch`
-- `+RandomQuote`
-- `+Claude`
-- `+NoColors`
-- `+AntiFlood`
-
-### Commands
-
-If you want to know what users and operators can do:
-
-- [Public commands](Public-commands)
-- [Social features and community analytics](Social-features-and-community-analytics)
-- [Private and admin commands](Private-and-admin-commands)
-- [Command level index](Command-level-index)
-
-### Operations
-
-For runtime operation and troubleshooting:
-
-- [Running with systemd](Running-with-systemd)
-- [Partyline](Partyline)
-- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
-- [Testing](Testing)
-- [Troubleshooting](Troubleshooting)
+This wiki follows the current development tree. It may therefore document fixes and commands newer than the latest stable archive.
 
 ---
 
-<!-- MB298-PLUGIN-DOCS-START -->
-### Plugins and external scripts
+## Start here
 
-Mediabot v3 now has two guarded extension models:
+### If you just want to use the bot
 
-- trusted in-process Perl plugins loaded by `Mediabot::PluginManager`;
-- trusted external Perl, Python and Tcl scripts routed through `Mediabot::Plugin::ScriptDryRun`.
+Read this first:
 
-Start here:
+- [Using Mediabot as a regular IRC user](Using-Mediabot)
 
-- [Developing plugins](Developing-plugins) — lifecycle, complete skeletons, tests and review checklist;
-- [Plugin and script bridge](Plugin-and-script-bridge) — runtime protocol, configuration and operations.
+Then keep these pages nearby:
 
-The extension system is disabled by default. External script actions are dry-run by default, real IRC output needs explicit apply and IRC gates, and production routes should remain command-scoped.
-<!-- MB298-PLUGIN-DOCS-END -->
+- [Public commands](Public-commands)
+- [Social features and community analytics](Social-features-and-community-analytics)
+- [Command level index](Command-level-index)
+
+### If you want to install the bot
+
+- [Installation](Installation)
+- [Configuration](Configuration)
+- [Running with systemd](Running-with-systemd)
+
+### If you operate or upgrade an existing instance
+
+- [Release and upgrade notes](Release-and-upgrade-notes)
+- [Database model](Database-model)
+- [Testing](Testing)
+- [Troubleshooting](Troubleshooting)
+
+### If you extend the bot
+
+- [Developing plugins](Developing-plugins)
+- [Plugin and script bridge](Plugin-and-script-bridge)
+
+---
 
 ## What Mediabot can do
 
-Depending on configuration and enabled features, Mediabot can handle:
+Depending on configuration and channel settings, Mediabot can handle:
 
-- IRC administration and moderation;
-- user, hostmask and channel management;
-- database-backed public commands;
-- URL title handling and media helpers;
-- YouTube, TMDB, music and radio-related helpers;
-- Partyline-based remote administration;
-- Prometheus metrics;
-- runtime testing and schema drift validation;
-- social and community analytics.
+- public help and command discovery;
+- user activity and `seen` lookups;
+- channel dashboards, rankings and milestones;
+- quotes, quote games and quote hall of fame;
+- shared factoids with `?keyword` recall;
+- polls, reminders, tell messages and notes;
+- karma, trivia and games;
+- URL title/details for common services;
+- AI helpers when configured;
+- radio and media helpers;
+- private/admin channel operation;
+- Partyline administration;
+- monitoring and testing.
 
-Recent development builds also include a richer social layer:
+Recent development builds include commands such as:
 
-- `achievements` / `achievs`
-- `profil` / `profile`
-- `radar`
-- `dashboard` / `chanstats`
-- `leaderboard` / `lb`
-- `chronos` / `chrono` / `timeline`
-- `features` / `capabilities` / `caps`
-- `observatory` / `obs`
-- `mood` / `ambiance`
-- `duel`
-- `horoscope` / `horo`
-- `compat` / `affinity`
-- `quotegame` / `qg`
-
-These commands are documented in:
-
-- [Social features and community analytics](Social-features-and-community-analytics)
+```text
+seen, stats, mood, onthisday, milestone, recap, dashboard,
+leaderboard, chronos, achievements, factoids, topquote,
+convert, tell, quotegame, URL rich previews
+```
 
 ---
 
 ## Recommended reading order
 
-If you are new to the project:
+For a normal user:
+
+1. [Using Mediabot as a regular IRC user](Using-Mediabot)
+2. [Public commands](Public-commands)
+3. [Social features and community analytics](Social-features-and-community-analytics)
+4. [Command level index](Command-level-index)
+
+For an operator:
 
 1. [Installation](Installation)
 2. [Configuration](Configuration)
-3. [Public commands](Public-commands)
-4. [Social features and community analytics](Social-features-and-community-analytics)
-5. [Private and admin commands](Private-and-admin-commands)
-6. [Partyline](Partyline)
-7. [Testing](Testing)
-8. [Troubleshooting](Troubleshooting)
-9. [Release and upgrade notes](Release-and-upgrade-notes)
+3. [Running with systemd](Running-with-systemd)
+4. [Release and upgrade notes](Release-and-upgrade-notes)
+5. [Testing](Testing)
+6. [Troubleshooting](Troubleshooting)
+
+For a contributor:
+
+1. [Developing plugins](Developing-plugins)
+2. [Plugin and script bridge](Plugin-and-script-bridge)
+3. [Database model](Database-model)
+4. [Maintainer command audit](Maintainer-command-audit)
 
 ---
 
-## Notes for contributors and operators
+## Upgrade reminder for existing databases
 
-If you are working on the bot rather than only using it, the most useful pages after installation are:
+A fresh install follows `install/mediabot.sql`.
 
-- [Developing plugins](Developing-plugins)
-- [Plugin and script bridge](Plugin-and-script-bridge)
-- [Testing](Testing)
-- [Database model](Database-model)
-- [Maintainer command audit](Maintainer-command-audit)
-- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
-- [Release and upgrade notes](Release-and-upgrade-notes)
+An existing instance must be checked against its real configuration and database. For example, for the Undernet instance:
 
-These pages are especially important when preparing a new release, validating a fresh install, or checking an existing database with the schema drift tools.
+```bash
+perl tools/check_schema_drift.pl --conf=mbundernet.conf --generate-migration
+perl tools/check_schema_drift.pl --conf=mbundernet.conf --strict --types
+```
+
+Do not guess schema state from the fresh install file alone.
 
 ---
 
 ## Project philosophy
 
-The goal is not just to keep adding features.
+The goal is not just to keep adding commands.
 
 The goal is to make Mediabot:
 
-- installable on a fresh system;
-- maintainable;
-- understandable;
-- documented;
-- observable;
-- releasable without guesswork.
+- usable by normal IRC users;
+- understandable by beginners;
+- safe to operate;
+- documented enough to maintain;
+- testable and releasable without guesswork.
 
-The wiki should describe the bot as it actually exists: stable install path, current development features, real runtime commands, and the operational practices used to keep it running.
-
----
-
-## Next step
-
-If you are here to install Mediabot, go directly to:
-
-- [Installation](Installation)
-
-If you are here to explore what the current development version can do:
-
-- [Social features and community analytics](Social-features-and-community-analytics)
-
-(c) TeuK 2019-2026
+(c) Teuk 2019-2026

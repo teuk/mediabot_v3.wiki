@@ -3,6 +3,7 @@
 ## Start here
 
 - [Home](Home)
+- [Using Mediabot](Using-Mediabot)
 - [Installation](Installation)
 - [Configuration](Configuration)
 - [Release and upgrade notes](Release-and-upgrade-notes)
