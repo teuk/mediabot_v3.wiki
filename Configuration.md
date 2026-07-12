@@ -2,9 +2,9 @@
 
 This page documents the current Mediabot configuration model based on `mediabot.sample.conf`.
 
-- Documentation target: current `3.2dev-*` development tree
+- Documentation target: stable `3.3` release
 - Source of truth: `mediabot.sample.conf`
-- Active sample keys in this snapshot: `119`
+- Active sample keys in the validated 3.3 release: `125`
 
 ## Important rules
 
@@ -495,13 +495,13 @@ Runtime output redaction also protects private authentication payloads, passive 
 After changing database settings, validate the live schema:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 ```
 
 For a specific instance config:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=/path/to/mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=/path/to/mediabot.conf --strict --types --indexes
 ```
 
 See also:
@@ -515,7 +515,7 @@ See also:
 
 ## Channel feature flags and social commands
 
-Recent Mediabot v3 development builds use `CHANSET_LIST` / `CHANNEL_SET` as runtime reference data for channel behavior.
+Mediabot 3.3 uses `CHANSET_LIST` / `CHANNEL_SET` as runtime reference data for channel behavior.
 
 Important flags:
 
@@ -523,6 +523,11 @@ Important flags:
 |---|---|
 | `AchievementAnnounce` | Publicly announce achievement unlocks. Without it, achievements still unlock silently. |
 | `Games` | Allows playful public commands: `duel`, `horoscope`, `compat`, `quotegame`. |
+| `ChannelReport` | Enables channel report/summary behavior where configured. |
+| `DidYouMean` | Enables guarded typo suggestions for unknown public commands. |
+| `Factoids` | Enables shared channel factoids and `?keyword` recall. |
+| `OnThisDay` | Enables `onthisday` / `otd` history lookup. |
+| `OnThisDayDigest` | Enables the optional daily historical digest. |
 | `UrlTitle` | Enables URL title fetching. |
 | `Youtube` | Enables YouTube URL details. |
 | `YoutubeSearch` | Enables YouTube search commands. |

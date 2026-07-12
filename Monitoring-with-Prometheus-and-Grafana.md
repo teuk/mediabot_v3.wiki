@@ -103,7 +103,7 @@ mediabot_build_info
 
 ## URL and IRC life metrics
 
-Recent development builds add counters that make IRC activity and URL title handling easier to graph:
+Mediabot 3.3 exposes counters that make IRC activity and URL title handling easier to graph:
 
 ```text
 mediabot_urltitle_requests_total{type="youtube|instagram|spotify|applemusic|facebook|x_twitter|generic"}
@@ -122,7 +122,7 @@ Useful Grafana panels:
 
 ## Social/community metrics
 
-Recent development builds add counters for the social/community layer.
+Mediabot 3.3 exposes counters for the social/community layer.
 
 Depending on enabled features and runtime activity, useful metric families include:
 
@@ -292,7 +292,7 @@ Hourly graphs are designed for real IRC activity. A quiet bot may need a 7-day o
 
 ## Social and observability metrics
 
-Recent development builds expose metrics for social/community commands.
+Mediabot 3.3 exposes metrics for social/community commands.
 
 Examples include:
 

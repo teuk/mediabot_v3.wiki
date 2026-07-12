@@ -1,145 +1,143 @@
 # Mediabot v3
 
-Welcome to the official wiki for **Mediabot v3**.
+Welcome to the official wiki for **Mediabot v3**, a multi-purpose IRC bot
+written in Perl for long-running IRC communities.
 
-Mediabot is a multi-purpose IRC bot written in Perl and built for real IRC communities: public commands, channel memory, quotes, factoids, URL details, radio helpers, social analytics, Partyline administration, monitoring, testing and long-running operations.
-
-This wiki is the documentation hub for the project.
+Mediabot provides public commands, channel memory, quotes, factoids, social
+analytics, URL and media helpers, radio integration, Partyline administration,
+monitoring, tests and upgrade tooling.
 
 ---
 
 ## Current release status
 
-- Stable release: `3.1`
-- Current development line: `3.2dev-*`
-- Next stable target: `3.3` — **not released yet**
+| Line | Status |
+|---|---|
+| `3.3` | **Current stable release** — published 2026-07-12 |
+| `3.1` | Previous stable release |
+| `3.4dev` | Next development line |
 
-Mediabot uses odd minor versions for stable lines and even minor versions for development/beta lines.
+Mediabot uses odd minor versions for stable releases and even minor versions
+for development lines.
 
-```text
-3.1                 current stable line
-3.2dev-YYYYMMDD_*   current development builds
-3.3                 future stable target
-```
+The wiki now documents the **3.3 stable release**. Development-only behavior
+must be identified explicitly when the `3.4dev` line starts.
 
-This wiki follows the current development tree. It may therefore document fixes and commands newer than the latest stable archive.
+### Official 3.3 links
+
+- [GitHub release 3.3](https://github.com/teuk/mediabot_v3/releases/tag/3.3)
+- [Download `tar.gz`](https://teuk.org/downloads/mediabot/mediabot_v3-3.3.tar.gz)
+- [Download `tar.xz`](https://teuk.org/downloads/mediabot/mediabot_v3-3.3.tar.xz)
+- [SHA-256 sums](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-SHA256SUMS)
+- [SHA-512 sums](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-SHA512SUMS)
+- [Release provenance](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-RELEASE.txt)
+- [Archive manifest](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-FILES.txt)
+
+The previous 3.1 archives remain available for historical and rollback use.
 
 ---
 
 ## Start here
 
-### If you just want to use the bot
-
-Read this first:
+### Use the bot
 
 - [Using Mediabot as a regular IRC user](Using-Mediabot)
-
-Then keep these pages nearby:
-
 - [Public commands](Public-commands)
 - [Social features and community analytics](Social-features-and-community-analytics)
 - [Command level index](Command-level-index)
 
-### If you want to install the bot
+### Install or configure the bot
 
 - [Installation](Installation)
 - [Configuration](Configuration)
 - [Running with systemd](Running-with-systemd)
 
-### If you operate or upgrade an existing instance
+### Upgrade or operate an existing instance
 
-- [Release and upgrade notes](Release-and-upgrade-notes)
+- [Release 3.3 and upgrade notes](Release-and-upgrade-notes)
 - [Database model](Database-model)
 - [Testing](Testing)
 - [Troubleshooting](Troubleshooting)
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
 
-### If you extend the bot
+### Extend the bot
 
 - [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
 
 ---
 
-## What Mediabot can do
+## What is in Mediabot 3.3?
 
 Depending on configuration and channel settings, Mediabot can handle:
 
 - public help and command discovery;
-- user activity and `seen` lookups;
-- channel dashboards, rankings and milestones;
+- user activity, profiles and `seen` lookups;
+- channel dashboards, rankings, history and milestones;
 - quotes, quote games and quote hall of fame;
-- shared factoids with `?keyword` recall;
-- polls, reminders, tell messages and notes;
-- karma, trivia and games;
-- URL title/details for common services;
-- AI helpers when configured;
+- persistent shared factoids with `?keyword` recall;
+- polls, reminders, delayed `tell` messages and notes;
+- karma, trivia, achievements and lightweight games;
+- URL details for common services;
+- optional AI helpers;
 - radio and media helpers;
 - private/admin channel operation;
 - Partyline administration;
-- monitoring and testing.
+- Prometheus monitoring;
+- static, live, security and startup-integrity validation.
 
-Recent development builds include commands such as:
+Useful 3.3 commands include:
 
 ```text
 seen, stats, mood, onthisday, milestone, recap, dashboard,
 leaderboard, chronos, achievements, factoids, topquote,
-convert, tell, quotegame, URL rich previews
+convert, tell, quotegame
 ```
 
----
-
-## Recommended reading order
-
-For a normal user:
-
-1. [Using Mediabot as a regular IRC user](Using-Mediabot)
-2. [Public commands](Public-commands)
-3. [Social features and community analytics](Social-features-and-community-analytics)
-4. [Command level index](Command-level-index)
-
-For an operator:
-
-1. [Installation](Installation)
-2. [Configuration](Configuration)
-3. [Running with systemd](Running-with-systemd)
-4. [Release and upgrade notes](Release-and-upgrade-notes)
-5. [Testing](Testing)
-6. [Troubleshooting](Troubleshooting)
-
-For a contributor:
-
-1. [Developing plugins](Developing-plugins)
-2. [Plugin and script bridge](Plugin-and-script-bridge)
-3. [Database model](Database-model)
-4. [Maintainer command audit](Maintainer-command-audit)
+The detailed command syntax belongs in [Public commands](Public-commands), while
+installation and upgrade procedures are kept in their dedicated pages to avoid
+duplicating operational instructions here.
 
 ---
 
-## Upgrade reminder for existing databases
+## Existing database reminder
 
-A fresh install follows `install/mediabot.sql`.
+A fresh install uses the current `install/mediabot.sql` reference schema.
 
-An existing instance must be checked against its real configuration and database. For example, for the Undernet instance:
+An existing instance must be checked against the **real configuration and real
+database**. Generate a reviewable plan first:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mbundernet.conf --generate-migration
-perl tools/check_schema_drift.pl --conf=mbundernet.conf --strict --types
+perl tools/check_schema_drift.pl \
+  --conf=mediabot.conf \
+  --generate-migration \
+  --types \
+  --indexes
 ```
 
-Do not guess schema state from the fresh install file alone.
+After reviewing and applying only the required ordered migrations:
+
+```bash
+perl tools/check_schema_drift.pl \
+  --conf=mediabot.conf \
+  --strict \
+  --types \
+  --indexes
+```
+
+Do not infer an upgrade from the fresh-install SQL file alone. See
+[Release 3.3 and upgrade notes](Release-and-upgrade-notes).
 
 ---
 
 ## Project philosophy
 
-The goal is not just to keep adding commands.
+The goal is not merely to add commands. Mediabot should remain:
 
-The goal is to make Mediabot:
-
-- usable by normal IRC users;
-- understandable by beginners;
-- safe to operate;
-- documented enough to maintain;
+- useful to normal IRC users;
+- understandable by new operators;
+- safe to install and upgrade;
+- maintainable over long periods;
 - testable and releasable without guesswork.
 
 (c) Teuk 2019-2026

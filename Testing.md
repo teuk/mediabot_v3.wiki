@@ -44,7 +44,7 @@ Run:
 ```bash
 perl -I. -c mediabot.pl
 find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 perl t/test_commands.pl --verbose
 ```
 
@@ -112,7 +112,7 @@ Schema:
 grep -n "CREATE TABLE .*KARMA_LOG" install/mediabot.sql
 grep -n "fk_karma_log_channel" install/mediabot.sql
 grep -n "20260603_karma_log.sql" install/migrations/README.md
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 ```
 
 ---
@@ -376,13 +376,13 @@ If the IRC server is not reachable, live tests will fail before the bot starts.
 Before runtime tests on a configured instance:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 ```
 
 For another config:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=/path/to/instance.conf --strict
+perl tools/check_schema_drift.pl --conf=/path/to/instance.conf --strict --types --indexes
 ```
 
 This is especially important after:
@@ -408,7 +408,7 @@ cd /home/mediabot/mediabot_v3 || exit 1
 perl -c mediabot.pl
 find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
 perl -c tools/check_schema_drift.pl
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 
 perl t/test_commands.pl --verbose
 perl t/test_live.pl --server localhost --channel '#testchan' --verbose
@@ -423,7 +423,7 @@ Or use:
 Then start the bot in foreground:
 
 ```bash
-./start
+perl mediabot.pl --conf=mediabot.conf
 ```
 
 Validate manually:
@@ -665,9 +665,39 @@ Review tracked and untracked files carefully. Local operator tools, real configs
 
 ---
 
+## Mediabot 3.3 release validation
+
+The 3.3 candidate was accepted with:
+
+```text
+fresh Debian 13 installation completed
+configuration coverage: 125/125 active keys
+security audit: GO, 11/11 invariants
+startup integrity: 41/41 modules
+cross-module methods: 80 resolved
+dispatch handlers: 197 resolved
+release archive paths: 824
+```
+
+Release packaging additionally validates the annotated tag, deterministic gzip
+and xz archives, SHA-256/SHA-512 manifests, required `contrib/` and `plugins/`
+content, and exclusion of runtime/private files.
+
+Use these commands on a configured candidate:
+
+```bash
+perl tools/security_audit.pl --quiet
+perl tools/startup_integrity_check.pl
+perl tools/check_schema_drift.pl \
+  --conf=mediabot.conf \
+  --strict \
+  --types \
+  --indexes
+```
+
 ## Recent release-safety tests
 
-Recent development passes added tests to prevent regressions around dispatch and schema drift.
+The 3.3 development cycle added tests to prevent regressions around dispatch and schema drift.
 
 Important test files:
 

@@ -2,7 +2,7 @@
 
 This page collects practical troubleshooting notes for **Mediabot v3**.
 
-It is based on real installation, testing, runtime, Partyline, IRC, database, charset, antiflood, and documentation issues encountered while maintaining the current development tree.
+It is based on real installation, testing, runtime, Partyline, IRC, database, charset, antiflood and documentation issues encountered while preparing and operating the 3.3 stable release.
 
 The goal is simple:
 
@@ -27,7 +27,7 @@ perl -c t/test_live.pl
 Then validate the configured database:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 ```
 
 Then run the full test helper when available:
@@ -1567,7 +1567,7 @@ cd /home/mediabot/mediabot_v3 || exit 1
 
 perl -c mediabot.pl
 find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 ./t/full_test.sh -d /tmp/mediabot_tests
 ```
 

@@ -1,464 +1,416 @@
-# Release and upgrade notes
+# Release 3.3 and upgrade notes
 
-This page explains Mediabot v3 release discipline, upgrade safety, and the difference between a fresh install and an existing production database.
+This page is the central operational reference for the **Mediabot 3.3 stable
+release**.
 
-It is written for the current documentation cleanup cycle.
-
----
-
-## Versioning policy
-
-Mediabot uses a simple rule:
-
-- odd minor versions are stable release lines;
-- even minor versions are development / beta lines.
-
-Examples:
-
-```text
-3.1      stable release line
-3.2dev-* current development line
-3.3      next stable target
-```
-
-The development tree may contain features and fixes that are newer than the last stable release.
+Detailed command behavior, configuration keys, database tables, plugins, radio,
+monitoring and troubleshooting are documented on their own pages. This page
+keeps only release identity, upgrade sequencing, compatibility information,
+validation evidence and rollback guidance.
 
 ---
 
-## 2026-06 multilingual plugin bridge
+## Release status
 
-The current development tree includes a guarded extension architecture built around:
+| Item | Value |
+|---|---|
+| Current stable release | `3.3` |
+| Release date | 2026-07-12 |
+| Git tag | `3.3` |
+| Release commit | `129d61362bbdfe9949adec42cdd8b585bdd5b93a` |
+| Previous stable release | `3.1` |
+| Next development line | `3.4dev` |
+| Archive root | `mediabot_v3-3.3/` |
+| Archived paths | 824 |
 
-```text
-Mediabot::CommandRegistry
-Mediabot::EventBus
-Mediabot::PluginManager
-Mediabot::Plugin::ScriptDryRun
-Mediabot::ScriptRunner
-Mediabot::ScriptActionRunner
-```
-
-It supports:
-
-- trusted in-process Perl plugins;
-- external Perl, Python and Tcl scripts;
-- command-to-script routes;
-- a strict `mediabot-script-v1` JSON protocol;
-- dry-run action planning;
-- explicitly gated apply mode;
-- separate IRC permission;
-- command-scope protection;
-- Partyline diagnostics;
-- extensive timeout, path, scalar, listener-lifecycle and action validation.
-
-Reference external commands:
+Mediabot uses odd minor versions for stable releases and even minor versions
+for development lines.
 
 ```text
-hello
-pyhello
-tclhello
-proll
-p8ball
-pchoose
+3.1      previous stable release
+3.3      current stable release
+3.4dev   next development line
 ```
 
-Upgrade notes:
-
-- no database migration is required;
-- existing commands remain unchanged while plugin autoload stays disabled;
-- merge plugin keys from `mediabot.sample.conf` into the local instance config;
-- never overwrite a live configuration with the sample;
-- keep `APPLY_REQUIRE_SCOPE=yes`;
-- test external scripts in dry-run first;
-- run the focused plugin/script tests and the complete public validation workflow before deploying;
-- verify `.plugins loaded` and `.scriptdryrun status` after restart.
-
-Documentation:
-
-- [Developing plugins](Developing-plugins)
-- [Plugin and script bridge](Plugin-and-script-bridge)
+The 3.3 wiki describes the stable release. Future development-only behavior
+must be labelled explicitly instead of silently changing stable instructions.
 
 ---
 
-## 2026-07 release-hardening and fresh-install validation
+## Official release assets
 
-The current `3.2dev-*` tree includes a release-hardening pass covering:
+GitHub release:
+
+- https://github.com/teuk/mediabot_v3/releases/tag/3.3
+
+Official mirror:
+
+- https://teuk.org/downloads/mediabot/mediabot_v3-3.3.tar.gz
+- https://teuk.org/downloads/mediabot/mediabot_v3-3.3.tar.xz
+- https://teuk.org/downloads/mediabot/mediabot_v3-3.3-FILES.txt
+- https://teuk.org/downloads/mediabot/mediabot_v3-3.3-RELEASE.txt
+- https://teuk.org/downloads/mediabot/mediabot_v3-3.3-SHA256SUMS
+- https://teuk.org/downloads/mediabot/mediabot_v3-3.3-SHA512SUMS
+
+The canonical release assets are the attached `mediabot_v3-3.3.*` files, not
+GitHub's automatically generated “Source code” archives.
+
+### SHA-256
 
 ```text
-private credential redaction in normal and debug logs
-CR/LF/NUL sanitisation before logs, history and IRC output
-truthful LIVE/history logging after output guards
-local VERSION identity independent of the working directory
-startup without synchronous GitHub access
-semantic stable/development version comparison
-repeatable reconnect lifecycle
-atomic PID ownership and clean removal
-consistent process uptime across IRC and Partyline
-queued help/commands NOTICE output
-bounded status and Scheduler output
-CPAN-only DBI and DBD::MariaDB installation
+b09bf6b003b18780fbc1d8ad9791fbd42b11741f2c603e17af867c3bd2ac42ca  mediabot_v3-3.3.tar.gz
+268ae18c5c1dc8d55886ceb1865ff5e19d42dfef41d88b84b549594d75431fd1  mediabot_v3-3.3.tar.xz
 ```
 
-A clean Debian 13 test completed without installing Debian Perl DBI driver
-packages. The system package manager supplied only native build dependencies,
-including `libmariadb-dev`; CPAN installed and verified the Perl modules.
+### SHA-512
 
-The project remains on the `3.2dev-*` line. `3.3` is still a future stable
-target and must not be announced until broader functionality and upgrade tests
-are complete.
+```text
+c7e2bb0073551b63d40c1f1f5bbe7e55b25d5c036855059f2dce360b4bd8f1032f48e404394fdc8f8174d639d3918ee28dc9dfaa7b51a7c6add197886b0f9c6e  mediabot_v3-3.3.tar.gz
+1852067eaec0dcb34a61cd935e96aa6bdf3c0a5a11fa35fec40f23f1dcf206ccd2dd48d811282ee7f014f2fe18c7f25b53117312c5649484c234ec6349a8df8d  mediabot_v3-3.3.tar.xz
+```
 
-## Radio integration safety notes
+Verify downloaded files from the same directory:
 
-The current development tree includes a new radio foundation built around Icecast, Liquidsoap, MP3 cache-first playback, and optional non-blocking `yt-dlp` downloads.
+```bash
+sha256sum -c mediabot_v3-3.3-SHA256SUMS
+sha512sum -c mediabot_v3-3.3-SHA512SUMS
+```
 
-Upgrade notes:
+---
 
-- keep production/public instances with `RADIO_DOWNLOAD_ENABLED=0` unless downloads are deliberately allowed;
-- do not commit `mp3/` runtime cache files;
-- do not commit YouTube cookies;
-- keep `YTDLP_COOKIES_FILE` outside the repository;
-- use `m radiocheck` after configuration changes;
-- validate `m song`, `m listeners`, `m radioqueue`, and cache playback before opening downloads.
+## 3.3 at a glance
+
+The 3.3 stable line closes the 3.2 development cycle with work in five broad
+areas.
+
+### User and community features
+
+- delayed `tell` messages delivered on the recipient's next JOIN or speech;
+- guarded “Did you mean?” command suggestions;
+- persistent channel factoids;
+- offline unit conversion;
+- achievement counts in user statistics;
+- `onthisday` history and optional daily digests;
+- quote hall of fame using recall counters;
+- channel milestones and ETA;
+- richer `seen`, `mood` and bounded AI recap output.
 
 See:
 
+- [Using Mediabot](Using-Mediabot)
+- [Public commands](Public-commands)
+- [Social features and community analytics](Social-features-and-community-analytics)
+
+### Installation and upgrade safety
+
+- complete atomic configuration generation from `mediabot.sample.conf`;
+- active-key coverage audit;
+- CPAN-only Perl dependency validation;
+- fail-closed existing-database workflow;
+- table, column, type, reference-data and index drift checks;
+- corrected MariaDB application-user creation;
+- fresh schema and migration index alignment.
+
+See:
+
+- [Installation](Installation)
+- [Configuration](Configuration)
+- [Database model](Database-model)
+
+### Security and integrity
+
+- bcrypt lazy migration after successful authentication;
+- eleven release security invariants;
+- startup loading of all Mediabot modules;
+- cross-module method resolution;
+- dispatch-handler resolution;
+- stronger secret masking, IRC sanitisation and external execution boundaries.
+
+See:
+
+- [Testing](Testing)
+- [Partyline](Partyline)
+- [Troubleshooting](Troubleshooting)
+
+### Runtime and integration reliability
+
+- trivia worker lifecycle repair;
+- asynchronous DNS hardening;
+- channel-case normalisation;
+- SQL quoting fixes;
+- UTF-8-safe URL encoding, matching and truncation;
+- URL preview fast paths and safer Chromium fallbacks;
+- guarded Perl/Python/Tcl script bridge;
+- radio, metrics and multi-instance operational improvements.
+
+See:
+
+- [Plugin and script bridge](Plugin-and-script-bridge)
 - [Radio integration](Radio)
+- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+
+### Reproducible release packaging
+
+- exact annotated Git tag as the build source;
+- deterministic gzip and xz compression;
+- tracked `contrib/` and `plugins/` included;
+- runtime/local files excluded;
+- archive extraction and content checks;
+- SHA-256 and SHA-512 manifests.
+
+The complete feature-by-feature release description remains attached to the
+[GitHub release](https://github.com/teuk/mediabot_v3/releases/tag/3.3).
 
 ---
 
-## Current documentation scope
+## Source-of-truth map
 
-This wiki currently documents the **current development tree**.
+Use the narrowest authoritative source instead of copying instructions between
+pages.
 
-That means the documentation may include features, commands, tests, and configuration keys that are newer than a previous stable tarball.
-
-Before deploying from the Git tree, validate the bot with:
-
-```bash
-cd /home/mediabot/mediabot_v3 || exit 1
-
-perl -c mediabot.pl
-find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
-./t/full_test.sh -d /home/backupwws/mediabot_tests
-```
-
-Expected result:
-
-```text
-===== Final verdict =====
-OK: static tests passed
-OK: live tests passed
-OK: logs written successfully
-```
-
----
-
-## Stable release versus development tree
-
-### Stable release
-
-A stable release should provide:
-
-- a tagged release;
-- a coherent source snapshot;
-- a known installation path;
-- matching documentation;
-- release notes;
-- a safer default recommendation for normal users.
-
-Stable releases should be installed from the release tarball or GitHub release assets.
-
-### Development tree
-
-The development tree is for:
-
-- active fixes;
-- new features;
-- testing;
-- refactoring;
-- documentation work;
-- upcoming release preparation.
-
-The Git tree can be used operationally, but it must be validated carefully.
+| Topic | Source of truth |
+|---|---|
+| Stable release identity and assets | Git tag `3.3`, GitHub release and this page |
+| Fresh installation | [Installation](Installation) |
+| Configuration keys and defaults | `mediabot.sample.conf` and [Configuration](Configuration) |
+| Fresh schema | `install/mediabot.sql` |
+| Existing-database migration order | `install/migrations/README.md` |
+| Database structure | [Database model](Database-model) |
+| Public command syntax | [Public commands](Public-commands) |
+| Runtime validation | [Testing](Testing) |
+| Long-running service operation | [Running with systemd](Running-with-systemd) |
+| Failures and recovery | [Troubleshooting](Troubleshooting) |
 
 ---
 
 ## Fresh install versus upgrade
 
-This distinction matters.
+These are different operations.
 
-### Fresh install
+### Fresh installation
 
-Use the supported wizard:
+A fresh 3.3 installation should use one official archive or the exact Git tag,
+then run:
 
 ```bash
-cd /home/mediabot/mediabot_v3 || exit 1
 ./configure
 ```
 
-It generates the complete configuration from `mediabot.sample.conf`, creates the
-fresh database and DB account, installs Perl modules through CPAN, configures
-IRC records, validates drift and performs a strict final audit.
+The fresh installer loads the current `install/mediabot.sql` schema. Historical
+migrations must not be applied blindly afterwards.
 
-The supported dependency split is:
+Follow [Installation](Installation).
 
-```text
-Perl modules       : CPAN
-native C libraries : operating-system package manager
-runtime DB driver  : DBD::MariaDB
-```
+### Existing installation
 
-On Debian, install `libmariadb-dev` for the native headers. Do not use
-`libdbi-perl`, `libdbd-mariadb-perl` or `libdbd-mysql-perl` as substitutes for
-the CPAN phase.
+An existing database may be missing tables, columns, seed rows, types or
+indexes introduced during the 3.2 development cycle.
 
-Do not blindly apply every migration after a fresh install. The current
-reference schema already represents the intended fresh structure.
-
-Validate:
-
-```bash
-install/cpan_install.sh --verify-only
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
-```
-
-### Existing database upgrade
-
-An existing production database may need migrations.
-
-Before touching it:
-
-1. back up the database;
-2. back up the bot tree;
-3. save the current `mediabot.conf`;
-4. identify the currently deployed version or snapshot;
-5. review available migration files;
-6. apply only the migrations needed for that database;
-7. run the schema drift checker.
+An upgrade must therefore use the real target configuration and database. Do
+not decide the migration state by reading only `install/mediabot.sql`.
 
 ---
 
-### 2026-06 karma history migration
+## Safe upgrade sequence
 
-Existing databases that predate `KARMA_LOG` should apply:
+### 1. Record and back up the instance
 
-```sql
-SET NAMES utf8mb4;
-USE mediabot;
-SOURCE /home/mediabot/mediabot_v3/install/migrations/20260603_karma_log.sql;
-```
+Record:
 
-The current fresh-install schema already includes `KARMA_LOG`. Do not apply this migration blindly after a fresh install.
+- current code path and commit;
+- configuration path;
+- database name;
+- service name;
+- IRC network and instance-specific ports;
+- charset and retention policy.
 
-After applying it, verify:
+Back up the code, configuration and database before changing anything.
 
-```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
-```
-
-`!karmahist` uses `KARMA_LOG` when available and falls back to the in-memory ring buffer otherwise.
-
----
-
-## 2026-06 Astronomy Tower social/community pass
-
-Recent development builds add a social/community analytics layer and related maintenance guards.
-
-New or updated public commands include:
-
-```text
-achievements / achievs
-profil / profile
-radar
-dashboard / chanstats
-leaderboard / lb
-chronos / chrono / timeline
-features / capabilities / caps
-observatory / obs
-mood / ambiance
-duel
-horoscope / horo
-compat / affinity
-quotegame / qg
-```
-
-Important behavior notes:
-
-- `quotegame` now uses a proactive 60-second timer while keeping the old lazy timeout as a safety net;
-- `chronos` supports `short` and `full` modes;
-- `leaderboard` supports period filters for `msgs` and `karma` where timestamped history exists;
-- `features` sends channel capability diagnostics by NOTICE;
-- `observatory` prints a compact public live channel status;
-- `+AchievementAnnounce` controls only public unlock announcements, not achievement persistence;
-- `+Games` controls playful commands such as duel, horoscope, compat, and quotegame.
-
-No database schema migration is required for these commands when upgrading from a database already aligned with the current reference schema.
-
-Reference data note:
-
-- existing databases should contain the `CHANSET_LIST` entries `AchievementAnnounce` and `Games`;
-- the drift checker now reports missing `CHANSET_LIST` seed rows;
-- `tools/check_schema_drift.pl --generate-migration` may emit idempotent `INSERT` statements for missing chansets.
-
-Testing additions:
-
-```text
-t/cases/382_check_schema_drift_parser.t
-t/cases/383_dispatch_integrity.t
-t/cases/384_schema_drift_refdata.t
-```
-
-Before deploying this pass, run the static checks and the IRC smoke tests documented in [Testing](Testing).
-
-## Backup before upgrade
-
-Before upgrading code or schema:
+Example:
 
 ```bash
 mkdir -p /home/backupwws/mediabot_upgrade
 
-tar czf /home/backupwws/mediabot_upgrade/mediabot_v3_code_$(date +%Y%m%d_%H%M%S).tar.gz \
+tar -czf \
+  /home/backupwws/mediabot_upgrade/mediabot_code_$(date +%Y%m%d_%H%M%S).tar.gz \
   /home/mediabot/mediabot_v3
 
-mysqldump -u root -p --default-character-set=utf8mb4 mediabot \
+mysqldump \
+  -u root \
+  -p \
+  --default-character-set=utf8mb4 \
+  mediabot \
   > /home/backupwws/mediabot_upgrade/mediabot_db_$(date +%Y%m%d_%H%M%S).sql
 ```
 
-Adjust database name and paths for the target instance.
+Adjust paths and the database name for the actual instance.
 
-For example, Undernet or secondary instances may use different paths, configs, ports, charsets, or DB names.
+### 2. Prepare a separate 3.3 candidate tree
 
----
+Do not overwrite a running tree in place before validation.
 
-## Config upgrade discipline
+Use one official archive or clone/check out the exact `3.3` tag. Keep the old
+tree available for rollback.
 
-Never overwrite a production `mediabot.conf` with `mediabot.sample.conf`.
+### 3. Preserve and synchronise configuration
 
-Instead:
+Never replace a production configuration with `mediabot.sample.conf`.
 
-1. compare existing config with the current sample;
-2. add missing runtime keys carefully;
-3. preserve instance-specific values;
-4. preserve secrets;
-5. preserve historical charset decisions;
-6. preserve retention settings.
+Use the supported wizard:
 
-Important keys to review during upgrades:
+```bash
+./configure --config mediabot.conf
+```
+
+Configuration-only synchronisation:
+
+```bash
+./configure --config mediabot.conf --sync-only
+```
+
+The preservation-first workflow:
+
+- creates a timestamped backup;
+- preserves current values and secrets;
+- adds missing safe defaults;
+- keeps custom keys and sections;
+- normalises duplicate active keys;
+- does not apply generated migration SQL automatically.
+
+Review instance-specific values such as:
 
 ```text
-CHARSET_MODE
-CHANNEL_LOG_RETENTION_DAYS
-USER_SEEN_RETENTION_DAYS
-PARTYLINE_PORT
-PARTYLINE_STATUS_JSON
-PARTYLINE_EVAL_ENABLED
-METRICS_BIND
-METRICS_PORT
-CONN_SERVER_NETWORK
-CONN_NETWORK_TYPE
-CONN_PASS
-UNET_CSERVICE_*
-LIBERA_NICKSERV_PASSWORD
+database name/user/password
+IRC network and server credentials
+charset mode
+retention settings
+log and PID paths
+Partyline port and status path
+metrics bind and port
+radio paths and policy
+API keys
 ```
 
-For historical databases, especially old Undernet instances, do not casually switch charset behavior.
+### 4. Generate a database plan
 
----
-
-## Schema validation
-
-After installing or upgrading:
+Run the drift checker against the configuration that points to the **real
+target database**:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl \
+  --conf=mediabot.conf \
+  --generate-migration \
+  --types \
+  --indexes
 ```
 
-For another instance:
+For another instance, use its own config file, for example:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=/home/mediabot/mediabot3/mbundernet.conf --strict
+perl tools/check_schema_drift.pl \
+  --conf=mbundernet.conf \
+  --generate-migration \
+  --types \
+  --indexes
 ```
 
-The schema checker validates structure. It does not replace all reference-data migrations.
+Review the generated SQL. Do not apply it automatically.
 
-If a feature depends on reference rows, such as command metadata or chanset defaults, confirm the relevant migration or data insert is present.
+### 5. Review the ordered migrations
 
----
+The authoritative order is:
 
-## Testing after upgrade
+```text
+install/migrations/README.md
+```
 
-Minimum checks:
+The complete 3.3 migration sequence is:
+
+```text
+20260502_channel_ban.sql
+20260502_user_seen.sql
+mediabot_fun_commands_migration_20260512.sql
+20260515_claude_chanset.sql
+20260521_trivia_scores_note.sql
+20260603_karma_log.sql
+20260604_achievement_announce_chanset.sql
+20260604_chansets_mb115_mb118.sql
+20260706_channel_log_channel_ts.sql
+20260707_channel_report_chanset.sql
+20260707_didyoumean_chanset.sql
+20260707_factoid.sql
+20260707_factoids_chanset.sql
+20260708_onthisday_chanset.sql
+20260708_onthisday_digest_chanset.sql
+20260710_quotes_hits.sql
+```
+
+Apply only what the target database requires, in chronological order.
+
+Important late-release additions include:
+
+| Migration | Purpose |
+|---|---|
+| `20260706_channel_log_channel_ts.sql` | Composite channel/time index |
+| `20260707_channel_report_chanset.sql` | Per-channel report gate |
+| `20260707_didyoumean_chanset.sql` | Command-suggestion gate |
+| `20260707_factoid.sql` | `FACTOID` table |
+| `20260707_factoids_chanset.sql` | Per-channel factoid gate |
+| `20260708_onthisday_chanset.sql` | `OnThisDay` flag |
+| `20260708_onthisday_digest_chanset.sql` | Opt-in daily digest flag |
+| `20260710_quotes_hits.sql` | Quote recall counter and index |
+
+### 6. Validate strict drift
+
+After migration work:
 
 ```bash
-perl -c mediabot.pl
+perl tools/check_schema_drift.pl \
+  --conf=mediabot.conf \
+  --strict \
+  --types \
+  --indexes
+```
+
+A successful structural check is required before starting the upgraded bot.
+
+### 7. Run release checks
+
+At minimum:
+
+```bash
+perl -I. -c mediabot.pl
 find Mediabot -name '*.pm' -print -exec perl -I. -c {} \;
-perl -c tools/check_schema_drift.pl
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
-```
-
-Then:
-
-```bash
 perl t/test_commands.pl --verbose
+perl tools/security_audit.pl --quiet
+perl tools/startup_integrity_check.pl
 ```
 
-And when possible:
+Run live tests where a dedicated IRC test environment exists.
+
+See [Testing](Testing) for the complete workflow.
+
+### 8. Start in foreground
 
 ```bash
-perl t/test_live.pl --server localhost --channel '#testchan' --verbose
-```
-
-Preferred full run:
-
-```bash
-./t/full_test.sh -d /home/backupwws/mediabot_tests
-```
-
-See:
-
-- [Testing](Testing)
-
----
-
-## Grafana dashboard upgrade
-
-The recommended community dashboard is now the hourly Grafana dashboard:
-
-```text
-contrib/grafana/grafana_mediabot_community_hourly_v3.json
-```
-
-It is intended to replace older per-minute dashboard views for most installations.
-
-When upgrading:
-
-1. keep the old dashboard until the new one is imported successfully;
-2. enable metrics only on the instances that should be scraped;
-3. make sure each metrics-enabled instance has a unique `METRICS_PORT`;
-4. configure Prometheus scrape targets with stable `instance_name` labels;
-5. import the hourly dashboard in Grafana and select the Prometheus datasource;
-6. use longer time ranges for quiet IRC communities.
-
-Instances without metrics enabled will not appear in Grafana. This is normal.
-
-See:
-
-- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
-
----
-
-## Runtime validation after upgrade
-
-Start in foreground first:
-
-```bash
-cd /home/mediabot/mediabot_v3 || exit 1
-
 perl mediabot.pl --conf=mediabot.conf
 ```
 
-After foreground startup is clean, use systemd for long-running instances:
+Verify:
+
+- configuration and database loading;
+- IRC connection and channel JOINs;
+- network authentication;
+- register/login/status/uptime/help;
+- public and private routing;
+- URL handling;
+- Partyline;
+- metrics and radio when enabled;
+- clean shutdown.
+
+### 9. Switch the systemd instance
+
+Only after foreground validation:
 
 ```bash
 systemctl restart mediabot@dev
@@ -466,205 +418,209 @@ systemctl status mediabot@dev --no-pager
 journalctl -u mediabot@dev -n 80 --no-pager
 ```
 
-For multi-instance deployments, restart the specific instance:
+Use the real instance name, such as `mediabot@undernet`, where applicable.
 
-```bash
-systemctl restart mediabot@undernet
-journalctl -u mediabot@undernet -f
-```
+---
 
-Check:
+## 3.3 database and configuration changes
 
-- IRC connection;
-- channel joins;
-- NickServ/CService authentication if used;
-- public command routing;
-- admin command routing;
-- Partyline;
-- metrics;
-- URL title handling;
-- antiflood behavior.
+### Configuration coverage
 
-Useful IRC checks:
+The validated fresh installation generated and audited:
 
 ```text
-<prefix>help
-<prefix>version
-<prefix>uptime
-<prefix>whoami
+active sample keys : 125
+configured keys    : 125
+missing defaults   : 0
+custom/extra keys  : 0
+duplicate keys     : 0
+safety warnings    : 0
 ```
 
-Useful Partyline checks:
+`mediabot.sample.conf` remains the configuration source of truth.
+
+### New or newly required channel flags
+
+The 3.3 reference data includes, among others:
 
 ```text
-.stat
-.console 3
-.floodstatus
-.netsplit
+AchievementAnnounce
+Games
+ChannelReport
+DidYouMean
+Factoids
+OnThisDay
+OnThisDayDigest
 ```
 
-See:
+Missing seed rows can break features even when table structure is otherwise
+correct. The drift workflow checks reference data as well as structure.
 
-- [Running with systemd](Running-with-systemd)
+### Important schema additions
 
----
+- `FACTOID` stores per-channel shared facts;
+- `QUOTES.hits` tracks quote recall;
+- `idx_quotes_channel_hits` supports quote rankings;
+- `idx_channel_log_channel_ts` supports history and analytics queries;
+- `KARMA_LOG`, `TRIVIA_SCORES` and `NOTE` are part of the current reference
+  schema.
 
-
-
-## Recent development themes
-
-The current development line includes significant work in these areas.
-
-### Antiflood hardening
-
-Recent work added or improved:
-
-- cached DB-backed output antiflood parameters;
-- per-nick sliding-window flood guard;
-- per-channel input flood guard;
-- Partyline flood diagnostics;
-- warn-only flood tuning.
-
-Relevant docs:
-
-- [Configuration](Configuration)
-- [Partyline](Partyline)
-- [Troubleshooting](Troubleshooting)
-
-### Netsplit and reconnect behavior
-
-Recent work improved reconnect handling with:
-
-- throttled JOINs;
-- WHO refresh after JOIN;
-- netsplit metrics/diagnostics;
-- Partyline `.netsplit`.
-
-### Partyline safety
-
-Recent work fixed and hardened:
-
-- UTF-8 console writes;
-- DCC passive token redaction;
-- channel JOIN key redaction;
-- `.floodstatus`;
-- `.kv`;
-- status output.
-
-### Command and help consistency
-
-Recent work cleaned:
-
-- command dispatch;
-- internal help table;
-- generated command documentation;
-- `UserCommands` exports;
-- command-level docs.
-
-### Notes and reminders
-
-Recent work improved:
-
-- note length handling;
-- hash-backed note export/search;
-- reminder snooze safety;
-- `remindcancel all`.
+See [Database model](Database-model) for the structure. Use the SQL files as
+the exact source of types and defaults.
 
 ---
 
-## Release preparation checklist
+## Release validation evidence
 
-Before cutting a stable release:
+The 3.3 release was accepted after the following checks.
 
-1. run full static + live tests;
-2. perform a fresh install test;
-3. validate `mediabot.sample.conf`;
-4. validate `install/mediabot.sql`;
-5. validate `tools/check_schema_drift.pl`;
-6. regenerate command docs;
-7. update Configuration, Installation, Testing, Partyline, Troubleshooting;
-8. update README;
-9. prepare release notes;
-10. tag the release;
-11. build release archive;
-12. create GitHub release;
-13. update teuk.org if applicable;
-14. publish forum announcement.
+### Fresh installation
 
----
+- complete Debian 13 fresh installation;
+- atomic `mediabot.conf` creation;
+- 125/125 active configuration keys;
+- MariaDB schema and application-user creation;
+- application-user connection verification;
+- strict database validation.
 
-## Suggested release artifacts
-
-A release should include:
-
-- Git tag;
-- release notes;
-- source archive;
-- installation notes;
-- upgrade notes;
-- link to the wiki;
-- known compatibility notes.
-
-Example artifact names:
+### Security
 
 ```text
-mediabot_v3-3.3.tar.gz
-mediabot_v3-3.3.tar.xz
+Verdict: GO — all 11 security invariants hold.
 ```
 
+### Startup integrity
+
+```text
+41/41 modules loaded
+80 cross-module methods resolved
+197 dispatch handlers resolved
+```
+
+### Release packaging
+
+- annotated tag `3.3` resolved to
+  `129d61362bbdfe9949adec42cdd8b585bdd5b93a`;
+- gzip and xz streams validated;
+- SHA-256 and SHA-512 manifests validated;
+- `contrib/` and `plugins/` included;
+- `commit.sh`, `mediabot.conf`, `mp3/` and `node_modules/` excluded;
+- 824 archived paths;
+- deterministic compression settings recorded in the release metadata.
+
 ---
 
-## What to document in release notes
+## Compatibility and operational notes
 
-Each release note should include:
+### Historical databases
 
-- version;
-- date;
-- compatibility notes;
-- database migration notes;
-- configuration changes;
-- new commands;
-- changed access levels;
-- security hardening;
-- bug fixes;
-- testing status;
-- known issues.
+Do not casually change charset or retention on a long-running instance.
 
----
+Important values include:
 
-## Existing production instances
+```text
+CHARSET_MODE
+CHANNEL_LOG_RETENTION_DAYS
+USER_SEEN_RETENTION_DAYS
+```
 
-Known running instances may differ in important ways:
+### Channel-history features
 
-- different bot user;
-- different install path;
-- different database name;
-- different charset;
-- different IRC network;
-- different command prefix;
-- different Partyline port;
-- different metrics port;
-- different retention policy.
+`onthisday`, `mood`, `milestone`, activity hints and analytics can only use
+history that exists in `CHANNEL_LOG`.
 
-Do not assume one instance config can be copied to another.
+A new installation cannot recreate old channel history.
 
-For each instance, compare against the sample and add missing keys carefully.
+### Per-channel opt-in behavior
+
+Review channel settings after upgrade. New features are not automatically
+appropriate for every channel.
+
+Relevant flags include:
+
+```text
+DidYouMean
+Factoids
+OnThisDay
+OnThisDayDigest
+Games
+AchievementAnnounce
+```
+
+### Multi-instance deployments
+
+Every instance on the same host needs unique runtime resources, notably:
+
+```text
+MAIN_PID_FILE
+PARTYLINE_PORT
+PARTYLINE_STATUS_JSON
+METRICS_PORT
+```
+
+### Plugin/script bridge
+
+The bridge remains disabled and dry-run oriented by default. Merge required
+configuration keys carefully and test scripts in dry-run mode before allowing
+IRC actions.
+
+See [Plugin and script bridge](Plugin-and-script-bridge).
+
+### Monitoring
+
+Keep the existing dashboard until the replacement has been imported and
+validated. Each scraped instance needs a stable `instance_name` label and a
+unique metrics port.
+
+See [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana).
 
 ---
 
 ## Rollback plan
 
-Before an upgrade, make sure you can roll back:
+Prepare rollback before the maintenance window.
 
-1. stop the bot;
-2. restore previous code tree;
-3. restore previous `mediabot.conf`;
-4. restore database backup if schema/data changed;
-5. start in foreground;
-6. validate basic commands;
-7. only then daemonize.
+If the upgrade fails:
 
-Do not improvise rollback during an outage.
+1. stop the candidate instance;
+2. restore or reactivate the previous code tree;
+3. restore the previous configuration;
+4. restore the database backup if migrations or data changes must be reverted;
+5. start the old version in foreground;
+6. validate basic commands and network authentication;
+7. only then return it to systemd.
+
+Do not invent a rollback procedure during an outage.
+
+---
+
+## Maintainer release checklist
+
+For the next stable release:
+
+1. freeze the functional scope;
+2. run focused and complete tests;
+3. run security and startup-integrity checks;
+4. validate a fresh installation;
+5. validate an existing-instance upgrade;
+6. verify schema types, reference data and indexes;
+7. update the changelog, README and wiki;
+8. create the stable commit;
+9. create the annotated tag only after the commit is on the remote branch;
+10. build deterministic artifacts from the tag;
+11. verify checksums and archive exclusions;
+12. create the GitHub release;
+13. update the project website;
+14. only then start the next development line.
+
+---
+
+## Previous stable release
+
+Mediabot 3.1 remains the previous stable release.
+
+Its archives may be kept for historical comparison and rollback preparation,
+but new installations should use 3.3.
 
 ---
 
@@ -674,49 +630,9 @@ Do not improvise rollback during an outage.
 - [Configuration](Configuration)
 - [Database model](Database-model)
 - [Testing](Testing)
-- [Partyline](Partyline)
+- [Running with systemd](Running-with-systemd)
 - [Troubleshooting](Troubleshooting)
-
----
-
-## 3.2dev social and observability notes
-
-Recent development builds added:
-
-- social/community commands: `profil`, `radar`, `dashboard`, `leaderboard`, `chronos`, `features`, `observatory`, `mood`;
-- games: `duel`, `horoscope`, `compat`, `quotegame`;
-- proactive `quotegame` timeout;
-- `chronos short|full`;
-- `leaderboard` period filters for timestamped categories (`msgs`, `karma`);
-- `+Games` and `+AchievementAnnounce`;
-- schema drift parser hardening;
-- dispatch and reference-data tests.
-
-Before deployment, verify:
-
-```bash
-perl -c t/cases/383_dispatch_integrity.t
-perl t/cases/383_dispatch_integrity.t
-perl -c t/cases/384_schema_drift_refdata.t
-```
-
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-START -->
-## Plugin/script bridge release note
-
-The current 3.2 development line includes a new guarded plugin/script bridge for trusted external Perl, Python and Tcl scripts.
-
-The feature is intentionally safe by default:
-
-- disabled by default;
-- dry-run by default;
-- JSON protocol only;
-- no shell execution;
-- path containment checks;
-- bounded timeouts and output;
-- declared script failures block all actions;
-- IRC output requires explicit `ACTION_MODE=apply` plus `ALLOW_IRC=yes`.
-
-Documentation:
-
+- [Public commands](Public-commands)
+- [Social features and community analytics](Social-features-and-community-analytics)
+- [Developing plugins](Developing-plugins)
 - [Plugin and script bridge](Plugin-and-script-bridge)
-<!-- MB229-PLUGIN-SCRIPT-BRIDGE-END -->

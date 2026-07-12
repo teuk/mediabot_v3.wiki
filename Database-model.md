@@ -8,7 +8,7 @@ Status: generated from the current `install/mediabot.sql` reference schema.
 
 - Fresh install schema: `install/mediabot.sql`
 - Existing database upgrades: `install/migrations/`
-- Schema validation: `tools/check_schema_drift.pl --conf=mediabot.conf --strict`
+- Schema validation: `tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes`
 
 Use the MySQL/MariaDB client with an explicit charset and `SOURCE`; avoid shell redirection when documenting imports:
 
@@ -36,7 +36,10 @@ Mediabot's schema is organized around five main ideas:
 - `WEBLOG.password` is intentionally absent.
 - `CHANNEL_LOG.publictext` is `TEXT`, not a small varchar.
 - `CHANNEL_FLOOD` remains the DB-backed configuration for the legacy **outgoing** antiflood guard. Newer in-memory antiflood thresholds live in `mediabot.conf` under `[antiflood]`.
-- `KARMA_LOG` is now part of the current reference schema. `KARMA` stores the current score; `KARMA_LOG` stores the persistent vote history used by `!karmahist`.
+- `KARMA_LOG` is part of the current reference schema. `KARMA` stores the current score; `KARMA_LOG` stores the persistent vote history used by `!karmahist`.
+- `FACTOID` stores shared per-channel facts introduced in 3.3.
+- `QUOTES.hits` and `idx_quotes_channel_hits` support quote hall-of-fame rankings.
+- `idx_channel_log_channel_ts` supports channel-history and analytics queries.
 
 ## Reference values seeded by the schema
 
@@ -57,7 +60,9 @@ Lower numeric values mean higher privilege.
 
 ```text
 Youtube, UrlTitle, Weather, YoutubeSearch, NoColors, AntiFlood, Hailo,
-HailoChatter, RadioPub, Twitter, chatGPT, AppleMusic, RandomQuote, Claude
+HailoChatter, RadioPub, Twitter, chatGPT, AppleMusic, RandomQuote, Claude,
+AchievementAnnounce, Games, ChannelReport, DidYouMean, Factoids,
+OnThisDay, OnThisDayDigest
 ```
 
 These are enabled per channel through `CHANNEL_SET`.
@@ -92,14 +97,19 @@ These are enabled per channel through `CHANNEL_SET`.
 
 `CHANSET_LIST` is small reference data, but it is part of the runtime contract.
 
-Recent development builds rely on at least these social/community chansets:
+Mediabot 3.3 relies on these additional social/community chansets:
 
 ```text
 AchievementAnnounce
 Games
+ChannelReport
+DidYouMean
+Factoids
+OnThisDay
+OnThisDayDigest
 ```
 
-`AchievementAnnounce` controls public achievement unlock announcements. `Games` controls playful commands such as `duel`, `horoscope`, `compat`, and `quotegame`.
+`AchievementAnnounce` controls public achievement unlock announcements. `Games` controls playful commands such as `duel`, `horoscope`, `compat`, and `quotegame`. The remaining flags gate channel reports, typo suggestions, factoids, historical lookup and the opt-in daily historical digest.
 
 The schema drift checker now compares expected `CHANSET_LIST` seed rows from `install/mediabot.sql` with the live database. Missing reference rows may be reported even when the table structure itself is correct.
 
@@ -107,7 +117,8 @@ The schema drift checker now compares expected `CHANSET_LIST` seed rows from `in
 
 | Table | Primary key | Purpose | Main columns |
 |---|---|---|---|
-| `QUOTES` | `id_quotes` | Per-channel quote storage. | `id_quotes`, `id_channel`, `id_user`, `ts`, `quotetext` |
+| `QUOTES` | `id_quotes` | Per-channel quote storage and recall ranking. | `id_quotes`, `id_channel`, `id_user`, `ts`, `quotetext`, `hits` |
+| `FACTOID` | `id_factoid` | Shared per-channel keyword/value facts with authorship and recall counts. | `id_factoid`, `id_channel`, `keyword`, `value`, `created_by`, `created_by_nick`, `created_at`, `updated_at`, `hits` |
 | `RESPONDERS` | `id_responders` | Per-channel responder triggers and answers. | `id_responders`, `id_channel`, `hits`, `chance`, `responder`, `answer` |
 | `PUBLIC_COMMANDS` | `id_public_commands` | Database-backed public custom commands. | `id_public_commands`, `id_user`, `id_public_commands_category`, `creation_date`, `command`, `description`, `action`, `hits`, … (9 cols) |
 | `PUBLIC_COMMANDS_CATEGORY` | `id_public_commands_category` | Categories for PUBLIC_COMMANDS. | `id_public_commands_category`, `description` |
@@ -237,7 +248,7 @@ A fresh install using the current `install/mediabot.sql` already includes `KARMA
 For a new database, import `install/mediabot.sql` only, then run the schema checker:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 ```
 
 ### Existing database
@@ -258,7 +269,7 @@ SOURCE /home/mediabot/mediabot_v3/install/migrations/20260515_claude_chanset.sql
 Then:
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict
+perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
 ```
 
 Note: the drift checker validates schema structure. Reference-data migrations, such as adding a chanset row, may still be needed when upgrading old databases.
@@ -395,6 +406,13 @@ Primary key: `id_channel_log`
 | `nick` | `VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL` |
 | `userhost` | `VARCHAR(255) NOT NULL` |
 | `publictext` | `TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL` |
+
+Important indexes:
+
+```text
+idx_channel_log_id_channel (id_channel)
+idx_channel_log_channel_ts (id_channel, ts)
+```
 
 ### `CHANNEL_PURGED`
 
@@ -635,6 +653,39 @@ Primary key: `id_quotes`
 | `id_user` | `BIGINT UNSIGNED NOT NULL` |
 | `ts` | `TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 | `quotetext` | `VARCHAR(255) NOT NULL` |
+| `hits` | `BIGINT UNSIGNED NOT NULL DEFAULT 0` |
+
+Important index:
+
+```text
+idx_quotes_channel_hits (id_channel, hits)
+```
+
+### `FACTOID`
+
+Purpose: Shared per-channel facts used by `!learn`, `!whatis`, `!factoid`,
+`!factoids`, `!forget` and `?keyword`.
+
+Primary key: `id_factoid`
+
+| Column | Type / attributes |
+|---|---|
+| `id_factoid` | `BIGINT UNSIGNED NOT NULL AUTO_INCREMENT` |
+| `id_channel` | `BIGINT UNSIGNED NOT NULL` |
+| `keyword` | `VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL` |
+| `value` | `VARCHAR(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL` |
+| `created_by` | `BIGINT UNSIGNED DEFAULT NULL` |
+| `created_by_nick` | `VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL` |
+| `created_at` | `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP` |
+| `updated_at` | `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` |
+| `hits` | `BIGINT UNSIGNED NOT NULL DEFAULT 0` |
+
+Important keys:
+
+```text
+UNIQUE KEY uniq_factoid_channel_keyword (id_channel, keyword)
+KEY idx_factoid_created_by (created_by)
+```
 
 ### `RESPONDERS`
 
@@ -837,6 +888,11 @@ Important current entries include:
 ```text
 AchievementAnnounce
 Games
+ChannelReport
+DidYouMean
+Factoids
+OnThisDay
+OnThisDayDigest
 UrlTitle
 Youtube
 YoutubeSearch

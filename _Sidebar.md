@@ -3,13 +3,13 @@
 ## Start here
 
 - [Home](Home)
-- [Using Mediabot](Using-Mediabot)
+- [Release 3.3 and upgrade notes](Release-and-upgrade-notes)
 - [Installation](Installation)
 - [Configuration](Configuration)
-- [Release and upgrade notes](Release-and-upgrade-notes)
 
 ## Use the bot
 
+- [Using Mediabot](Using-Mediabot)
 - [Public commands](Public-commands)
 - [Social features and community analytics](Social-features-and-community-analytics)
 - [Private and admin commands](Private-and-admin-commands)

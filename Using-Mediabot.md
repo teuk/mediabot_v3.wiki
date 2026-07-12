@@ -171,7 +171,7 @@ Some admin/master commands can close or inspect polls, but regular users can usu
 
 If `+UrlTitle` is enabled, just paste a link. The bot can show badges and details for many services.
 
-Examples of supported behavior in current development builds:
+Examples of supported behavior in Mediabot 3.3:
 
 ```text
 [AppleMusic] Abbey Road (2019 Mix) - by The Beatles - album - 1969 - 17 tracks

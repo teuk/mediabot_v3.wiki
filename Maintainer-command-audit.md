@@ -2,7 +2,7 @@
 
 Generated from the current Mediabot source tree.
 
-- Documentation target: current `3.2dev-*` development tree
+- Documentation target: stable `3.3` release
 - Source: `Mediabot/Mediabot.pm`
 
 This page is a maintainer aid, not a user guide.

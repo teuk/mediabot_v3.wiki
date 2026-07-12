@@ -1,9 +1,9 @@
 # Installation
 
-This page is the supported installation guide for the **current Mediabot v3 development tree**.
+This page is the supported installation guide for the **Mediabot 3.3 stable release**.
 
-The current public code remains on the `3.2dev-*` line. The future stable `3.3`
-release has **not** been declared yet.
+Use the official 3.3 release archive for a conservative deployment. The exact
+Git tag is also supported when a Git checkout is preferred.
 
 The reference platform is Debian 13 with MariaDB. The same principles apply to
 recent Debian-based systems, but package names may differ.
@@ -19,7 +19,7 @@ A normal fresh installation has six stages:
 
 1. install the Debian bootstrap packages as `root`;
 2. create the dedicated `mediabot` Unix account;
-3. clone the repository as `mediabot`;
+3. download the 3.3 archive or clone the exact `3.3` tag as `mediabot`;
 4. run `./configure` as `mediabot`;
 5. validate the generated configuration, CPAN modules and database;
 6. start once in foreground, then install the systemd service.
@@ -53,7 +53,7 @@ Use `root` only for:
 
 Use the dedicated `mediabot` account for:
 
-- cloning the repository;
+- downloading or cloning the release source;
 - running `./configure`;
 - editing `mediabot.conf`;
 - running tests;
@@ -201,28 +201,66 @@ Mediabot itself must never run as `root`.
 
 ---
 
-## 3. Clone the repository
+## 3. Get Mediabot 3.3
+
+### Recommended: official release archive
 
 Run as `mediabot`:
 
 ```bash
 cd /home/mediabot || exit 1
 
-git clone https://github.com/teuk/mediabot_v3.git
+curl -fLO \
+  https://teuk.org/downloads/mediabot/mediabot_v3-3.3.tar.xz
+
+curl -fLO \
+  https://teuk.org/downloads/mediabot/mediabot_v3-3.3-SHA256SUMS
+```
+
+Verify the archive you downloaded:
+
+```bash
+grep ' mediabot_v3-3.3.tar.xz$' \
+  mediabot_v3-3.3-SHA256SUMS \
+  | sha256sum -c -
+```
+
+Extract it and keep the conventional runtime path used by the documentation:
+
+```bash
+tar -xJf mediabot_v3-3.3.tar.xz
+mv mediabot_v3-3.3 mediabot_v3
 
 cd /home/mediabot/mediabot_v3 || exit 1
 cat VERSION
 ```
 
-The current development tree uses a version such as:
+Expected:
 
 ```text
-3.2dev-YYYYMMDD_HHMMSS
+3.3
 ```
 
-When a stable release is published, use the release archive and the
-instructions attached to that release instead of assuming the Git development
-tree is identical.
+The gzip archive and SHA-512 sums are also available from the
+[GitHub release](https://github.com/teuk/mediabot_v3/releases/tag/3.3) and the
+official mirror.
+
+### Alternative: exact Git tag
+
+```bash
+cd /home/mediabot || exit 1
+
+git clone \
+  --branch 3.3 \
+  --depth 1 \
+  https://github.com/teuk/mediabot_v3.git
+
+cd /home/mediabot/mediabot_v3 || exit 1
+cat VERSION
+```
+
+Do not install an unspecified moving branch when the goal is a stable 3.3
+deployment.
 
 ---
 
@@ -413,7 +451,9 @@ cd /home/mediabot/mediabot_v3 || exit 1
 
 perl tools/check_schema_drift.pl \
   --conf=mediabot.conf \
-  --strict
+  --strict \
+  --types \
+  --indexes
 ```
 
 A current fresh database should pass without manually applying historical
@@ -964,12 +1004,14 @@ Before calling the installation successful, confirm all of the following:
 ```text
 [ ] MariaDB is active
 [ ] mediabot runs as a dedicated non-root user
-[ ] VERSION shows 3.2dev-* for the current development tree
+[ ] VERSION is exactly 3.3 for the stable release
 [ ] mediabot.conf exists, belongs to mediabot and is mode 0600
 [ ] strict configuration audit passes
 [ ] DBI and DBD::MariaDB load from Perl
 [ ] install/cpan_install.sh --verify-only passes as mediabot
-[ ] schema drift strict check passes
+[ ] schema drift strict check passes with types and indexes
+[ ] security audit passes
+[ ] startup integrity check passes
 [ ] syntax checks pass
 [ ] foreground startup connects and joins
 [ ] private register/login payloads are redacted in logs

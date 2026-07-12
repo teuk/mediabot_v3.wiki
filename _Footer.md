@@ -1,3 +1,3 @@
 ---
 
-[Mediabot v3](Home) · [Installation](Installation) · [Configuration](Configuration) · [Testing](Testing) · [Troubleshooting](Troubleshooting)
+[Mediabot 3.3](Home) · [Release and upgrades](Release-and-upgrade-notes) · [Installation](Installation) · [Configuration](Configuration) · [Testing](Testing) · [Troubleshooting](Troubleshooting)

@@ -1,6 +1,6 @@
 # Public commands
 
-This page documents the public commands available in the current Mediabot v3 development tree.
+This page documents the public commands available in the Mediabot 3.3 stable release.
 
 It is written for normal IRC users first. You should be able to use this page even if you do not operate the bot and do not know the database or server internals.
 
@@ -294,7 +294,7 @@ These usually require `+Games`.
 
 When `+UrlTitle` and related feature flags are enabled, Mediabot can automatically catch pasted URLs and display compact details.
 
-Supported examples in current development builds include:
+Supported examples in Mediabot 3.3 include:
 
 ```text
 Apple Music: artist/type/year/tracks when available

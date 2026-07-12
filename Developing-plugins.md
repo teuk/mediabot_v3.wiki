@@ -581,7 +581,7 @@ systemctl status mediabot@dev --no-pager
 journalctl -u mediabot@dev -n 80 --no-pager
 ```
 
-Do not restart `mediabot@undernet` while testing the development tree.
+Do not restart `mediabot@undernet` while testing changes on the development instance.
 
 ---
 
