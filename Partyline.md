@@ -28,6 +28,7 @@ Partyline commands are not IRC commands. They use their own dot-prefixed syntax:
 
 ```text
 .help
+.status
 .stat
 .console 3
 .floodstatus
@@ -199,6 +200,7 @@ After authentication, commands start with a dot:
 
 ```text
 .help
+.status
 .stat
 .console 3
 .floodstatus
@@ -266,22 +268,58 @@ This matters when IRC output contains Unicode characters, for example heatmap ba
 
 Shows available Partyline commands.
 
-### Status
+### Runtime health status
+
+```text
+.status
+```
+
+Shows process and infrastructure status. This is distinct from `.stat`, which
+lists the IRC channels known to the bot.
+
+Current builds use the same process-start timestamp as IRC `uptime` and
+`status`. A reconnect does not reset the reported process age.
+
+Development 3.4dev adds in-memory health lines such as:
+
+```text
+DB:       up
+Loop:     no stall detected
+GlobalAF: ok (0 msgs in window)
+FloodQ:   empty
+AchvQ:    empty
+Archive:  enabled, no run yet
+```
+
+Possible archive states are:
+
+```text
+Archive:  disabled
+Archive:  enabled, no run yet
+Archive:  worker running (pid 4242)
+Archive:  last run Sat Jul 26 04:12:03 2026 exit=0 in 41.27s
+```
+
+- `FloodQ` reports deferred outgoing messages by channel. `UNARMED` means a
+  non-empty queue has no drain timer armed and needs investigation.
+- `AchvQ` reports achievement checks waiting for their asynchronous worker.
+- `Archive` reports the current archive worker before any older completed
+  result. A non-zero exit or signal indicates a failed pass.
+- The status command reads maintained in-memory state. It does not run a
+  synchronous database health query or archive query.
+
+Other runtime information includes uptime, connected sessions and active
+Partyline identities.
+
+### Channel table
 
 ```text
 .stat
 ```
 
-Shows bot status.
-
-Current builds use the same process-start timestamp as IRC `uptime` and `status`. A reconnect does not reset the reported process age. Additional runtime information may include:
-
-- uptime;
-- connected sessions;
-- Claude/AI session state;
-- cooldown state;
-- antiflood state;
-- memory/RSS information when available.
+Lists known channels, connection state, nick counts, channel owner and enabled
+chansets. This command may use its short-lived channel metadata cache and is not
+the archive worker status command.
 
 ### Who am I?
 
@@ -794,6 +832,7 @@ Use:
 
 ```text
 .netsplit
+.status
 .stat
 .console 3
 ```
@@ -807,6 +846,7 @@ Then inspect logs for JOIN throttling and WHO refresh messages.
 After starting the bot:
 
 ```text
+.status
 .stat
 .console 3
 .floodstatus

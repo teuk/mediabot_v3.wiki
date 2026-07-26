@@ -169,6 +169,91 @@ Database connection and charset behavior. Fresh installs should use `CHARSET_MOD
 | `MAIN_PROG_DBPORT` | `3306` |  |
 | `CHARSET_MODE` | `utf8mb4` | Database charset/session mode: `utf8mb4`, `latin1`, or `off`. |
 
+#### Development 3.4dev: queryable channel log archive
+
+> This section documents the moving `3.4dev` line. The stable 3.3 defaults
+> remain unchanged and the archive is disabled unless an archive database name
+> is configured.
+
+The archive keeps old channel events queryable in a second logical database on
+the **same MariaDB server**. It does not move work to another server: both
+databases still share CPU, storage and the MariaDB buffer pool.
+
+The feature is disabled by default:
+
+```ini
+[mysql]
+CHANNEL_LOG_ARCHIVE_DBNAME=
+```
+
+A conservative presence-only example is:
+
+```ini
+[mysql]
+CHANNEL_LOG_ARCHIVE_DBNAME=archives_mediabot
+CHANNEL_LOG_ARCHIVE_PRESENCE_DAYS=7
+CHANNEL_LOG_ARCHIVE_EVENTS=join,quit,mode,part,nick,kick
+CHANNEL_LOG_ARCHIVE_CONTENT_DAYS=0
+CHANNEL_LOG_ARCHIVE_CONTENT_EVENTS=public,action,notice,topic,invite
+CHANNEL_LOG_ARCHIVE_MAX_PER_RUN=200000
+```
+
+| Key | Meaning |
+|---|---|
+| `CHANNEL_LOG_ARCHIVE_DBNAME` | Logical database containing `CHANNEL_LOG_ARCHIVE`. Empty disables the worker. Only letters, digits and `_` are accepted. |
+| `CHANNEL_LOG_ARCHIVE_PRESENCE_DAYS` | Presence events older than this age become eligible. Runtime range: 1–3650 days. |
+| `CHANNEL_LOG_ARCHIVE_EVENTS` | Presence event types moved by the first retention policy. |
+| `CHANNEL_LOG_ARCHIVE_CONTENT_DAYS` | Content retention age. `0` keeps content in the live table. Runtime range when enabled: 1–36500 days. |
+| `CHANNEL_LOG_ARCHIVE_CONTENT_EVENTS` | Content event types moved when `CONTENT_DAYS` is greater than zero. |
+| `CHANNEL_LOG_ARCHIVE_MAX_PER_RUN` | Strict ceiling for one daily pass. Runtime range: 5000–2000000 rows. |
+
+When the archive is enabled, keep the legacy live-table purge disabled:
+
+```ini
+[main]
+CHANNEL_LOG_RETENTION_DAYS=0
+```
+
+The legacy purge is monolithic and cannot prove that every row outside the
+bounded archive pass was copied. Mediabot therefore refuses that purge while
+`CHANNEL_LOG_ARCHIVE_DBNAME` is configured.
+
+Create the logical archive database once with an administrative MariaDB
+account. Replace the example database and account names with the local values:
+
+```sql
+CREATE DATABASE IF NOT EXISTS `archives_mediabot`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+GRANT SELECT, INSERT, CREATE
+ON `archives_mediabot`.*
+TO 'mediabot'@'localhost';
+
+SHOW GRANTS FOR 'mediabot'@'localhost';
+```
+
+The bot creates `CHANNEL_LOG_ARCHIVE` with `CREATE TABLE ... LIKE CHANNEL_LOG`
+when needed. It moves rows in batches of 5000 using an
+insert–verify–delete sequence and preserves the original primary keys. A
+failed verification prevents deletion from the live table.
+
+The worker is scheduled daily and runs in an isolated child process, so a
+catch-up pass does not block the IRC event loop. The age predicate is based on
+“older than N days”, allowing an instance that was offline to catch up on its
+next passes, subject to `MAX_PER_RUN`.
+
+Archive-aware history commands query each useful table separately and merge
+the results in Perl. A `content` lookup does not open a presence-only archive,
+and recent-window commands continue to use the live table.
+
+See also:
+
+- [Development line 3.4dev](Development-line-3.4dev)
+- [Database model — CHANNEL_LOG archive](Database-model#development-34dev-channel-log-archive)
+- [Partyline runtime status](Partyline#runtime-health-status)
+- [Archive troubleshooting](Troubleshooting#development-34dev-channel-history-archive)
+
 ### `[connection]`
 
 IRC network identity and connection settings.

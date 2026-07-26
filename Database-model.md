@@ -208,12 +208,69 @@ The newer in-memory guards, such as per-nick and global channel input throttling
 
 ### `CHANNEL_LOG` and `USER_SEEN`
 
-`CHANNEL_LOG` is the historical event/message log. `USER_SEEN` is a compact last-seen cache keyed by nick. Retention is controlled by configuration keys, notably:
+`CHANNEL_LOG` is the historical event/message log. `USER_SEEN` is a compact
+last-seen cache keyed by nick.
+
+Stable retention is controlled by:
 
 - `CHANNEL_LOG_RETENTION_DAYS`
 - `USER_SEEN_RETENTION_DAYS`
 
 Production instances that preserve history may intentionally set these to `0`.
+
+#### Development 3.4dev: channel log archive
+
+The development archive is not a new table in `install/mediabot.sql`. It is a
+queryable twin created in a separately configured logical database on the same
+MariaDB server:
+
+```text
+live database:     mediabot.CHANNEL_LOG
+archive database:  archives_mediabot.CHANNEL_LOG_ARCHIVE
+```
+
+The worker creates the archive table with:
+
+```sql
+CREATE TABLE IF NOT EXISTS archives_mediabot.CHANNEL_LOG_ARCHIVE
+LIKE CHANNEL_LOG;
+```
+
+The twin therefore begins with the same columns, primary key and indexes as the
+live table. The original `id_channel_log` values are preserved during a move.
+
+For each bounded batch, Mediabot:
+
+1. selects eligible live primary keys;
+2. performs `INSERT IGNORE ... SELECT *`;
+3. verifies that every archived row matches the live row identity;
+4. deletes only the verified live rows.
+
+A crash between insertion and deletion is replay-safe because the same primary
+key is reused. A verification or SQL failure leaves the live rows in place.
+
+Two retention policies can coexist:
+
+- **presence** — normally `join`, `quit`, `mode`, `part`, `nick`, `kick`;
+- **content** — optionally `public`, `action`, `notice`, `topic`, `invite`.
+
+With `CHANNEL_LOG_ARCHIVE_CONTENT_DAYS=0`, message content remains entirely in
+the live table. History readers use a scope (`content`, `presence` or `all`) so
+they do not query an archive that cannot contain the requested data.
+
+Queries are issued per table and their bounded or aggregated results are merged
+in Perl. Mediabot does not use a large derived `UNION ALL` over both complete
+tables. This keeps table-local indexes and `ORDER BY ... LIMIT` useful, but the
+archive still shares the same MariaDB resources and very large career
+aggregations can remain expensive.
+
+`USER_SEEN` remains separate from the archive. Keeping
+`USER_SEEN_RETENTION_DAYS=0` preserves its compact last-seen records
+indefinitely; historical fallbacks such as first appearance can consult the
+appropriate live/archive sources.
+
+See [Configuration — queryable CHANNEL_LOG archive](Configuration#development-34dev-queryable-channel-log-archive)
+for the keys, grants and operational example.
 
 ### `REMINDERS`
 

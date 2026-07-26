@@ -20,8 +20,9 @@ monitoring, tests and upgrade tooling.
 Mediabot uses odd minor versions for stable releases and even minor versions
 for development lines.
 
-The wiki now documents the **3.3 stable release**. Development-only behavior
-must be identified explicitly when the `3.4dev` line starts.
+The wiki documents the **3.3 stable release** as its conservative production
+baseline. Development-only behavior is kept separate in
+[Development line 3.4dev](Development-line-3.4dev).
 
 ### Official 3.3 links
 

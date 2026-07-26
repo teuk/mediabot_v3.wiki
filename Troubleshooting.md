@@ -418,6 +418,148 @@ perl t/test_commands.pl --filter '379' --verbose
 
 # Database/runtime command problems
 
+## Development 3.4dev: channel-history archive
+
+The archive is disabled unless `CHANNEL_LOG_ARCHIVE_DBNAME` is set. Start by
+checking the private configuration without displaying the database password:
+
+```bash
+cd /home/mediabot/mediabot_v3 || exit 1
+
+grep -E   '^(CHANNEL_LOG_RETENTION_DAYS|CHANNEL_LOG_ARCHIVE_[A-Z_]+)='   mediabot.conf
+```
+
+A safe presence-only setup normally includes:
+
+```text
+CHANNEL_LOG_RETENTION_DAYS=0
+CHANNEL_LOG_ARCHIVE_DBNAME=archives_mediabot
+CHANNEL_LOG_ARCHIVE_PRESENCE_DAYS=7
+CHANNEL_LOG_ARCHIVE_CONTENT_DAYS=0
+CHANNEL_LOG_ARCHIVE_MAX_PER_RUN=200000
+```
+
+### `.status` says `Archive: disabled`
+
+`CHANNEL_LOG_ARCHIVE_DBNAME` is empty, absent or not loaded by the running
+instance. This is normal when the feature is intentionally disabled.
+
+Confirm that the edited file is the configuration used by that instance, then
+restart or rehash according to the normal instance procedure.
+
+### `.status` says `enabled, no run yet`
+
+The database name is configured but no worker completion has been recorded in
+the current process.
+
+The archive scheduler runs daily. A process restart clears the in-memory
+last-run display, even though rows already stored in the archive remain there.
+Check the journal before assuming the worker never ran:
+
+```bash
+journalctl -u 'mediabot@INSTANCE' -n 300 --no-pager   | grep -Ei 'channel_log_archive|archive worker'
+```
+
+Replace `INSTANCE` with the actual systemd template instance name.
+
+### The archive database or table cannot be created
+
+Typical log text includes:
+
+```text
+cannot ensure ...CHANNEL_LOG_ARCHIVE
+Access denied
+check GRANTs
+```
+
+Verify the logical database and grants with an administrative MariaDB account:
+
+```sql
+SHOW DATABASES LIKE 'archives_mediabot';
+SHOW GRANTS FOR 'mediabot'@'localhost';
+```
+
+The bot account needs these rights on the archive database:
+
+```sql
+GRANT SELECT, INSERT, CREATE
+ON `archives_mediabot`.*
+TO 'mediabot'@'localhost';
+```
+
+The live database account must retain the normal rights needed to read and
+delete eligible rows from `CHANNEL_LOG`.
+
+### Verify the archive without modifying data
+
+```sql
+SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_ROWS
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'archives_mediabot'
+  AND TABLE_NAME = 'CHANNEL_LOG_ARCHIVE';
+
+SELECT
+    COUNT(*) AS archived_rows,
+    MIN(ts) AS oldest_row,
+    MAX(ts) AS newest_row
+FROM `archives_mediabot`.`CHANNEL_LOG_ARCHIVE`;
+```
+
+`TABLE_ROWS` is an estimate for InnoDB. Use `COUNT(*)` when an exact value is
+needed.
+
+An empty archive is not automatically an error: no rows may yet be older than
+the configured policy, or the daily worker may not have completed its first
+eligible pass.
+
+### The worker exits non-zero
+
+Inspect the journal for the first archive error. The worker is deliberately
+fail-closed:
+
+- failed creation, selection, insertion, verification or deletion returns a
+  non-zero exit;
+- a failed verification does not delete the live rows;
+- the next daily pass can retry eligible rows.
+
+Do not manually delete live rows merely to make the worker appear successful.
+
+### Historical commands are slower than expected
+
+The archive is queryable, but it is not free storage. A second logical database
+on the same MariaDB server still shares CPU, disk and the buffer pool.
+
+Development builds reduce unnecessary work by:
+
+- opening the archive only for the requested `content`, `presence` or `all`
+  scope;
+- querying each table separately;
+- applying table-local limits;
+- merging the results in Perl.
+
+Large full-career rankings and aggregations can nevertheless remain expensive.
+Keep `CONTENT_DAYS=0` unless content archiving is required, use a conservative
+`MAX_PER_RUN`, and inspect MariaDB load before enabling large production
+retention policies.
+
+### A historical command returns `Database error`
+
+A successful query with zero rows is not treated as a database failure.
+
+The live `CHANNEL_LOG` source is mandatory. If it fails, the command refuses to
+present an archive-only answer. An archive failure before any archived row can
+preserve a valid live result; a partial archive read is rejected rather than
+presented as a complete history.
+
+Check the database journal and Mediabot log instead of assuming that “nothing
+was found”.
+
+See also:
+
+- [Configuration — queryable CHANNEL_LOG archive](Configuration#development-34dev-queryable-channel-log-archive)
+- [Database model — CHANNEL_LOG archive](Database-model#development-34dev-channel-log-archive)
+- [Partyline runtime health status](Partyline#runtime-health-status)
+
 ## Partyline `.ai quota` is sent to Claude as a prompt
 
 ### Symptom

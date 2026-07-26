@@ -262,6 +262,38 @@ cat VERSION
 Do not install an unspecified moving branch when the goal is a stable 3.3
 deployment.
 
+### Development and contribution checkout (`3.4dev`, not stable)
+
+Use this path only when you deliberately want the current development tree for
+testing, review or contribution. It is **not** the recommended source for a
+conservative production deployment.
+
+Run as `mediabot`:
+
+```bash
+cd /home/mediabot || exit 1
+
+git clone https://github.com/teuk/mediabot_v3.git
+
+cd /home/mediabot/mediabot_v3 || exit 1
+git branch --show-current
+cat VERSION
+```
+
+Expected shape:
+
+```text
+master
+3.4dev-...
+```
+
+The default branch moves as development continues. Pin a reviewed commit before
+using it for a long-running instance, and keep the stable 3.3 instructions above
+for reproducible production installations.
+
+See [Development line 3.4dev](Development-line-3.4dev) for the scope and status
+of development-only behavior.
+
 ---
 
 ## 4. Run the supported configuration wizard
