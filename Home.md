@@ -1,144 +1,94 @@
-# Mediabot v3
+# Mediabot v3 documentation
 
-Welcome to the official wiki for **Mediabot v3**, a multi-purpose IRC bot
-written in Perl for long-running IRC communities.
+Mediabot is an IRC community bot with channel administration, persistent MariaDB-backed memory, social analytics, optional AI features, radio tooling, a web console, Prometheus metrics and a TCP/DCC Partyline.
 
-Mediabot provides public commands, channel memory, quotes, factoids, social
-analytics, URL and media helpers, radio integration, Partyline administration,
-monitoring, tests and upgrade tooling.
+This wiki documents two supported source lines:
 
----
+| Line | Status | Use it when |
+| --- | --- | --- |
+| **3.5** | Current stable release | You want a production installation with a fixed, published source archive. |
+| **3.6dev** | Current development line | You are testing current development or contributing to the project. |
 
-## Current release status
+The commands shown throughout the wiki use `!` as the example IRC prefix:
 
-| Line | Status |
-|---|---|
-| `3.3` | **Current stable release** — published 2026-07-12 |
-| `3.1` | Previous stable release |
-| `3.4dev` | Next development line |
-
-Mediabot uses odd minor versions for stable releases and even minor versions
-for development lines.
-
-The wiki documents the **3.3 stable release** as its conservative production
-baseline. Development-only behavior is kept separate in
-[Development line 3.4dev](Development-line-3.4dev).
-
-### Official 3.3 links
-
-- [GitHub release 3.3](https://github.com/teuk/mediabot_v3/releases/tag/3.3)
-- [Download `tar.gz`](https://teuk.org/downloads/mediabot/mediabot_v3-3.3.tar.gz)
-- [Download `tar.xz`](https://teuk.org/downloads/mediabot/mediabot_v3-3.3.tar.xz)
-- [SHA-256 sums](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-SHA256SUMS)
-- [SHA-512 sums](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-SHA512SUMS)
-- [Release provenance](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-RELEASE.txt)
-- [Archive manifest](https://teuk.org/downloads/mediabot/mediabot_v3-3.3-FILES.txt)
-
-The previous 3.1 archives remain available for historical and rollback use.
-
----
-
-## Start here
-
-### Use the bot
-
-- [Using Mediabot as a regular IRC user](Using-Mediabot)
-- [Public commands](Public-commands)
-- [Social features and community analytics](Social-features-and-community-analytics)
-- [Command level index](Command-level-index)
-
-### Install or configure the bot
-
-- [Installation](Installation)
-- [Configuration](Configuration)
-- [Running with systemd](Running-with-systemd)
-
-### Upgrade or operate an existing instance
-
-- [Release 3.3 and upgrade notes](Release-and-upgrade-notes)
-- [Database model](Database-model)
-- [Testing](Testing)
-- [Troubleshooting](Troubleshooting)
-- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
-
-### Extend the bot
-
-- [Developing plugins](Developing-plugins)
-- [Plugin and script bridge](Plugin-and-script-bridge)
-
----
-
-## What is in Mediabot 3.3?
-
-Depending on configuration and channel settings, Mediabot can handle:
-
-- public help and command discovery;
-- user activity, profiles and `seen` lookups;
-- channel dashboards, rankings, history and milestones;
-- quotes, quote games and quote hall of fame;
-- persistent shared factoids with `?keyword` recall;
-- polls, reminders, delayed `tell` messages and notes;
-- karma, trivia, achievements and lightweight games;
-- URL details for common services;
-- optional AI helpers;
-- radio and media helpers;
-- private/admin channel operation;
-- Partyline administration;
-- Prometheus monitoring;
-- static, live, security and startup-integrity validation.
-
-Useful 3.3 commands include:
-
-```text
-seen, stats, mood, onthisday, milestone, recap, dashboard,
-leaderboard, chronos, achievements, factoids, topquote,
-convert, tell, quotegame
+```irc
+!help
+!tellme Explain IRC channel modes
+!chanset #channel +Games
 ```
 
-The detailed command syntax belongs in [Public commands](Public-commands), while
-installation and upgrade procedures are kept in their dedicated pages to avoid
-duplicating operational instructions here.
+The real prefix is set by `MAIN_PROG_CMD_CHAR`. Replace `!` only when your instance deliberately uses another prefix. Partyline commands are different and retain their leading dot, for example `.status`.
 
----
+## Choose your path
 
-## Existing database reminder
+### Install Mediabot for the first time
 
-A fresh install uses the current `install/mediabot.sql` reference schema.
+Start with [Installation](Installation). It has two separate paths:
 
-An existing instance must be checked against the **real configuration and real
-database**. Generate a reviewable plan first:
+- install the current **stable 3.5** release from a verified release archive;
+- install **3.6dev** from the current Git development branch.
 
-```bash
-perl tools/check_schema_drift.pl \
-  --conf=mediabot.conf \
-  --generate-migration \
-  --types \
-  --indexes
-```
+Continue with [Configuration](Configuration), [Chansets](Chansets) and [Running with systemd](Running-with-systemd).
 
-After reviewing and applying only the required ordered migrations:
+### Upgrade an existing instance
 
-```bash
-perl tools/check_schema_drift.pl \
-  --conf=mediabot.conf \
-  --strict \
-  --types \
-  --indexes
-```
+Do not load the fresh schema over an existing database. Follow [Release and upgrade notes](Release-and-upgrade-notes), then use the ordered workflow in [Database migrations](Database-migrations).
 
-Do not infer an upgrade from the fresh-install SQL file alone. See
-[Release 3.3 and upgrade notes](Release-and-upgrade-notes).
+### Use the bot on IRC
 
----
+Start with [Using Mediabot](Using-Mediabot), then browse:
 
-## Project philosophy
+- [Public commands](Public-commands) for task-oriented examples;
+- [Complete command reference](Command-reference) for every built-in IRC command;
+- [Access levels](Access-levels) for global roles and per-channel numeric levels;
+- [Chansets](Chansets) for per-channel feature switches.
 
-The goal is not merely to add commands. Mediabot should remain:
+### Operate optional services
 
-- useful to normal IRC users;
-- understandable by new operators;
-- safe to install and upgrade;
-- maintainable over long periods;
-- testable and releasable without guesswork.
+| Service | Guide |
+| --- | --- |
+| mbweb web console | [mbweb console](Mbweb-console) |
+| Icecast, Liquidsoap and shared radio requests | [Radio](Radio) |
+| Prometheus and Grafana | [Monitoring](Monitoring-with-Prometheus-and-Grafana) |
+| TCP/DCC administration console | [Partyline](Partyline) |
+| Perl plugins and external scripts | [Developing plugins](Developing-plugins) |
 
-(c) Teuk 2019-2026
+### Diagnose or contribute
+
+- [Troubleshooting](Troubleshooting) starts with a short evidence checklist and routes each problem to the right subsystem.
+- [Testing](Testing) explains syntax, focused, fast and full validation lanes.
+- [Database model](Database-model) maps the current schema without repeating migration procedures.
+- [Plugin and script bridge](Plugin-and-script-bridge) is the protocol reference for external Perl, Python and Tcl commands.
+- [Development line 3.6dev](Development-line-3.6dev) describes the current development-only surface.
+
+## First successful installation
+
+A first installation is complete only when all of these are true:
+
+1. the selected source line is explicit and `VERSION` matches it;
+2. `./configure` has generated a private `mediabot.conf`;
+3. the database passes strict schema, type and index validation;
+4. syntax and the fast test lane pass;
+5. the bot connects in the foreground and answers `!version` and `!help`;
+6. the systemd instance uses the repository template and passes `systemd-analyze verify`;
+7. optional features are enabled one channel at a time through explicit chansets.
+
+The complete commands are in [Installation](Installation). This page intentionally does not duplicate them.
+
+## Design boundaries
+
+- Mediabot never needs to run as `root`.
+- Real configuration, API keys, database passwords, tokens, logs and runtime state do not belong in Git.
+- Fresh installation and database upgrade are different operations.
+- A row in `CHANSET_LIST` registers a capability; it does not enable that capability on every channel.
+- Optional HTTP and AI work is bounded so it cannot silently become an unbounded IRC event-loop dependency.
+- mbweb observes Mediabot state and is read-only by default; it is not a general bot-control API.
+
+## Project links
+
+- [Source repository](https://github.com/teuk/mediabot_v3)
+- [Mediabot 3.5 release](https://github.com/teuk/mediabot_v3/releases/tag/3.5)
+- [Issues](https://github.com/teuk/mediabot_v3/issues)
+- [Discussions](https://github.com/teuk/mediabot_v3/discussions)
+
+Live support is available on EpiKnet (`irc.epiknet.org`, TLS port `6697`) in `#i/o`.

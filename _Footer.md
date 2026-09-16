@@ -1,3 +1,1 @@
----
-
-[Mediabot 3.3](Home) · [Release and upgrades](Release-and-upgrade-notes) · [Installation](Installation) · [Configuration](Configuration) · [Testing](Testing) · [Troubleshooting](Troubleshooting)
+Mediabot v3 documentation · [Home](Home) · [Installation](Installation) · [Commands](Command-reference) · [Troubleshooting](Troubleshooting) · [GitHub](https://github.com/teuk/mediabot_v3)

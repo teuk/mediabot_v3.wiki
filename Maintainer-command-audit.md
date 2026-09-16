@@ -1,49 +1,30 @@
 # Command documentation audit
 
-Generated from the current Mediabot source tree.
+The [complete command reference](Command-reference) is generated from `_mbHelpInternalCommands` in `Mediabot/Mediabot.pm` of the audited 3.6dev snapshot. It currently contains **243 built-in help entries**.
 
-- Documentation target: stable `3.3` release
-- Source: `Mediabot/Mediabot.pm`
+This page is for maintainers. Users should follow the public/admin guides and the generated reference.
 
-This page is a maintainer aid, not a user guide.
+## Update rule
 
-## Summary
+Regenerate the reference whenever a built-in command, alias, syntax, access rule or help description changes. Do not maintain a second hand-written command table: that is how the former pages drifted.
 
-- Internal help entries: **174**
-- Public dispatch commands detected: **165**
-- Private dispatch commands detected: **85**
-- Malformed help rows detected: **0**
-- Duplicate full help rows detected: **0**
-- Commands with multiple help rows: **0**
+The audit must confirm:
 
-## Entries by level
+1. every well-formed internal help row appears once;
+2. every displayed syntax begins with the documented `!` prefix;
+3. handler-level authorization overrides are reflected in the Access column;
+4. dynamic plugin/script commands are described as dynamic and are not invented in the built-in table;
+5. category links and Markdown tables remain valid.
 
-| Level | Count |
-|---|---:|
-| `public` | 89 |
-| `operator+` | 12 |
-| `channel admin` | 7 |
-| `admin` | 32 |
-| `master` | 11 |
-| `owner` | 2 |
-| `authorized` | 13 |
-| `private` | 7 |
-| `private/admin` | 1 |
+## Required checks
 
-## Dispatch commands without help entry
+```bash
+cd /home/mediabot/mediabot_v3
+perl -I. -c Mediabot/Mediabot.pm
+perl t/test_commands.pl --progress --filter 'help|dispatch|command'
+git diff --check
+```
 
-_None detected._
+Compare the source count with the number of command rows in `Command-reference.md`. Review aliases separately: an alias may share behavior but still needs its own discoverable help row if it is advertised.
 
-## Help commands without direct dispatch key
-
-Some of these are aliases, SQL-backed commands, helper commands, or commands handled outside the simple dispatch maps.
-
-_None detected._
-
-## Commands with multiple help rows
-
-_None detected._
-
-## Malformed help rows
-
-_None detected._
+Channel thresholds and global roles belong in [Access levels](Access-levels); feature gates belong in [Chansets](Chansets). Link to those policy pages instead of copying their tables into command pages.

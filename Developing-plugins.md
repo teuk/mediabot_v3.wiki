@@ -597,7 +597,7 @@ Do not restart `mediabot@undernet` while testing changes on the development inst
 Run the IRC command:
 
 ```text
-m myweather Paris
+!myweather Paris
 ```
 
 Then inspect:

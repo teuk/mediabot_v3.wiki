@@ -280,7 +280,7 @@ lists the IRC channels known to the bot.
 Current builds use the same process-start timestamp as IRC `uptime` and
 `status`. A reconnect does not reset the reported process age.
 
-Development 3.4dev adds in-memory health lines such as:
+Development 3.6dev includes in-memory health lines such as:
 
 ```text
 DB:       up
@@ -448,13 +448,13 @@ Karma for Te[u]K:
 With an explicit channel, the command shows that channel even when the score is zero:
 
 ```text
-.karma Te[u]K #boulets
+.karma ExampleNick #example
 ```
 
 Example:
 
 ```text
-Te[u]K on #boulets: karma 0
+ExampleNick on #example: karma 0
 ```
 
 This avoids the older misleading behavior where Partyline selected the first joined channel alphabetically and displayed a useless zero score.

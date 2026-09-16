@@ -1,247 +1,158 @@
-# Using Mediabot as a regular IRC user
+# Using Mediabot
 
-This page is the beginner-friendly guide to Mediabot v3.
+This is the shortest path for an IRC user. You do not need bot administration rights for most public commands.
 
-You do **not** need to be a bot administrator to use most of the commands on this page. In many channels you do not even need to be registered with the bot: you can ask for help, look up stats, play small games, save personal notes, use factoids, vote in polls, check quotes, paste URLs, and read channel history.
+All examples use `!` as the IRC command prefix. If the local instance uses another prefix, replace only the leading `!`.
 
-The exact command prefix depends on the instance. In examples below, the prefix is shown as `!`.
-
-If your bot is configured with another prefix, replace `!` with that prefix.
-
-```irc
-!help
-!help convert
-!help factoids
-```
-
-Some instances also accept the short form without the prefix when talking directly to the bot in private. In a channel, use the configured prefix unless your local network says otherwise.
-
----
-
-## First five commands to try
+## Discover what is available
 
 ```irc
 !help
 !help commands
+!help social
 !help search quote
 !help convert
 !help level public
+!features
 ```
 
-What these do:
+Long lists are normally sent by NOTICE to avoid flooding the channel. `!features` shows important per-channel capabilities; it does not change them.
 
-- `!help` opens the main help screen.
-- `!help commands` lists command categories.
-- `!help search quote` searches help text.
-- `!help convert` shows detailed help for a command.
-- `!help level public` lists commands available to regular users.
-
----
-
-## Reading command syntax
-
-Mediabot help uses a few common conventions.
+## Read command syntax
 
 | Notation | Meaning | Example |
-|---|---|---|
-| `<nick>` | required value | `!seen Teuk` |
-| `[nick]` | optional value | `!stats` or `!stats Teuk` |
-| `<a> \| <b>` | choose one form | `!vote 1` or another option number |
-| `NdN` | dice format | `!roll 2d6` |
-| `MM-DD` | month/day date | `!onthisday 12-25` |
+| --- | --- | --- |
+| `<nick>` | Required value | `!seen Teuk` |
+| `[nick]` | Optional value | `!stats` or `!stats Teuk` |
+| `a\|b` | Choose one value or form | `!factoids top` |
+| `NdN` | Dice notation | `!roll 2d6` |
+| `MM-DD` | Month and day | `!onthisday 12-25` |
 
-The bot usually answers in the channel for social commands, and by private NOTICE for long output such as help, feature lists, dashboards, and history summaries.
+## Useful first commands
 
----
-
-## If a command is silent
-
-Silence usually means one of these things:
-
-1. The command is disabled on this channel.
-2. The feature needs an API key or optional service.
-3. The command is private/admin-only.
-4. The bot is rate-limiting output to avoid flooding.
-5. The command needs channel history, quotes, or data that does not exist yet.
-
-Useful checks:
-
-```irc
-!features
-!help <command>
-!help chansets
-!whoami
-!access
-```
-
----
-
-## Common user workflows
-
-### Find out what is happening in the channel
-
-```irc
-!mood
-!dashboard
-!leaderboard 7d
-!milestone
-!onthisday
-```
-
-Good for active channels with history. `!mood` gives recent energy and who is driving the conversation. `!milestone` shows the total public messages logged and the next round milestone.
-
-### Look up a person
+### People and channel activity
 
 ```irc
 !seen SomeNick
 !profile SomeNick
 !stats SomeNick
-!karma SomeNick
+!dashboard
+!mood
+!radar 7d
+!onthisday
 ```
 
-`!seen` shows the last known activity and now cleans formatting/control characters from the last message. On active channels it may also show a `[N msg in last 24h]` activity hint.
+These commands depend on the data retained for the current channel. A new installation needs time to build useful history.
 
-### Leave a message for someone
+### Messages, reminders and notes
 
 ```irc
-!tell SomeNick Please check the logs when you get back
+!tell SomeNick Please check the logs when you return
+!remind ! SomeNick Important reminder
+!remindlist
+!note call Alice after the meeting
+!notes
 ```
 
-The message is delivered when the nick joins or speaks on the channel. `!tell` is an alias for the reminder/tell behavior.
+`!tell` is delivered when the target next joins or speaks in the channel. Notes belong to the current user and are separate from shared factoids.
 
-### Save a shared fact for the channel
+### Shared facts and quotes
 
 ```irc
 !learn coffee = black gold of the morning
 !whatis coffee
 ?coffee
 !factoid coffee
-!factoids top
-```
-
-`?coffee` is the fast recall shortcut. If a factoid is unknown, the shortcut stays silent so normal conversation is not spammed.
-
-### Convert units
-
-```irc
-!convert 100 km mi
-!convert 100 c f
-!convert 1 kg in lb
-!convert 1 gb mib
-```
-
-The converter is offline and supports length, mass, temperature, volume, speed, and data units.
-
-### Use quotes
-
-```irc
 !quote
-!quote SomeNick
 !quote add this will be remembered
 !topquote
-!halloffame
 ```
 
-`!topquote` ranks the most recalled quotes. It needs the `QUOTES.hits` migration on upgraded databases, but it has a safe fallback before migration.
+Factoids require `+Factoids`. The `?keyword` shortcut is silent when no matching fact exists.
 
-### Make a poll
-
-```irc
-!poll 60 Lunch? | pizza | sushi | salad
-!vote 2
-!pollstatus
-!pollresult
-```
-
-Some admin/master commands can close or inspect polls, but regular users can usually vote.
-
-### Play lightweight games
+### Tools and games
 
 ```irc
+!calc (12 + 6) / 3
+!convert 100 km mi
+!weather Paris
 !roll 2d6
-!flip
-!8ball will this deploy work?
-!duel SomeNick
-!quotegame
+!8ball will the deployment pass?
+!trivia start 10
 ```
 
-`duel`, `horoscope`, `compat`, and `quotegame` depend on the `+Games` channel setting.
+Some games require `+Games`; external lookups can require an API key or network access.
 
-### Paste a URL
-
-If `+UrlTitle` is enabled, just paste a link. The bot can show badges and details for many services.
-
-Examples of supported behavior in Mediabot 3.3:
-
-```text
-[AppleMusic] Abbey Road (2019 Mix) - by The Beatles - album - 1969 - 17 tracks
-[X] jack (@jack) on X: "just setting up my twttr"
-[Facebook] public title - short description
-[Instagram] public title
-[Spotify] title - by artist - album - year - duration
-```
-
-The exact output depends on what the remote site exposes publicly.
-
----
-
-## Commands that need channel settings
-
-Some commands are public but gated by channel feature flags.
-
-| Feature flag | Affects |
-|---|---|
-| `+Games` | `duel`, `horoscope`, `compat`, `quotegame` |
-| `+Factoids` | `learn`, `whatis`, `forget`, `factoids`, `factoid`, `?keyword` |
-| `+DidYouMean` | suggestions for mistyped commands |
-| `+OnThisDay` | `onthisday`, `otd`, daily digest if configured |
-| `+UrlTitle` | automatic URL details |
-| `+Youtube` / `+YoutubeSearch` | YouTube URL/search helpers |
-| `+Claude` | Claude/AI behavior when configured |
-| `+AchievementAnnounce` | public achievement announcements |
-
-Regular users can inspect many of these with:
+### AI and current information
 
 ```irc
-!features
-!help chansets
+!tellme Explain IRC channel modes
+!ai Summarize the difference between voice and operator
+!gemini Give me three short topic ideas
+!actualites perl
 ```
 
-Changing channel settings usually requires channel admin rights.
+Each provider has its own configuration and chanset. A command can therefore exist in help while remaining unavailable on the current channel. See [Configuration](Configuration) and [Chansets](Chansets).
 
----
+### Radio
 
-## When you need to be logged in
+On a channel with `+Radio` and a configured shared radio service:
 
-Most public commands do not require bot login.
+```irc
+!play Massive Attack Teardrop
+!rplay Radiohead
+!song
+!radioqueue
+```
 
-You may need to authenticate for:
+See [Radio](Radio) for the complete operational boundary and privileged controls.
 
-- private/admin commands;
-- changing passwords;
-- adding users or channels;
-- changing channel settings;
-- managing dynamic commands;
-- operator or master commands.
+## Identity and authentication
 
-Useful identity commands:
+Public discovery commands:
 
 ```irc
 !whoami
 !auth
-!access
-/msg bot login <user> <password>
+!access #channel
+!showcommands #channel
 ```
 
-Never paste passwords in a public channel.
+Send passwords only in a private message to the bot:
 
----
+```irc
+/msg BotNick login username password
+/msg BotNick logout
+```
 
-## More detailed pages
+The initial Owner registration is an installation step described in [Access levels](Access-levels). Never paste a password in a channel.
 
-- [Public commands](Public-commands)
-- [Social features and community analytics](Social-features-and-community-analytics)
-- [Private and admin commands](Private-and-admin-commands)
-- [Command level index](Command-level-index)
-- [Radio integration](Radio)
-- [Configuration](Configuration)
+## Why a command may be unavailable
+
+Common reasons are:
+
+1. the required chanset is not enabled on this channel;
+2. the feature needs a missing API key or optional service;
+3. the caller is not authenticated or lacks the required global/channel level;
+4. anti-flood or per-feature cooldowns are active;
+5. the channel does not yet contain the history, quotes or catalogue data the command needs;
+6. the feature exists only on the 3.6 development line.
+
+Start with:
+
+```irc
+!help command
+!features
+!whoami
+!access #channel
+```
+
+Operators can continue with [Troubleshooting](Troubleshooting).
+
+## Full references
+
+- [Public commands](Public-commands) — workflows and command families
+- [Complete command reference](Command-reference) — every built-in IRC command
+- [Private and admin commands](Private-and-admin-commands) — privileged workflows
+- [Access levels](Access-levels) — global roles and per-channel levels
+- [Chansets](Chansets) — feature gates

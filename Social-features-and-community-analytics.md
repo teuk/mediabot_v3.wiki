@@ -243,7 +243,7 @@ Requires `+Factoids`.
 !quotegame stop
 ```
 
-`!topquote` / `!halloffame` show the most recalled quotes. Mediabot 3.3 stores recall counts in `QUOTES.hits`.
+`!topquote` / `!halloffame` show the most recalled quotes. Recall counts are stored in `QUOTES.hits`.
 
 `!quotegame` starts a guessing game from stored quotes and uses a proactive 60-second timer.
 

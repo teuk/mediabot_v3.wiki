@@ -123,12 +123,12 @@ APPLY_REQUIRE_SCOPE=yes
 Recommended live smoke test from IRC:
 
 ```text
-m hello
-m pyhello
-m tclhello
-m proll 2d6+1
-m p8ball Will this work?
-m pchoose tea | coffee | pumpkin juice
+!hello
+!pyhello
+!tclhello
+!proll 2d6+1
+!p8ball Will this work?
+!pchoose tea | coffee | pumpkin juice
 ```
 
 Expected output:

@@ -1,36 +1,38 @@
-# Mediabot v3 Wiki
-
 ## Start here
 
 - [Home](Home)
-- [Release 3.3 and upgrade notes](Release-and-upgrade-notes)
-- [Development line 3.4dev](Development-line-3.4dev)
 - [Installation](Installation)
-- [Configuration](Configuration)
-
-## Use the bot
-
 - [Using Mediabot](Using-Mediabot)
-- [Public commands](Public-commands)
-- [Social features and community analytics](Social-features-and-community-analytics)
-- [Private and admin commands](Private-and-admin-commands)
-- [Command level index](Command-level-index)
-
-## Operate the bot
-
-- [Running with systemd](Running-with-systemd)
-- [Partyline](Partyline)
-- [Radio integration](Radio)
-- [Monitoring with Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
-- [Testing](Testing)
 - [Troubleshooting](Troubleshooting)
 
-## Extend the bot
+## Commands and policy
 
-- [Developing plugins](Developing-plugins)
-- [Plugin and script bridge](Plugin-and-script-bridge)
+- [Public commands](Public-commands)
+- [Complete command reference](Command-reference)
+- [Private and admin commands](Private-and-admin-commands)
+- [Access levels](Access-levels)
+- [Chansets](Chansets)
 
-## Reference and maintenance
+## Configure and operate
 
+- [Configuration](Configuration)
+- [Running with systemd](Running-with-systemd)
+- [Release and upgrade notes](Release-and-upgrade-notes)
+- [Database migrations](Database-migrations)
+- [Partyline](Partyline)
+- [Testing](Testing)
+
+## Optional services
+
+- [mbweb console](Mbweb-console)
+- [Radio](Radio)
+- [Prometheus and Grafana](Monitoring-with-Prometheus-and-Grafana)
+- [Social features](Social-features-and-community-analytics)
+
+## Developers and maintainers
+
+- [Development line 3.6dev](Development-line-3.6dev)
 - [Database model](Database-model)
-- [Maintainer command audit](Maintainer-command-audit)
+- [Developing plugins](Developing-plugins)
+- [Plugin/script protocol](Plugin-and-script-bridge)
+- [Command documentation audit](Maintainer-command-audit)
