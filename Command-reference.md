@@ -1,327 +1,373 @@
 # Complete command reference
 
-This page is the exhaustive catalog of built-in IRC commands in the supplied 3.6 development source. Categories follow the bot's help taxonomy where practical. All examples use the `!` prefix.
+Reviewed against Mediabot **`3.6dev-20261006_084503`** (snapshot of 6 October 2026). This is the development-line reference; consult the tagged source for stable-release behaviour.
 
-The access column combines built-in help metadata with explicit runtime gates visible in the command handlers. Subcommands, chansets, authentication, provider configuration and rollout policy can impose stricter conditions. Use `!help command`, `!whoami`, `!access #channel` and `!showcommands #channel` against the running instance for the final live decision.
+Examples use `!`; replace it with the configured trigger (`m`, `#`, etc.). See [notation, transport and permissions](Commands-start-here). Each entry names its registered IRC surfaces; a handler accepting a private context does not itself make a name callable by PM. Plugin and dynamic-command policy may add restrictions.
 
-Database-backed `PUBLIC_COMMANDS` are instance data and cannot be enumerated by static documentation; inspect them with `!showcommands #channel` and `!searchcmd term`.
+**Coverage: 249 names/aliases; 242 channel and 97 PM registrations.** Each name appears exactly once below. The parameter links include subcommands, defaults, ranges and side effects beyond the short built-in help.
 
-## General and messaging
+[Identity, accounts and access](#identity-accounts-and-access) · [Channels and moderation](#channels-and-moderation) · [Bot operation, messages and timers](#bot-operation-messages-and-timers) · [Dynamic commands and responders](#dynamic-commands-and-responders) · [Quotes and automatic quotes](#quotes-and-automatic-quotes) · [News, RSS, VDM and DansTonChat](#news-rss-vdm-and-danstonchat) · [AI and Hailo](#ai-and-hailo) · [Statistics, profiles and channel history](#statistics-profiles-and-channel-history) · [Games, votes, karma and factoids](#games-votes-karma-and-factoids) · [Radio and media](#radio-and-media) · [Help, reminders and everyday tools](#help-reminders-and-everyday-tools)
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!8ball` | `!8ball <question>` | Public | Ask the Magic 8-ball a yes/no question. |
-| `!abbrev` | `!abbrev <text>` | Public | Generate an acronym from the initials of each word. |
-| `!active` | `!active [period]` | Public | List nicks active in the last N hours or days (e.g. 24h, 7d). |
-| `!actu` | `!actu [sujet] [en\|fr\|es]` | Public | Alias for actualites. |
-| `!actualite` | `!actualite [sujet] [en\|fr\|es]` | Public | Alias for actualites (accented forms actualités/actualité work too). |
-| `!bashfr` | `!bashfr [id\|search text]` | Public | Alias for dtc. |
-| `!colors` | `!colors` | Public | Display IRC color information. |
-| `!commands` | `!commands` | Public | Alias for help commands. |
-| `!define` | `!define <word>` | Public | Look up a word definition from Wiktionary. |
-| `!news` | `!news [sujet] [en\|fr\|es]` | Public | Alias for actualites. |
-| `!note` | `!note <msg>` | Public | Save a note (max 200 chars, max 10). !notes to list/del/search/export. |
-| `!notes` | `!notes [del <n>]` | Public | List or delete personal notes. |
-| `!poll` | `!poll [secs] [weighted] <q> \| opt1[:N] \| opt2` | Public | Start a poll. 'weighted' enables weighted options (opt:N). |
-| `!pollresult` | `!pollresult` | Public | Show current or last poll results. |
-| `!pollstatus` | `!pollstatus` | Public | Show the current poll status without closing it. |
-| `!remind` | `!remind [!] <nick> <msg>` | Public | Set reminder. Subcommands: list, cancel <id>\|all, show. |
-| `!remindlist` | `!remindlist` | Public | List your pending reminders with remaining time and urgent flag. |
-| `!remindsnooze` | `!remindsnooze <id> <delay>` | Public | Snooze a reminder by 30m, 2h, 1d etc. |
-| `!spike` | `!spike` | Public | Show Spike memorial image. |
-| `!tell` | `!tell <nick> <msg>` | Public | Leave a message for a nick, delivered when they next join or speak here. |
-| `!tmdb` | `!tmdb <movie or show>` | Public | Search TMDB when configured. |
-| `!unvote` | `!unvote` | Public | Cancel your vote in the current poll. |
-| `!uptime` | `!uptime` | Public | Show bot uptime. |
-| `!version` | `!version` | Public | Show bot version. |
-| `!vote` | `!vote <n>` | Public | Vote in the current poll. Shows live tally after each vote (U3). |
+## Identity, accounts and access
 
-## Identity and authentication
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `access` | `!access [#channel] <handle\|=nick>` | public | channel/PM | [Details](Commands-identity#access) |
+| `addhost` | `!addhost <handle> <hostmask>` | Master+ | channel/PM | [Details](Commands-identity#addhost) |
+| `adduser` | `!adduser <handle> [-n] <hostmask> [Owner\|Master\|Administrator\|User]` | Master+ | channel/PM | [Details](Commands-identity#adduser) |
+| `auth` | `!auth <nick>` | Administrator+ | channel/PM | [Details](Commands-identity#auth) |
+| `birthdate` | `!birthdate` | public | channel/PM | [Details](Commands-identity#birthdate) |
+| `birthday` | `!birthday <handle>` | public | channel | [Details](Commands-identity#birthday) |
+| `checkhost` | `!checkhost <hostmask>` | admin | channel/PM | [Details](Commands-identity#checkhost) |
+| `checkhostchan` | `!checkhostchan [#channel] <hostname>` | admin | channel/PM | [Details](Commands-identity#checkhostchan) |
+| `checknick` | `!checknick <nick>` | Master+ | channel/PM | [Details](Commands-identity#checknick) |
+| `deluser` | `!deluser <handle>` | Master+ | channel/PM | [Details](Commands-identity#deluser) |
+| `greet` | `!greet [#channel] [nick]` | public | channel/PM | [Details](Commands-identity#greet) |
+| `ident` | `/msg BotNick ident <login> <password>` | private | PM | [Details](Commands-identity#ident) |
+| `login` | `/msg BotNick login <user> <password>` | private | PM | [Details](Commands-identity#login) |
+| `logout` | `/msg BotNick logout` | private | PM | [Details](Commands-identity#logout) |
+| `modinfo` | `!modinfo [#channel] automode <handle> <OP\|VOICE\|NONE>` | Authenticated; Administrator+ or command-specific channel level | channel/PM | [Details](Commands-identity#modinfo) |
+| `moduser` | `!moduser <handle> level <Owner\|Master\|Administrator\|User> [force]` | Administrator+ | channel/PM | [Details](Commands-identity#moduser) |
+| `pass` | `/msg BotNick pass <newpass>` | private | PM | [Details](Commands-identity#pass) |
+| `register` | `/msg BotNick register <owner> <password>` | private | PM | [Details](Commands-identity#register) |
+| `useradd` | `!useradd <handle> [-n] <hostmask> [Owner\|Master\|Administrator\|User]` | Master+ | channel/PM | [Details](Commands-identity#useradd) |
+| `userinfo` | `!userinfo <handle>` | Administrator+ | channel/PM | [Details](Commands-identity#userinfo) |
+| `users` | `!users` | Master+ | channel/PM | [Details](Commands-identity#users) |
+| `verify` | `!verify <nick>` | Administrator+ | channel/PM | [Details](Commands-identity#verify) |
+| `whoami` | `!whoami` | public | channel/PM | [Details](Commands-identity#whoami) |
+| `xlogin` | `!xlogin <account>` | public | channel | [Details](Commands-identity#xlogin) |
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!addhost` | `!addhost <nick> <hostmask>` | Master | Add a hostmask to a known user. |
-| `!adduser` | `!adduser <handle> [-n] <hostmask> [level]` | Administrator | Create a bot user. |
-| `!auth` | `!auth` | Public | Check or refresh your authentication status. |
-| `!birthdate` | `!birthdate [nick]` | Public | Display a stored user birthdate. |
-| `!checkhost` | `!checkhost <hostmask>` | Administrator | Search users matching a hostmask. |
-| `!date` | `!date [timezone\|user]` | Public | Display the current date/time for a timezone or user. |
-| `!deluser` | `!deluser <nick>` | Administrator | Delete a bot user. |
-| `!ident` | `!ident <login> <password>` | Private message | Legacy/private authentication helper. |
-| `!login` | `!login <user> <password>` | Private message | Authenticate with the bot. |
-| `!logout` | `!logout` | Private message | Logout from the bot. |
-| `!modinfo` | `!modinfo <nick>` | Administrator or channel 400+ | Show moderation information about a user. |
-| `!moduser` | `!moduser <nick> <field> <value>` | Administrator | Modify a bot user. |
-| `!pass` | `!pass <newpass>\|pass <oldpass> <newpass>` | Private message | Set first password, or change existing password with old password verification. |
-| `!useradd` | `!useradd <handle> [-n] <hostmask> [level]` | Administrator | Legacy alias for adduser. |
-| `!userinfo` | `!userinfo <nick>` | Administrator | Show information about a user. |
-| `!verify` | `!verify` | Public | Verify your authentication or account state. |
-| `!whoami` | `!whoami` | Public | Show who the bot thinks you are. |
-| `!xlogin` | `!xlogin <account>` | Public | Authenticate or check X login integration when configured. |
+## Channels and moderation
 
-## Channels and access
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `add` | `!add #channel <nick> <level>` | Authenticated Administrator+ or channel 400+ | channel/PM | [Details](Commands-channels#add) |
+| `addbadword` | `!addbadword #channel <word>` | Master+ | channel | [Details](Commands-channels#addbadword) |
+| `addchan` | `!addchan <#channel> <handle>` | Administrator+ | channel/PM | [Details](Commands-channels#addchan) |
+| `antifloodset` | `!antifloodset [#channel]` | Master+ | channel/PM | [Details](Commands-channels#antifloodset) |
+| `ban` | `!ban [#channel] <nick\|mask> [duration] [level] [reason]` | Authenticated Administrator+ or channel 75+ | channel | [Details](Commands-channels#ban) |
+| `bans` | `!bans [#channel]` | Authenticated Administrator+ or channel 75+ | channel | [Details](Commands-channels#bans) |
+| `chaninfo` | `!chaninfo #channel` | public | channel/PM | [Details](Commands-channels#chaninfo) |
+| `chanlist` | `!chanlist` | Master+ | channel/PM | [Details](Commands-channels#chanlist) |
+| `channellist` | `!channellist` | Master+ | channel/PM | [Details](Commands-channels#channellist) |
+| `channels` | `!channels` | Master+ | channel/PM | [Details](Commands-channels#channels) |
+| `chanset` | `!chanset [#channel] <+Capability\|-Capability>` | Authenticated Administrator+ or channel 450+ | channel/PM | [Details](Commands-channels#chanset) |
+| `del` | `!del #channel <nick>` | Authenticated Administrator+ or channel 400+ | channel/PM | [Details](Commands-channels#del) |
+| `deop` | `!deop [#channel] [nick]` | Authenticated Administrator+ or channel 100+ | channel/PM | [Details](Commands-channels#deop) |
+| `devoice` | `!devoice [#channel] [nick]` | Authenticated Administrator+ or channel 25+ | channel/PM | [Details](Commands-channels#devoice) |
+| `ignore` | `!ignore [#channel] <hostmask>` | Administrator+ | channel/PM | [Details](Commands-channels#ignore) |
+| `ignores` | `!ignores` | admin | channel/PM | [Details](Commands-channels#ignores) |
+| `invite` | `!invite [#channel] [nick]` | Authenticated Administrator+ or channel 100+ | channel/PM | [Details](Commands-channels#invite) |
+| `join` | `!join #channel` | Authenticated Administrator+ or channel 450+ | channel/PM | [Details](Commands-channels#join) |
+| `kb` | `!kb [#channel] <nick\|mask> [duration] [level] [reason]` | Authenticated Administrator+ or channel 75+ | channel | [Details](Commands-channels#kb) |
+| `kick` | `!kick [#channel] <nick> [reason]` | Authenticated Administrator+ or channel 50+ | channel/PM | [Details](Commands-channels#kick) |
+| `kickban` | `!kickban [#channel] <nick\|mask> [duration] [level] [reason]` | Authenticated Administrator+ or channel 75+ | channel | [Details](Commands-channels#kickban) |
+| `nicklist` | `!nicklist #channel` | Administrator+ | channel/PM | [Details](Commands-channels#nicklist) |
+| `op` | `!op [#channel] [nick]` | Authenticated Administrator+ or channel 100+ | channel/PM | [Details](Commands-channels#op) |
+| `part` | `!part #channel [reason]` | Authenticated Administrator+ or channel 500+ | channel/PM | [Details](Commands-channels#part) |
+| `purge` | `!purge #channel` | Administrator+ | channel/PM | [Details](Commands-channels#purge) |
+| `rembadword` | `!rembadword #channel <word>` | Master+ | channel | [Details](Commands-channels#rembadword) |
+| `rnick` | `!rnick #channel` | Administrator+ | channel/PM | [Details](Commands-channels#rnick) |
+| `tmdblangset` | `!tmdblangset [#channel] <language>` | channel admin | channel | [Details](Commands-channels#tmdblangset) |
+| `topic` | `/msg BotNick topic #channel <topic>` | Authenticated Administrator+ or channel 50+ | PM | [Details](Commands-channels#topic) |
+| `unban` | `!unban [#channel] <id\|mask>` | Authenticated Administrator+ or channel 75+; ban-level check | channel | [Details](Commands-channels#unban) |
+| `unignore` | `!unignore [#channel] <hostmask>` | Administrator+ | channel/PM | [Details](Commands-channels#unignore) |
+| `voice` | `!voice [#channel] [nick]` | Authenticated Administrator+ or channel 25+ | channel/PM | [Details](Commands-channels#voice) |
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!access` | `!access [#channel]` | Public | Show your access level on a channel. |
-| `!act` | `!act #channel <text>` | Administrator | Send an IRC action to a channel through the bot. |
-| `!add` | `!add #channel <nick> <level>` | Administrator or channel 400+ | Add or update a user access level on a channel. |
-| `!addbadword` | `!addbadword #channel <word>` | Master | Add a badword filter entry for a channel. |
-| `!addchan` | `!addchan #channel` | Master | Add a channel to the bot configuration. |
-| `!ai` | `!ai <prompt>` | Public; privileged summary modes documented in help | Ask Claude. Subcommands: [#channel] summary (Administrator+; Master+ to publish another channel here) [periode] [N] [Nl] [public] [en\|fr\|es] [nick] (details: ai summary help), pin, relay, forget, models, stats, reset, history, ai persona. |
-| `!alias` | `!alias <alias> <command>` | Owner | Create or manage IRC command aliases (alias list, alias del <alias>). |
-| `!antifloodset` | `!antifloodset #channel <key> <value>` | Channel admin | Adjust anti-flood settings for a channel. |
-| `!bans` | `!bans #channel` | Administrator or channel 75+ | List known bans for a channel. |
-| `!chaninfo` | `!chaninfo #channel` | Public | Show information about a bot channel. |
-| `!chanlist` | `!chanlist` | Public | List channels known by the bot. |
-| `!channellist` | `!channellist` | Public | Alias for chanlist. |
-| `!channels` | `!channels` | Public | Alias for chanlist. |
-| `!chanstatlines` | `!chanstatlines #channel` | Public | Show channel line/statistics information. |
-| `!checkhostchan` | `!checkhostchan #channel <hostmask>` | Administrator | Search channel users matching a hostmask. |
-| `!compare` | `!compare <nick1> <nick2>` | Public | Compare message counts between two nicks on the channel. |
-| `!cstat` | `!cstat #channel` | Public | Show channel statistics. |
-| `!del` | `!del #channel <nick>` | Administrator or channel 400+ | Remove a user from channel access. |
-| `!gemini` | `!gemini <prompt>` | Public | Ask Google Gemini. Requires the per-channel +Gemini chanset. |
-| `!help` | `!help [#channel\|command\|docs\|search <term>\|level <level>]` | Public | Show command lists, search internal help, or documentation pointers. |
-| `!join` | `!join #channel` | Administrator or channel 450+ | Make the bot join a channel. |
-| `!karma` | `!karma [+/-/++/--] [nick]` | Public | Show karma or vote: !karma + <nick> / !karma - <nick>. Requires nick on channel. |
-| `!karmahist` | `!karmahist [nick]` | Public | Show the last 5 karma changes on the channel (optionally filtered by nick). |
-| `!karmareset` | `!karmareset <nick>` | Master | Reset a nick's karma to 0 on this channel. |
-| `!kb` | `!kb #channel <nick> [reason]` | Administrator or channel 75+ | Alias for kickban. |
-| `!last` | `!last <nick>` | Public | Show the last message posted by a nick on this channel. |
-| `!msg` | `!msg <nick\|#channel> <text>` | Administrator | Send a message through the bot. |
-| `!nicklist` | `!nicklist #channel` | Administrator | List nicks currently known on a channel. |
-| `!op` | `!op #channel [nick]` | Administrator or channel 100+ | Give operator status on a channel. |
-| `!openai` | `!openai help` | Owner | Show and change safe OpenAI/tellme runtime settings. |
-| `!part` | `!part #channel [reason]` | Administrator or channel 500+ | Make the bot leave a channel. |
-| `!purge` | `!purge #channel` | Administrator | Purge or reset channel runtime information. |
-| `!qlog` | `!qlog #channel <query>` | Administrator | Search channel logs. |
-| `!quotecount` | `!quotecount [nick]` | Public | Count quotes by author on the channel. |
-| `!register` | `!register <owner> <password>` | Private message | Register the first owner account. |
-| `!rembadword` | `!rembadword #channel <word>` | Master | Remove a badword filter entry. |
-| `!rnick` | `!rnick #channel` | Administrator | Pick a random nick from a channel. |
-| `!rss` | `!rss <list\|info\|add\|del\|set\|probe\|show> ...` | Read: public; changes: Administrator or channel 400+ | Native per-channel RSS/Atom feeds with automatic polling; first poll is silent. Changes require channel level 400+ or Administrator. |
-| `!say` | `!say #channel <text>` | Owner | Send a channel message through the bot. |
-| `!showcommands` | `!showcommands [#channel]` | Public | List commands available for your level on a channel. |
-| `!stats` | `!stats [nick]` | Public | Show channel/user statistics. |
-| `!streak` | `!streak [nick]` | Public | Show consecutive days of activity on the channel. |
-| `!tmdblangset` | `!tmdblangset #channel <lang>` | Channel admin | Set TMDB language for a channel. |
-| `!top` | `!top [limit]` | Public | Show top channel activity statistics. |
-| `!topsay` | `!topsay [#channel]` | Administrator | Show top talkers. |
-| `!vdm` | `!vdm` | Public | Post one VDM from the official feed when +VDM is enabled on the channel. |
-| `!when` | `!when <nick>` | Public | Show when a nick first appeared on the channel. |
-| `!whereis` | `!whereis <nick>` | Public | Locate a nick or channel when known. |
-| `!whotalk` | `!whotalk #channel` | Public | Show channel talk statistics. |
-| `!whotalks` | `!whotalks #channel` | Public | Alias for whotalk. |
-| `!wordcount` | `!wordcount [nick]` | Public | Count distinct words spoken by a nick on the channel. |
+## Bot operation, messages and timers
 
-## Moderation
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `act` | `!act #channel <text>` | Administrator+ | channel/PM | [Details](Commands-runtime#act) |
+| `addtimer` | `!addtimer <name> <seconds> <raw IRC command>` | Owner | channel/PM | [Details](Commands-runtime#addtimer) |
+| `alias` | `!alias <alias> <command>` | Owner | channel | [Details](Commands-runtime#alias) |
+| `debug` | `!debug [0..5]` | Owner | channel/PM | [Details](Commands-runtime#debug) |
+| `die` | `!die [reason]` | Master+ | channel/PM | [Details](Commands-runtime#die) |
+| `dump` | `/msg BotNick dump <raw IRC command>` | Owner | PM | [Details](Commands-runtime#dump) |
+| `echo` | `!echo <text>` | Public (legacy help says admin) | channel/PM | [Details](Commands-runtime#echo) |
+| `exec` | `!exec <command>` | Owner | channel | [Details](Commands-runtime#exec) |
+| `lastcom` | `!lastcom [count]` | Master+ | channel/PM | [Details](Commands-runtime#lastcom) |
+| `msg` | `!msg <nick\|#channel> <text>` | Administrator+ | channel/PM | [Details](Commands-runtime#msg) |
+| `nick` | `!nick <newnick>` | Owner | channel/PM | [Details](Commands-runtime#nick) |
+| `rehash` | `!rehash` | Master+ | channel/PM | [Details](Commands-runtime#rehash) |
+| `remtimer` | `!remtimer <name>` | Owner | channel/PM | [Details](Commands-runtime#remtimer) |
+| `say` | `!say #channel <text>` | Administrator+ | channel/PM | [Details](Commands-runtime#say) |
+| `status` | `!status` | Master+ | channel/PM | [Details](Commands-runtime#status) |
+| `timers` | `!timers` | Owner | channel/PM | [Details](Commands-runtime#timers) |
+| `update` | `!update [check\|status\|now]` | Master+ | channel/PM | [Details](Commands-runtime#update) |
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!actualites` | `!actualites [sujet] [en\|fr\|es]` | Public | Latest news on a topic (or today's headlines with no topic), searched then summarised in the channel language. |
-| `!ban` | `!ban #channel <mask\|nick> [duration]` | Administrator or channel 75+ | Ban a mask or nick on a channel. |
-| `!deop` | `!deop #channel [nick]` | Administrator or channel 100+ | Remove operator status on a channel. |
-| `!devoice` | `!devoice #channel [nick]` | Administrator or channel 25+ | Remove voice status on a channel. |
-| `!hailo_ignore` | `!hailo_ignore <nick>` | Administrator | Ignore a nick for Hailo learning or replies. |
-| `!hailo_unignore` | `!hailo_unignore <nick>` | Administrator | Remove a nick from the Hailo ignore list. |
-| `!ignore` | `!ignore <nick\|mask>` | Administrator | Add an ignore entry. |
-| `!ignores` | `!ignores` | Administrator | List ignore entries. |
-| `!invite` | `!invite #channel <nick>` | Administrator or channel 100+ | Invite a nick to a channel. |
-| `!kick` | `!kick #channel <nick> [reason]` | Administrator or channel 50+ | Kick a user from a channel. |
-| `!kickban` | `!kickban #channel <nick> [reason]` | Administrator or channel 75+ | Kick and ban a user from a channel. |
-| `!topic` | `!topic #channel <topic>` | Administrator or channel 50+ | Change the topic of a channel. |
-| `!unban` | `!unban #channel <mask\|id>` | Administrator or channel 75+ | Remove a ban from a channel. |
-| `!unignore` | `!unignore <nick\|mask>` | Administrator | Remove an ignore entry. |
-| `!voice` | `!voice #channel [nick]` | Administrator or channel 25+ | Give voice on a channel. |
+## Dynamic commands and responders
 
-## Dynamic commands and timers
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `addcatcmd` | `!addcatcmd <category>` | Administrator+ | channel/PM | [Details](Commands-custom#addcatcmd) |
+| `addcmd` | `!addcmd <command> <message\|action> <category> <text>` | Administrator+ | channel/PM | [Details](Commands-custom#addcmd) |
+| `addresponder` | `!addresponder [#channel] <chance> <trigger> \| <answer>` | Master+ | channel | [Details](Commands-custom#addresponder) |
+| `chcatcmd` | `!chcatcmd <new_category> <command>` | Administrator+ | channel/PM | [Details](Commands-custom#chcatcmd) |
+| `chowncmd` | `!chowncmd <command> <username>` | Master+ | channel/PM | [Details](Commands-custom#chowncmd) |
+| `cmdvars` | `!cmdvars` | public | channel/PM | [Details](Commands-custom#cmdvars) |
+| `countcmd` | `!countcmd` | Public read (legacy help says authorized) | channel/PM | [Details](Commands-custom#countcmd) |
+| `delresponder` | `!delresponder [#channel] <trigger...>` | Master+ | channel | [Details](Commands-custom#delresponder) |
+| `holdcmd` | `!holdcmd <command> [on\|off\|toggle]` | Administrator+ | channel/PM | [Details](Commands-custom#holdcmd) |
+| `lastcmd` | `!lastcmd` | Public read (legacy help says authorized) | channel/PM | [Details](Commands-custom#lastcmd) |
+| `modcmd` | `!modcmd <command> <message\|action> <category> <text>` | Administrator+ and owner of command, or Master+ | channel/PM | [Details](Commands-custom#modcmd) |
+| `mvcmd` | `!mvcmd <old> <new>` | Master+ | channel/PM | [Details](Commands-custom#mvcmd) |
+| `owncmd` | `!owncmd` | Public read (legacy help says authorized) | channel/PM | [Details](Commands-custom#owncmd) |
+| `popcmd` | `!popcmd <handle>` | Public read (legacy help says authorized) | channel/PM | [Details](Commands-custom#popcmd) |
+| `remcmd` | `!remcmd <command>` | Administrator+ and owner of command, or Master+ | channel/PM | [Details](Commands-custom#remcmd) |
+| `searchcmd` | `!searchcmd <text...> [limit]` | public | channel/PM | [Details](Commands-custom#searchcmd) |
+| `showcmd` | `!showcmd <command>` | public | channel/PM | [Details](Commands-custom#showcmd) |
+| `showcommands` | `!showcommands [#channel]` | public | channel/PM | [Details](Commands-custom#showcommands) |
+| `testcmd` | `!testcmd <command> [arguments]` | Administrator+ | channel/PM | [Details](Commands-custom#testcmd) |
+| `topcmd` | `!topcmd` | Public read (legacy help says authorized) | channel/PM | [Details](Commands-custom#topcmd) |
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!addcatcmd` | `!addcatcmd <category>` | Dynamic-command maintainer | Create a PUBLIC_COMMANDS category. |
-| `!addcmd` | `!addcmd <category> <command> <action>` | Dynamic-command maintainer | Create a dynamic command stored in PUBLIC_COMMANDS. |
-| `!addresponder` | `!addresponder <trigger> <response>` | Administrator | Add an automatic responder. |
-| `!addtimer` | `!addtimer <name> <seconds> <command>` | Administrator | Add a bot timer. |
-| `!chcatcmd` | `!chcatcmd <command> <category>` | Dynamic-command maintainer | Move a dynamic command to another category. |
-| `!chowncmd` | `!chowncmd <command> <nick>` | Dynamic-command maintainer | Change the owner of a dynamic PUBLIC_COMMANDS command. |
-| `!countcmd` | `!countcmd` | Dynamic-command maintainer | Count dynamic PUBLIC_COMMANDS entries. |
-| `!delresponder` | `!delresponder <trigger>` | Administrator | Remove an automatic responder. |
-| `!holdcmd` | `!holdcmd <command> [on\|off]` | Dynamic-command maintainer | Put a dynamic command on hold or restore it. |
-| `!lastcmd` | `!lastcmd [limit]` | Dynamic-command maintainer | Show recently used dynamic commands. |
-| `!modcmd` | `!modcmd <command> <new action>` | Dynamic-command maintainer | Modify a dynamic PUBLIC_COMMANDS command. |
-| `!mvcmd` | `!mvcmd <old> <new>` | Dynamic-command maintainer | Rename a dynamic PUBLIC_COMMANDS command. |
-| `!owncmd` | `!owncmd [nick]` | Dynamic-command maintainer | List dynamic commands owned by a user. |
-| `!pollextend` | `!pollextend <secs>` | Public | Extend the current poll timer by N seconds (10-600). |
-| `!popcmd` | `!popcmd` | Dynamic-command maintainer | Show popular dynamic commands. |
-| `!remcmd` | `!remcmd <command>` | Dynamic-command maintainer | Remove a dynamic PUBLIC_COMMANDS command. |
-| `!remtimer` | `!remtimer <name>` | Owner | Remove a bot timer. |
-| `!searchcmd` | `!searchcmd <keyword> [limit]` | Public | Search dynamic PUBLIC_COMMANDS entries. |
-| `!showcmd` | `!showcmd <command>` | Public | Display a dynamic PUBLIC_COMMANDS command. |
-| `!topcmd` | `!topcmd` | Dynamic-command maintainer | Show most used dynamic commands. |
+## Quotes and automatic quotes
+
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `halloffame` | `!halloffame [n]` | public | channel | [Details](Commands-quotes#halloffame) |
+| `q` | `!q help` | Public reads/add; authenticated deletion with ownership/channel checks | channel | [Details](Commands-quotes#q) |
+| `quote` | `!quote <nick>` | public | channel | [Details](Commands-quotes#quote) |
+| `quotecount` | `!quotecount [nick]` | public | channel | [Details](Commands-quotes#quotecount) |
+| `randomquote` | `!randomquote [#channel]` | Authenticated Administrator+ or target channel 450+ | channel/PM | [Details](Commands-quotes#randomquote) |
+| `topquote` | `!topquote [n]` | public | channel | [Details](Commands-quotes#topquote) |
+
+## News, RSS, VDM and DansTonChat
+
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `actu` | `!actu [topic...] [en\|fr\|es]` | public | channel | [Details](Commands-news-and-rss#actu) |
+| `actualite` | `!actualite [topic...] [en\|fr\|es]` | public | channel | [Details](Commands-news-and-rss#actualite) |
+| `actualites` | `!actualites [topic...] [en\|fr\|es]` | public | channel | [Details](Commands-news-and-rss#actualites) |
+| `bashfr` | `!bashfr` | public | channel | [Details](Commands-news-and-rss#bashfr) |
+| `dtc` | `!dtc` | public | channel | [Details](Commands-news-and-rss#dtc) |
+| `news` | `!news [topic...] [en\|fr\|es]` | public | channel | [Details](Commands-news-and-rss#news) |
+| `rss` | `!rss [help\|syntax]` | List/info public; fetch previews User+; changes and limit status Administrator+ or channel 400+ | channel | [Details](Commands-news-and-rss#rss) |
+| `vdm` | `!vdm [id]` | public | channel | [Details](Commands-news-and-rss#vdm) |
+
+## AI and Hailo
+
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `ai` | `!ai <prompt...>` | Master+ | channel/PM | [Details](Commands-ai#ai) |
+| `chatgpt` | `!chatgpt <prompt>` | public | channel | [Details](Commands-ai#chatgpt) |
+| `claude` | `!claude <prompt...>` | Master+ | channel/PM | [Details](Commands-ai#claude) |
+| `gemini` | `!gemini <prompt>` | public | channel | [Details](Commands-ai#gemini) |
+| `hailo` | `!hailo help` | Master+; savebrain Owner | channel | [Details](Commands-ai#hailo) |
+| `hailo_chatter` | `!hailo_chatter [#channel] [0..100]` | Master+ | channel | [Details](Commands-ai#hailo_chatter) |
+| `hailo_ignore` | `!hailo_ignore <nick>` | Master+ | channel | [Details](Commands-ai#hailo_ignore) |
+| `hailo_status` | `!hailo_status [#channel]` | Master+ | channel | [Details](Commands-ai#hailo_status) |
+| `hailo_unignore` | `!hailo_unignore <nick>` | Master+ | channel | [Details](Commands-ai#hailo_unignore) |
+| `openai` | `!openai [status\|config\|help\|defaults\|profiles]` | Owner | channel | [Details](Commands-ai#openai) |
+| `recap` | `!recap [<N>m\|<N>h] [ai] [en\|fr\|es\|lang=fr]` | public | channel | [Details](Commands-ai#recap) |
+| `tellme` | `!tellme <prompt>` | public | channel | [Details](Commands-ai#tellme) |
+
+## Statistics, profiles and channel history
+
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `achievements` | `!achievements [nick\|list\|all\|top\|progress [nick]]` | public | channel | [Details](Commands-statistics#achievements) |
+| `achievs` | `!achievs [nick\|list\|all\|top\|progress [nick]]` | public | channel | [Details](Commands-statistics#achievs) |
+| `active` | `!active [today\|yesterday\|week\|month\|now\|<N>d\|<N>h]` | public | channel | [Details](Commands-statistics#active) |
+| `ambiance` | `!ambiance` | public | channel | [Details](Commands-statistics#ambiance) |
+| `awards` | `!awards [7d\|30d]` | public | channel | [Details](Commands-statistics#awards) |
+| `capabilities` | `!capabilities` | public | channel | [Details](Commands-statistics#capabilities) |
+| `caps` | `!caps` | public | channel | [Details](Commands-statistics#caps) |
+| `chanstatlines` | `!chanstatlines #channel` | Administrator+ | channel/PM | [Details](Commands-statistics#chanstatlines) |
+| `chanstats` | `!chanstats` | public | channel | [Details](Commands-statistics#chanstats) |
+| `chrono` | `!chrono [short\|brief\|full]` | public | channel | [Details](Commands-statistics#chrono) |
+| `chronos` | `!chronos [short\|brief\|full]` | public | channel | [Details](Commands-statistics#chronos) |
+| `compare` | `!compare <nick1> <nick2> [<N>d\|<N>w\|<N>m\|<N>y\|all]` | public | channel | [Details](Commands-statistics#compare) |
+| `cstat` | `!cstat #channel` | Administrator+ | channel/PM | [Details](Commands-statistics#cstat) |
+| `dashboard` | `!dashboard` | public | channel | [Details](Commands-statistics#dashboard) |
+| `features` | `!features` | public | channel | [Details](Commands-statistics#features) |
+| `heatmap` | `!heatmap [nick]` | public | channel | [Details](Commands-statistics#heatmap) |
+| `last` | `!last <nick> [1..5]` | public | channel | [Details](Commands-statistics#last) |
+| `lb` | `!lb [msgs\|karma\|trivia\|duels\|achievs] [<N>h\|<N>d\|<N>w] [full\|long\|compact\|short]` | Administrator+ | channel | [Details](Commands-statistics#lb) |
+| `leaderboard` | `!leaderboard [msgs\|karma\|trivia\|duels\|achievs] [<N>h\|<N>d\|<N>w] [full\|long\|compact\|short]` | Administrator+ | channel | [Details](Commands-statistics#leaderboard) |
+| `memory` | `!memory` | public | channel | [Details](Commands-statistics#memory) |
+| `milestone` | `!milestone` | public | channel | [Details](Commands-statistics#milestone) |
+| `milestones` | `!milestones` | public | channel | [Details](Commands-statistics#milestones) |
+| `monthstats` | `!monthstats [nick]` | public | channel | [Details](Commands-statistics#monthstats) |
+| `mood` | `!mood` | public | channel | [Details](Commands-statistics#mood) |
+| `obs` | `!obs` | public | channel | [Details](Commands-statistics#obs) |
+| `observatory` | `!observatory` | public | channel | [Details](Commands-statistics#observatory) |
+| `onthisday` | `!onthisday [MM-DD\|MM/DD\|MM.DD]` | public | channel | [Details](Commands-statistics#onthisday) |
+| `otd` | `!otd [MM-DD\|MM/DD\|MM.DD]` | public | channel | [Details](Commands-statistics#otd) |
+| `profil` | `!profil [nick]` | public | channel | [Details](Commands-statistics#profil) |
+| `profile` | `!profile [nick]` | public | channel | [Details](Commands-statistics#profile) |
+| `radar` | `!radar [Nd]` | public | channel | [Details](Commands-statistics#radar) |
+| `seen` | `!seen <nick\|wildcard> [#channel]` | public | channel | [Details](Commands-statistics#seen) |
+| `stats` | `!stats [nick]` | public | channel | [Details](Commands-statistics#stats) |
+| `streak` | `!streak [nick]` | public | channel | [Details](Commands-statistics#streak) |
+| `timeline` | `!timeline [short\|brief\|full]` | public | channel | [Details](Commands-statistics#timeline) |
+| `top` | `!top [1..10] [bots\|nobots] [today\|yesterday\|week\|<N>d\|<N>h]` | public | channel | [Details](Commands-statistics#top) |
+| `topsay` | `!topsay [#channel] <nick>` | Administrator+ | channel/PM | [Details](Commands-statistics#topsay) |
+| `when` | `!when <nick>` | public | channel | [Details](Commands-statistics#when) |
+| `whereis` | `!whereis <nick>` | public | channel | [Details](Commands-statistics#whereis) |
+| `whotalk` | `!whotalk #channel` | Administrator+ | channel/PM | [Details](Commands-statistics#whotalk) |
+| `whotalks` | `!whotalks #channel` | Administrator+ | channel/PM | [Details](Commands-statistics#whotalks) |
+| `wordcount` | `!wordcount [nick]` | public | channel | [Details](Commands-statistics#wordcount) |
+| `yearbook` | `!yearbook [YYYY]` | public | channel | [Details](Commands-statistics#yearbook) |
+
+## Games, votes, karma and factoids
+
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `8ball` | `!8ball <question>` | public | channel | [Details](Commands-games#8ball) |
+| `affinity` | `!affinity <nick1> [nick2]` | public | channel | [Details](Commands-games#affinity) |
+| `choose` | `!choose <option[:weight]> \| <option[:weight]> [\| ...]` | public | channel | [Details](Commands-games#choose) |
+| `compat` | `!compat <nick1> [nick2]` | public | channel | [Details](Commands-games#compat) |
+| `duel` | `!duel <nick>` | public | channel | [Details](Commands-games#duel) |
+| `factoid` | `!factoid <keyword>` | public | channel | [Details](Commands-games#factoid) |
+| `factoids` | `!factoids [pattern\|top]` | public | channel | [Details](Commands-games#factoids) |
+| `flip` | `!flip` | public | channel | [Details](Commands-games#flip) |
+| `forget` | `!forget <keyword>` | public | channel | [Details](Commands-games#forget) |
+| `horo` | `!horo [nick\|signe]` | public | channel | [Details](Commands-games#horo) |
+| `horoscope` | `!horoscope [nick\|signe]` | public | channel | [Details](Commands-games#horoscope) |
+| `karma` | `!karma [nick]` | public | channel | [Details](Commands-games#karma) |
+| `karmadiff` | `!karmadiff [nick]` | public | channel | [Details](Commands-games#karmadiff) |
+| `karmahist` | `!karmahist [nick]` | public | channel | [Details](Commands-games#karmahist) |
+| `karmainfo` | `!karmainfo <nick>` | public | channel | [Details](Commands-games#karmainfo) |
+| `karmareset` | `!karmareset <nick>` | Master+ | channel | [Details](Commands-games#karmareset) |
+| `karmatop` | `!karmatop [bottom] [1..10]` | public | channel | [Details](Commands-games#karmatop) |
+| `karmawatch` | `!karmawatch [nick]` | public | channel | [Details](Commands-games#karmawatch) |
+| `karmgraph` | `!karmgraph [nick]` | public | channel | [Details](Commands-games#karmgraph) |
+| `learn` | `!learn <keyword> = <value>` | public | channel | [Details](Commands-games#learn) |
+| `poll` | `!poll [weighted] [10..3600] <question> \| <option[:weight]> \| <option[:weight]> [\| ...]` | Master+ | channel | [Details](Commands-games#poll) |
+| `pollextend` | `!pollextend <secs>` | public | channel | [Details](Commands-games#pollextend) |
+| `pollresult` | `!pollresult` | public | channel | [Details](Commands-games#pollresult) |
+| `pollstatus` | `!pollstatus` | public | channel | [Details](Commands-games#pollstatus) |
+| `pollstop` | `!pollstop` | Master+ | channel | [Details](Commands-games#pollstop) |
+| `pollvoters` | `!pollvoters` | Master+ | channel | [Details](Commands-games#pollvoters) |
+| `qg` | `!qg [stop\|top]` | public | channel | [Details](Commands-games#qg) |
+| `quotegame` | `!quotegame [stop\|top]` | public | channel | [Details](Commands-games#quotegame) |
+| `roll` | `!roll [<N>d<S>\|<sides>] [<signed modifier>] [adv\|advantage\|dis\|disadvantage]` | public | channel | [Details](Commands-games#roll) |
+| `slap` | `!slap [nick]` | public | channel | [Details](Commands-games#slap) |
+| `trivia` | `!trivia [category] [easy\|medium\|hard]` | Public play/read; reset privileged | channel | [Details](Commands-games#trivia) |
+| `triviareset` | `!triviareset <nick>` | Master+ | channel | [Details](Commands-games#triviareset) |
+| `triviascore` | `!triviascore` | public | channel | [Details](Commands-games#triviascore) |
+| `triviastop` | `!triviastop` | Master+ | channel | [Details](Commands-games#triviastop) |
+| `triviatop` | `!triviatop [n]` | public | channel | [Details](Commands-games#triviatop) |
+| `unvote` | `!unvote` | public | channel | [Details](Commands-games#unvote) |
+| `vote` | `!vote <n>` | public | channel | [Details](Commands-games#vote) |
+| `whatis` | `!whatis <keyword>` | public | channel | [Details](Commands-games#whatis) |
 
 ## Radio and media
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!deltrack` | `!deltrack <id_mp3>` | Master | On +Radio, remove and block a central catalogue track. Existing playback is not interrupted. |
-| `!listeners` | `!listeners` | Public | Show Icecast listener counts. |
-| `!mp3` | `!mp3 <query>` | Public | Search or display MP3/radio related information. |
-| `!nextsong` | `!nextsong` | Administrator | On +Radio, skip the current track and announce the new queue/global-playlist track. |
-| `!play` | `!play <artist title or YouTube URL>` | Public on +Radio; Master otherwise | Request a track on a +Radio channel. Other uses remain Master-only. |
-| `!queue` | `!queue` | Public on +Radio; Master otherwise | On +Radio, alias for the shared radioqueue with the same public/NOTICE budget. |
-| `!radiocache` | `!radiocache` | Master | Show MP3 cache database/file consistency summary. Master-only. |
-| `!radiocacheprune` | `!radiocacheprune [confirm]` | Master | Dry-run or delete MP3 cache rows whose files are missing. Master-only. |
-| `!radiocheck` | `!radiocheck` | Master | Check local radio cache, yt-dlp, cookies, Liquidsoap, and Icecast configuration. Master-only. |
-| `!radiodlcancel` | `!radiodlcancel` | Master | Cancel the current non-blocking yt-dlp download. Master-only. |
-| `!radiodlstatus` | `!radiodlstatus` | Master | Show current non-blocking yt-dlp download status. Master-only. |
-| `!radioflush` | `!radioflush` | Master | Flush the Liquidsoap queue and skip. Master-only. |
-| `!radioimport` | `!radioimport <absolute-mp3-path> [artist - title]` | Master | Index a local MP3 file into the radio cache. Master-only. |
-| `!radioimportdir` | `!radioimportdir [directory]` | Master | Index all readable MP3 files from a local directory into the radio cache. Master-only. |
-| `!radiomounts` | `!radiomounts` | Public | List Icecast mounts. |
-| `!radiopush` | `!radiopush <absolute-mp3-path>` | Master | Push a local MP3 file into the Liquidsoap Mediabot queue. Master-only. |
-| `!radioqueue` | `!radioqueue` | Public on +Radio; Master otherwise | On +Radio, show current and three waiting tracks, with a bounded public/NOTICE budget. Outside +Radio, local Master-only control. |
-| `!radioskip` | `!radioskip` | Master | Skip the current Liquidsoap queue item. Master-only. |
-| `!radiostatus` | `!radiostatus` | Public | Show Icecast status. |
-| `!rplay` | `!rplay <artist or title>` | Public on +Radio; Master otherwise | Request a random catalogue track on a +Radio channel. |
-| `!song` | `!song` | Public | Show the current Icecast song or stream title. |
-| `!yt` | `!yt <query>` | Public | Search YouTube when configured. |
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `deltrack` | `!deltrack <id_mp3>` | Master+ on +Radio | channel | [Details](Commands-radio#deltrack) |
+| `listeners` | `!listeners` | public | channel | [Details](Commands-radio#listeners) |
+| `mp3` | `!mp3 <query>` | public | channel | [Details](Commands-radio#mp3) |
+| `nextsong` | `!nextsong` | Administrator+ on +Radio | channel | [Details](Commands-radio#nextsong) |
+| `play` | `!play <artist title or YouTube URL>` | Public on +Radio; Master+ local/PM control | channel/PM | [Details](Commands-radio#play) |
+| `queue` | `!queue` | Public on +Radio; Master+ local control | channel | [Details](Commands-radio#queue) |
+| `radiocache` | `!radiocache` | Master+ | channel | [Details](Commands-radio#radiocache) |
+| `radiocacheprune` | `!radiocacheprune [confirm]` | Master+ | channel | [Details](Commands-radio#radiocacheprune) |
+| `radiocheck` | `!radiocheck` | Master+ | channel | [Details](Commands-radio#radiocheck) |
+| `radiodlcancel` | `!radiodlcancel` | Master+ | channel | [Details](Commands-radio#radiodlcancel) |
+| `radiodlstatus` | `!radiodlstatus` | Master+ | channel | [Details](Commands-radio#radiodlstatus) |
+| `radioflush` | `!radioflush` | Master+ | channel/PM | [Details](Commands-radio#radioflush) |
+| `radioimport` | `!radioimport <absolute-mp3-path> [artist - title]` | Master+ | channel/PM | [Details](Commands-radio#radioimport) |
+| `radioimportdir` | `!radioimportdir [directory]` | Master+ | channel | [Details](Commands-radio#radioimportdir) |
+| `radiomounts` | `!radiomounts` | Master+ | channel/PM | [Details](Commands-radio#radiomounts) |
+| `radiopush` | `!radiopush <absolute-mp3-path>` | Master+ | channel/PM | [Details](Commands-radio#radiopush) |
+| `radioqueue` | `!radioqueue` | Public on +Radio; Master+ local/PM control | channel/PM | [Details](Commands-radio#radioqueue) |
+| `radioskip` | `!radioskip` | Master+ | channel/PM | [Details](Commands-radio#radioskip) |
+| `radiostatus` | `!radiostatus` | Master+ | channel/PM | [Details](Commands-radio#radiostatus) |
+| `rplay` | `!rplay <artist or title>` | Public on +Radio | channel | [Details](Commands-radio#rplay) |
+| `song` | `!song` | public | channel/PM | [Details](Commands-radio#song) |
+| `yt` | `!yt <query...>` | public | channel | [Details](Commands-radio#yt) |
+
+## Help, reminders and everyday tools
+
+| Command | Main syntax | Access | IRC surfaces | Parameters |
+| --- | --- | --- | --- | --- |
+| `abbrev` | `!abbrev <text>` | public | channel | [Details](Commands-tools#abbrev) |
+| `calc` | `!calc <expression>` | public | channel | [Details](Commands-tools#calc) |
+| `calclast` | `!calclast [1-3]` | public | channel | [Details](Commands-tools#calclast) |
+| `colors` | `!colors <text...>` | public | channel | [Details](Commands-tools#colors) |
+| `commands` | `!commands` | public | channel/PM | [Details](Commands-tools#commands) |
+| `convert` | `!convert <value> <from> [to\|in] <to>` | public | channel | [Details](Commands-tools#convert) |
+| `date` | `!date [timezone\|handle\|fr\|moscow\|la\|dk\|me\|list]` | public | channel | [Details](Commands-tools#date) |
+| `define` | `!define <word>` | public | channel | [Details](Commands-tools#define) |
+| `f` | `!f <player>` | public | channel | [Details](Commands-tools#f) |
+| `help` | `!help` | public | channel | [Details](Commands-tools#help) |
+| `leet` | `!leet <text>` | public | channel | [Details](Commands-tools#leet) |
+| `meteo` | `!meteo [city]` | public | channel | [Details](Commands-tools#meteo) |
+| `morse` | `!morse <text>` | public | channel | [Details](Commands-tools#morse) |
+| `note` | `!note <text...>` | public | channel | [Details](Commands-tools#note) |
+| `notes` | `!notes` | public | channel | [Details](Commands-tools#notes) |
+| `qlog` | `!qlog [-n <nick>] [#channel] <word1> [word2 ...]` | Administrator+ | channel | [Details](Commands-tools#qlog) |
+| `remind` | `!remind [!] <nick> <message...>` | public | channel | [Details](Commands-tools#remind) |
+| `remindlist` | `!remindlist` | public | channel | [Details](Commands-tools#remindlist) |
+| `remindsnooze` | `!remindsnooze <id> <delay>` | public | channel | [Details](Commands-tools#remindsnooze) |
+| `resolve` | `!resolve <host\|ip>` | public | channel | [Details](Commands-tools#resolve) |
+| `spike` | `!spike` | public | channel | [Details](Commands-tools#spike) |
+| `tell` | `!tell <nick> <msg>` | public | channel | [Details](Commands-tools#tell) |
+| `tmdb` | `!tmdb <movie or show>` | public | channel | [Details](Commands-tools#tmdb) |
+| `uptime` | `!uptime` | public | channel | [Details](Commands-tools#uptime) |
+| `version` | `!version` | public | channel | [Details](Commands-tools#version) |
+| `weather` | `!weather [city...]` | public | channel | [Details](Commands-tools#weather) |
+| `yomomma` | `!yomomma` | public | channel | [Details](Commands-tools#yomomma) |
+
+## Separate catalogues
+
+[Partyline dot-commands](Commands-partyline), [dynamic templates](Commands-custom), [plugins and script bridge](Plugin-and-script-bridge) and [channel capabilities](Chansets) have their own references. They are not counted as additional built-in IRC names.
+
+## General and messaging
+
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
+
+## Identity and authentication
+
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
+
+## Channels and access
+
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
+
+## Moderation
+
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
+
+## Dynamic commands and timers
+
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Statistics, logs and tools
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!calc` | `!calc <expression>` | Public | Evaluate a safe calculator expression. |
-| `!calclast` | `!calclast [1-3]` | Public | Show your most recent !calc results (session memory). |
-| `!convert` | `!convert <value> <from> <to>` | Public | Convert units: length, mass, temperature, volume, speed, data (e.g. convert 100 km mi). |
-| `!f` | `!f <player>` | Public | Display Fortnite stats when configured. |
-| `!heatmap` | `!heatmap [nick]` | Public | Show hourly activity chart as ASCII bars. |
-| `!karmadiff` | `!karmadiff [nick]` | Public | Show karma delta for nick in the last 24h. |
-| `!karmainfo` | `!karmainfo <nick>` | Public | Detailed karma stats: received, given, top voter. |
-| `!karmatop` | `!karmatop [n]` | Public | Show the top N karma scores (default 5). Use 'karmatop bottom [n]' for lowest scores. |
-| `!karmawatch` | `!karmawatch [nick]` | Public | Watch a nick's karma. Get notified on any vote (max 5 watches). Toggle on/off. |
-| `!karmgraph` | `!karmgraph [nick]` | Public | ASCII sparkline of karma changes over the last 7 days. |
-| `!lastcom` | `!lastcom [nick]` | Master | Show recent command usage. |
-| `!leet` | `!leet <text>` | Public | Convert text to leetspeak. |
-| `!meteo` | `!meteo [city]` | Public | Alias for weather. |
-| `!milestone` | `!milestone` | Public | Show channel milestones: total messages, next round milestone, progress and ETA. Alias: milestones |
-| `!milestones` | `!milestones` | Public | Alias for milestone. |
-| `!monthstats` | `!monthstats [nick]` | Public | Show activity count per month for the last 12 months. |
-| `!resolve` | `!resolve <host\|ip>` | Public | Resolve a hostname or IP address. |
-| `!seen` | `!seen <nick>` | Public | Show when a nick was last seen. |
-| `!weather` | `!weather [city]` | Public | Display weather information. |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Social and channel memory
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!achievements` | `!achievements [nick\|list\|all\|top\|progress [nick]]` | Public | Show achievements for yourself, a nick, the catalogue, the top unlocks, or how close you are to the next ones. |
-| `!achievs` | `!achievs [nick\|list\|all\|top\|progress [nick]]` | Public | Alias for achievements. |
-| `!ambiance` | `!ambiance` | Public | Alias for mood. |
-| `!awards` | `!awards [7d\|30d]` | Public | Celebrate recent channel roles across activity, karma, quotes and factoids. |
-| `!capabilities` | `!capabilities` | Public | Alias for features. |
-| `!caps` | `!caps` | Public | Alias for features. |
-| `!chanstats` | `!chanstats` | Public | Alias for dashboard. |
-| `!chrono` | `!chrono [short\|full]` | Public | Alias for chronos. |
-| `!chronos` | `!chronos [short\|full]` | Public | Show a compact or full narrative timeline of the current channel. |
-| `!dashboard` | `!dashboard` | Public | Show a compact dashboard for the current channel. |
-| `!features` | `!features` | Public | Show active channel capabilities and important chansets. |
-| `!lb` | `!lb [msgs\|karma\|trivia\|duels\|achievs] [24h\|7d\|30d] [full]` | Administrator | Alias for leaderboard. Administrator+. |
-| `!leaderboard` | `!leaderboard [msgs\|karma\|trivia\|duels\|achievs] [24h\|7d\|30d] [full]` | Administrator | Show channel rankings, optionally limited to recent msgs/karma. Administrator+. |
-| `!memory` | `!memory` | Public | Take a bounded random trip into this channel's history (older than 30 days). |
-| `!mood` | `!mood` | Public | Read the channel mood: sentiment, energy, who's driving it, and today's peak hour. |
-| `!obs` | `!obs` | Public | Alias for observatory. |
-| `!observatory` | `!observatory` | Public | Show a compact live channel and bot status view. |
-| `!onthisday` | `!onthisday [MM-DD]` | Public | Resurface what happened on this channel on a calendar day (today, or a given MM-DD) in past years. Alias: otd |
-| `!otd` | `!otd` | Public | Alias for onthisday. |
-| `!profil` | `!profil [nick]` | Public | Show a compact channel profile for a nick. |
-| `!profile` | `!profile [nick]` | Public | Alias for profil. |
-| `!radar` | `!radar [Nd]` | Public | Show current or historical channel activity radar. |
-| `!recap` | `!recap [30m\|2h] [ai] [en\|fr\|es]` | Public | Summarize what you missed on this channel (stats, or AI summary with 'ai'; the AI summary follows the channel language unless forced). |
-| `!timeline` | `!timeline [short\|full]` | Public | Alias for chronos. |
-| `!yearbook` | `!yearbook [YYYY]` | Public | Revisit a channel year: activity, peaks, top voices, quotes and factoids. Defaults to the last completed year. |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Factoids
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!factoid` | `!factoid <keyword>` | Public | Show details of a fact: author, dates, recall count. |
-| `!factoids` | `!factoids [pattern\|top]` | Public | List channel facts (glob pattern), or 'top' for the most recalled. |
-| `!forget` | `!forget <keyword>` | Fact author or channel operator | Delete a channel fact (author or channel op only). |
-| `!learn` | `!learn <keyword> = <value>` | Public | Store a shared channel fact. Recall with whatis. |
-| `!whatis` | `!whatis <keyword>` | Public | Recall a shared channel fact stored with learn. Shortcut: ?keyword |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Games and trivia
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!affinity` | `!affinity <nick1> [nick2]` | Public | Alias for compat. |
-| `!compat` | `!compat <nick1> [nick2]` | Public | Compare IRC affinity between two nicks. Gated by +Games. |
-| `!duel` | `!duel <nick>` | Public | Challenge a present nick to a d20 duel. Gated by chanset +Games. |
-| `!horo` | `!horo [nick\|signe]` | Public | Alias for horoscope. |
-| `!horoscope` | `!horoscope [nick\|signe]` | Public | Show a deterministic daily IRC horoscope. Public use is gated by +Games. |
-| `!qg` | `!qg [stop\|top]` | Public | Alias for quotegame. |
-| `!quotegame` | `!quotegame [stop\|top]` | Public | Guess who said a stored quote. Uses a proactive 60s timer. Gated by +Games. |
-| `!trivia` | `!trivia [cat] [start N]` | Public | Trivia. 'categories' to list. Named cats: science, history, music, film, tv... |
-| `!triviareset` | `!triviareset <nick>` | Master | Reset a nick's trivia score in DB. |
-| `!triviascore` | `!triviascore` | Public | Show trivia scores for the current channel session. |
-| `!triviastop` | `!triviastop` | Master | Stop the active trivia game on this channel. |
-| `!triviatop` | `!triviatop [n]` | Public | Show top trivia scores from DB (hall of fame, max 15). |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Channel settings
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!chanset` | `!chanset #channel <setting> <value>` | Administrator or channel 450+ | Change a channel setting. |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## AI and conversation
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!hailo_chatter` | `!hailo_chatter [on\|off]` | Administrator | Control Hailo chatter behavior. |
-| `!hailo_status` | `!hailo_status` | Administrator | Show Hailo status. |
-| `!tellme` | `!tellme <prompt>` | Public | Ask the configured ChatGPT/OpenAI integration. |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Fun and quotes
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!birthday` | `!birthday [nick]` | Public | Display birthday information. |
-| `!choose` | `!choose <a> \| <b>` | Public | Random pick. Weight opt:N. Deduplicates (empty result → error). |
-| `!dtc` | `!dtc [id\|search text]` | Public | Show a random, numbered, or searched DansTonChat quote when +DansTonChat is enabled. |
-| `!flip` | `!flip` | Public | Flip a coin (heads or tails). |
-| `!greet` | `!greet [text]` | Public | Show or set a greeting. |
-| `!halloffame` | `!halloffame [n]` | Public | Alias for topquote. |
-| `!morse` | `!morse <text>` | Public | Encode text in Morse code. |
-| `!q` | `!q [nick\|search]` | Public | Display a quote. |
-| `!quote` | `!quote [nick] \| quote add <text> \| quote count [nick]` | Public | Quote alias: fetch by nick, add a quote, or count quotes. |
-| `!roll` | `!roll [NdN]` | Public | Roll dice. Defaults to 1d6. Supports NdN format (e.g. 2d6, 1d20). |
-| `!slap` | `!slap [nick]` | Public | Slap a nick with a random object via CTCP ACTION. |
-| `!topquote` | `!topquote [n]` | Public | Channel hall of fame: the most-recalled quotes (default 5, max 10). Alias: halloffame |
-| `!yomomma` | `!yomomma` | Public | Return a yomomma joke. |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Administration and operations
 
-| Command | Syntax | Access | Description |
-| --- | --- | --- | --- |
-| `!checknick` | `!checknick <nick>` | Administrator | Search known hostmasks for a nick. |
-| `!debug` | `!debug <level>` | Owner | Change or display debug verbosity. |
-| `!die` | `!die [reason]` | Master | Ask the bot to quit. |
-| `!dump` | `!dump` | Master | Dump internal debug information. |
-| `!echo` | `!echo <text>` | Administrator | Echo text for debugging. |
-| `!exec` | `!exec <command>` | Owner | Execute a shell command. Dangerous and admin-only. |
-| `!nick` | `!nick <newnick>` | Administrator | Change the bot nickname. |
-| `!pollstop` | `!pollstop` | Master | Close the active poll. |
-| `!pollvoters` | `!pollvoters` | Master | Show who voted for what in the current poll. |
-| `!rehash` | `!rehash` | Master | Reload bot configuration. |
-| `!status` | `!status` | Administrator | Show bot runtime status. |
-| `!timers` | `!timers` | Owner | List bot timers. |
-| `!update` | `!update [check\|status\|now]` | Master | Check GitHub, show durable local updater status, or install a newer release with 'now'. Master+. |
-| `!users` | `!users` | Administrator | List or count known users. |
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.
 
 ## Related pages
 
-- [Public commands](Public-commands) for task-oriented workflows
-- [Private and admin commands](Private-and-admin-commands) for privileged operations
-- [Access levels](Access-levels) for global and per-channel authorization
-- [Chansets](Chansets) for per-channel feature gates
+Continue with the [task navigation](Commands-start-here) and the complete name index above; detailed forms are organized by family.

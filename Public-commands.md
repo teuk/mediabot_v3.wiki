@@ -1,6 +1,6 @@
 # Public commands
 
-This page is the task-oriented guide for regular IRC users. The [complete command reference](Command-reference) is the exhaustive catalog of all 243 built-in commands and aliases in the supplied 3.6dev source.
+This page is the task-oriented guide for regular IRC users. The [complete command reference](Command-reference) is the exhaustive catalog of all 249 built-in commands and aliases in the supplied 3.6dev source.
 
 All examples use `!` as the IRC prefix. Availability can also depend on a [chanset](Chansets), provider configuration, stored channel data and anti-flood policy.
 
@@ -32,10 +32,9 @@ They cannot be listed exhaustively in a static wiki because they live in `PUBLIC
 !version
 !uptime
 !whoami
-!auth
-!access #channel
+!access #channel YourHandle
 !chaninfo #channel
-!chanlist
+!chaninfo #channel
 ```
 
 Authentication credentials belong in a private message; see [Access levels](Access-levels).
@@ -69,9 +68,9 @@ These commands reflect the current channel and its retained history. A new or lo
 !karmatop 10
 !karmahist Alice
 
-!quote
+!q random
 !quote Alice
-!quote add a memorable line
+!q add a memorable line
 !topquote 10
 
 !learn coffee = black gold of the morning
@@ -93,11 +92,12 @@ Factoids require `+Factoids`. `!forget` is limited to the fact author or an auth
 !note call Alice tomorrow
 !notes
 
-!poll 60 Lunch? | pizza | sushi | salad
 !vote 2
 !pollstatus
 !pollresult
 ```
+
+Poll creation requires Master+; ordinary users can vote in an existing poll.
 
 The leading `!` after `!remind` marks an urgent reminder; it is an argument, not another command prefix.
 
@@ -149,7 +149,7 @@ External commands can require API keys and network access. `!actualite`, `!actu`
 | `!ai` | `[anthropic]` | `+Claude` in channels |
 | `!gemini` | `[gemini]` | `+Gemini` |
 
-Some `!ai summary` forms require Administrator or Master. Provider availability never overrides the access check.
+`!ai summary` requires Administrator+; cross-channel public output requires Master+. Provider availability never overrides the access check.
 
 ## RSS, VDM and DansTonChat
 
@@ -158,10 +158,10 @@ Some `!ai summary` forms require Administrator or Master. Provider availability 
 !rss show feed-name
 !vdm
 !dtc
-!dtc search perl
+!dtc perl
 ```
 
-RSS reads are public; feed changes require channel level 400+ or global Administrator. `!vdm` requires `+VDM`; `!dtc` and its `!bashfr` alias require `+DansTonChat`.
+RSS list/info reads are public; fetched previews require logged-in User+. Subscription/limit administration requires destination channel level 400+ or global Administrator. `!vdm` requires `+VDM`; `!dtc` and its `!bashfr` alias require `+DansTonChat`.
 
 ## Radio
 
@@ -186,8 +186,12 @@ Check in this order:
 !help command
 !features
 !whoami
-!access #channel
+!access #channel YourHandle
 !showcommands #channel
 ```
 
 Then consult [Chansets](Chansets), [Access levels](Access-levels) and [Troubleshooting](Troubleshooting).
+
+## Full parameter reference
+
+[Command notation and routes](Commands-start-here) · [All 249 names](Command-reference) · [Known parser/help discrepancies](Command-audit-notes). The family pages cover every supported subcommand, option order, default, range and registered transport.

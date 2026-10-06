@@ -75,3 +75,7 @@ On a `+Radio` channel:
 6. Enable `+Radio`, then `+RadioPub` only if wanted.
 
 Check `mediabot.log` first for IRC authorization/dispatch failures, the radio service journal for API work, Liquidsoap logs for playback, and Icecast status for the stream. `docs/RADIO.md` in the matching source checkout is authoritative for protocol and queue semantics.
+
+## Complete radio syntax
+
+[Radio command reference](Commands-radio) covers public/shared versus local/PM controls, their privileges, all optional labels/paths, queue throttling and cache-prune confirmation.

@@ -19,7 +19,7 @@ The default branch advances as development work lands. Pin a commit when repeata
 
 ## Current development surface
 
-The supplied `3.6dev-20260914_144309` tree includes development beyond stable 3.5, notably:
+The supplied `3.6dev-20261006_084503` tree includes development beyond stable 3.5, notably:
 
 - shared public radio requests behind `+Radio`, with a central API and catalogue;
 - `nextsong` and `deltrack` privileged controls;
@@ -65,3 +65,14 @@ Never bulk-enable a new capability by editing `CHANNEL_SET` directly.
 ## Stable installation
 
 Production users who do not explicitly need development features should install [Mediabot 3.5](https://github.com/teuk/mediabot_v3/releases/tag/3.5) through the stable path in [Installation](Installation).
+
+## October command and console updates
+
+- Unicode dynamic command templates, random variables and private previews: [Dynamic commands](Commands-custom).
+- VDM and DansTonChat exact IDs: [News and short content](Commands-news-and-rss).
+- Console-targeted RSS, private previews, quiet rolling limits and restart-safe fair feed rotation: [RSS reference](Commands-news-and-rss#rss).
+- Quote search and configurable automatic quotes: [Quotes](Commands-quotes).
+- mbweb role refresh and channel-scoped quote browsing: [mbweb](Mbweb-console).
+- Evidence-bound compact news summaries, readable link-title hints and 1.5s shared delivery: [News](Commands-news-and-rss#news).
+
+These references are pinned to the supplied snapshot. Database/provider/instance configuration still decides live availability.

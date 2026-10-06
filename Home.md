@@ -39,7 +39,8 @@ Do not load the fresh schema over an existing database. Follow [Release and upgr
 Start with [Using Mediabot](Using-Mediabot), then browse:
 
 - [Public commands](Public-commands) for task-oriented examples;
-- [Complete command reference](Command-reference) for every built-in IRC command;
+- [Command reference start page](Commands-start-here) for notation and task navigation;
+- [Complete command reference](Command-reference) for all 249 built-in IRC names and parameter links;
 - [Access levels](Access-levels) for global roles and per-channel numeric levels;
 - [Chansets](Chansets) for per-channel feature switches.
 
@@ -91,4 +92,4 @@ The complete commands are in [Installation](Installation). This page intentional
 - [Issues](https://github.com/teuk/mediabot_v3/issues)
 - [Discussions](https://github.com/teuk/mediabot_v3/discussions)
 
-Live support is available on EpiKnet (`irc.epiknet.org`, TLS port `6697`) in `#i/o`.
+Project channels: `#i/o` on EpiKnet and Libera.Chat (TLS port `6697`). The Libera instance uses a separate private console; do not send credentials or administration transcripts to the public project channel.

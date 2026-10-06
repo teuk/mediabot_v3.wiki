@@ -7,9 +7,14 @@
 
 ## Commands and policy
 
+- [Start: notation and parameters](Commands-start-here)
 - [Public commands](Public-commands)
 - [Complete command reference](Command-reference)
 - [Private and admin commands](Private-and-admin-commands)
+- [News and RSS](Commands-news-and-rss)
+- [Quotes and automatic quotes](Commands-quotes)
+- [Dynamic commands](Commands-custom)
+- [AI and Hailo](Commands-ai)
 - [Access levels](Access-levels)
 - [Chansets](Chansets)
 
@@ -20,6 +25,7 @@
 - [Release and upgrade notes](Release-and-upgrade-notes)
 - [Database migrations](Database-migrations)
 - [Partyline](Partyline)
+- [Partyline command reference](Commands-partyline)
 - [Testing](Testing)
 
 ## Optional services
@@ -36,3 +42,4 @@
 - [Developing plugins](Developing-plugins)
 - [Plugin/script protocol](Plugin-and-script-bridge)
 - [Command documentation audit](Maintainer-command-audit)
+- [Parser/help discrepancies](Command-audit-notes)

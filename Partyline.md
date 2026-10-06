@@ -1,5 +1,7 @@
 # Partyline
 
+For the complete current dot-command syntax, bounds and permissions, use the [Partyline command reference](Commands-partyline). Connection/setup sections below remain available.
+
 This page documents the **Mediabot v3 Partyline**.
 
 The Partyline is a separate TCP control interface used to administer and inspect a running bot without sending public IRC commands.
@@ -324,15 +326,15 @@ the archive worker status command.
 ### Who am I?
 
 ```text
-.whoami
+.whom
 ```
 
-Shows information about your authenticated Partyline identity.
+Use the row matching your login in `.whom` to confirm your authenticated session. There is no Partyline `.whoami` command in this snapshot.
 
 ### Connected Partyline users
 
 ```text
-.who
+.whom
 ```
 
 Shows connected Partyline users/sessions.
@@ -394,7 +396,7 @@ Behavior:
 - `.ai history` shows recent conversation context;
 - `.ai reset` clears conversation history for the current Partyline AI scope;
 - `.ai forget` clears history/persona/pinned context for the current Partyline AI scope;
-- `.ai pin` shows pinned context;
+- `.ai pin` lists active pins;
 - `.ai pin clear` clears pinned context;
 - `.ai pin <text>` sets pinned context;
 - `.ai summary [n]` summarizes recent channel log entries.
@@ -494,7 +496,6 @@ Joining #channel with key [redacted]...
 
 ```text
 .part #channel
-.part #channel reason
 ```
 
 Makes the bot leave a channel.
@@ -607,20 +608,19 @@ This is useful when tuning thresholds before enforcing them.
 ### Command cooldown
 
 ```text
-.cmdcooldown
-.cmdcooldown command seconds
+.cmdcooldown #channel command seconds
 ```
 
-Inspects or changes runtime command cooldowns when supported.
+Sets a channel-specific runtime command cooldown; seconds are 0–3600. Bare no-argument listing is not dispatched in this snapshot.
 
 ### Flush cooldown
 
 ```text
 .flushcooldown
-.flushcooldown command
+.flushcooldown #channel
 ```
 
-Clears runtime cooldown state.
+Clears runtime karma cooldown state globally or for the named channel.
 
 Use when a cooldown is stuck or when testing command behavior.
 
@@ -821,7 +821,7 @@ Use:
 Then adjust with:
 
 ```text
-.floodset
+.floodset #channel 10 8 30
 ```
 
 if appropriate.

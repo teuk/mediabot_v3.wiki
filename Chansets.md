@@ -31,7 +31,7 @@ Changing a chanset requires an authenticated global Administrator or per-channel
 | `Twitter` | Legacy capability name retained for compatibility; current X/Twitter previews use `+UrlTitle`. |
 | `chatGPT` | Enables `!tellme` when `[openai]` is configured. |
 | `AppleMusic` | Enables Apple Music link enrichment. |
-| `RandomQuote` | Enables spontaneous/random quote behavior where used. |
+| `RandomQuote` | Enables scheduled channel quotes; tune with `randomquote` (15m–7d), which does not itself enable the switch. |
 | `Claude` | Enables channel `!ai`/Claude behavior when `[anthropic]` is configured. |
 | `AchievementAnnounce` | Announces achievement unlocks publicly; unlock persistence can continue without announcements. |
 | `Games` | Enables `!duel`, `!horoscope`, `!compat` and `!quotegame`. |
@@ -92,3 +92,14 @@ ORDER BY c.name, cl.chanset;
 ```
 
 Use the IRC `!chanset` command for changes. It applies authorization, side effects, logging and cache invalidation.
+
+## Automatic quote frequency
+
+```irc
+!chanset #channel +RandomQuote
+!randomquote #channel every 3h
+!randomquote #channel status
+!chanset #channel -RandomQuote
+```
+
+Frequency changes require logged-in Administrator+ or channel 450+. The default is the valid configured quote timer or 3h. `randomquote ... default` removes only the interval override. See [all quote options](Commands-quotes#randomquote). RSS pacing is configured with `rss limit`, independently from `RandomQuote`.

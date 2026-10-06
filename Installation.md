@@ -171,7 +171,7 @@ Then confirm:
 
 ```irc
 !whoami
-!access #channel
+!access #channel OwnerName
 ```
 
 Stop the foreground process cleanly before installing systemd.

@@ -1,30 +1,32 @@
 # Command documentation audit
 
-The [complete command reference](Command-reference) is generated from `_mbHelpInternalCommands` in `Mediabot/Mediabot.pm` of the audited 3.6dev snapshot. It currently contains **243 built-in help entries**.
-
-This page is for maintainers. Users should follow the public/admin guides and the generated reference.
+Reference snapshot: **3.6dev-20261006_084503**, 6 October 2026. [Complete command reference](Command-reference) contains exactly **249 built-in names/aliases**. The registered surface split is 242 channel / 97 PM, with overlap. [Partyline commands](Commands-partyline) are checked separately against the dot-dispatcher.
 
 ## Update rule
 
-Regenerate the reference whenever a built-in command, alias, syntax, access rule or help description changes. Do not maintain a second hand-written command table: that is how the former pages drifted.
-
-The audit must confirm:
-
-1. every well-formed internal help row appears once;
-2. every displayed syntax begins with the documented `!` prefix;
-3. handler-level authorization overrides are reflected in the Access column;
-4. dynamic plugin/script commands are described as dynamic and are not invented in the built-in table;
-5. category links and Markdown tables remain valid.
+Keep the complete name index and family parameter pages together. Whenever syntax, alias, transport, permission or bounds change, review both registration and handler code. Help metadata alone does not prove acceptance; parser behaviour and authorization win. Record unresolved differences in [Audit notes](Command-audit-notes) instead of inventing working forms.
 
 ## Required checks
 
+The supplied wiki package checks:
+
+1. every built-in name occurs once in the main index and has a parameter section;
+2. documented surfaces match the snapshot registration map;
+3. Partyline canonical commands/dispatch aliases have documented forms;
+4. all original wiki pages and section anchors remain reachable;
+5. local links, Markdown anchors, table widths, fences and Git whitespace pass;
+6. representative complex forms retain RSS limits/rotation, AI settings, custom variables and quote scheduling;
+7. the source and wiki match their reviewed fingerprints before application.
+
+Source inventory consistency can also be checked without connecting a bot:
+
 ```bash
 cd /home/mediabot/mediabot_v3
-perl -I. -c Mediabot/Mediabot.pm
-perl t/test_commands.pl --progress --filter 'help|dispatch|command'
-git diff --check
+perl tools/mb_architecture_inventory.pl --check docs/generated/COMMAND_INVENTORY.md
 ```
 
-Compare the source count with the number of command rows in `Command-reference.md`. Review aliases separately: an alias may share behavior but still needs its own discoverable help row if it is advertised.
+These are documentation checks, not a fresh runtime test claim. The wiki update changes neither Perl/Node code nor config/database/services. Dynamic commands, aliases and plugin schemas remain instance-specific; their control and discovery commands are documented, while their names/fields must be inspected on the intended instance.
 
-Channel thresholds and global roles belong in [Access levels](Access-levels); feature gates belong in [Chansets](Chansets). Link to those policy pages instead of copying their tables into command pages.
+## Publish after local acceptance
+
+Run preview first, review its output, then apply in a separate step. The apply script backs up the wiki and keeps Git staging/publication separate. Review `git diff --check`, `git diff --stat`, new files and rendered navigation before using the local wiki commit helper. No bot restart or `m update now` is required for a wiki-only publication.

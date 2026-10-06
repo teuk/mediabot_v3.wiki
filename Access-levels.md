@@ -24,10 +24,10 @@ Useful checks:
 
 ```irc
 !whoami
-!auth
-!access #channel
+!auth Alice
+!access #channel YourHandle
 !showcommands #channel
-!help level administrator
+!help level admin
 ```
 
 ## Per-channel levels
@@ -39,7 +39,7 @@ Per-channel levels increase with privilege.
 | `0` | Public channel commands, subject to chansets and feature policy. |
 | `1` | Limited self/profile fields such as a channel greeting where supported. |
 | `25` | `!voice`, `!devoice`. |
-| `50` | `!kick`, `!topic`. |
+| `50` | `!kick`, PM `topic`. |
 | `75` | `!ban`, `!kickban`, `!kb`, `!unban`, `!bans`. |
 | `100` | `!op`, `!deop`, `!invite`. |
 | `400` | Channel access administration: `!add`, `!del`, privileged `!modinfo`; RSS changes also require 400+ or global Administrator. |
@@ -73,7 +73,7 @@ An authenticated global Administrator or a channel user at level 400+ can manage
 ```irc
 !add #channel Alice 100
 !del #channel Alice
-!access #channel
+!access #channel YourHandle
 ```
 
 Do not grant a level equal to or above your own channel level. Use level 500 only for the intended channel owner.
@@ -92,3 +92,7 @@ The built-in help uses these practical labels:
 | `admin`, `master`, `owner` | Requires the named global role or stronger. |
 
 See [Complete command reference](Command-reference) for the complete catalog and [Private and admin commands](Private-and-admin-commands) for safe workflows.
+
+## Full parameter reference
+
+[Command notation and routes](Commands-start-here) · [All 249 names](Command-reference) · [Known parser/help discrepancies](Command-audit-notes). The family pages cover every supported subcommand, option order, default, range and registered transport.

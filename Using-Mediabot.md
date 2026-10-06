@@ -63,8 +63,8 @@ These commands depend on the data retained for the current channel. A new instal
 !whatis coffee
 ?coffee
 !factoid coffee
-!quote
-!quote add this will be remembered
+!q random
+!q add this will be remembered
 !topquote
 ```
 
@@ -113,8 +113,7 @@ Public discovery commands:
 
 ```irc
 !whoami
-!auth
-!access #channel
+!access #channel YourHandle
 !showcommands #channel
 ```
 
@@ -144,7 +143,7 @@ Start with:
 !help command
 !features
 !whoami
-!access #channel
+!access #channel YourHandle
 ```
 
 Operators can continue with [Troubleshooting](Troubleshooting).
@@ -156,3 +155,7 @@ Operators can continue with [Troubleshooting](Troubleshooting).
 - [Private and admin commands](Private-and-admin-commands) — privileged workflows
 - [Access levels](Access-levels) — global roles and per-channel levels
 - [Chansets](Chansets) — feature gates
+
+## Full parameter reference
+
+[Command notation and routes](Commands-start-here) · [All 249 names](Command-reference) · [Known parser/help discrepancies](Command-audit-notes). The family pages cover every supported subcommand, option order, default, range and registered transport.

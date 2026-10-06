@@ -230,10 +230,10 @@ Requires `+Factoids`.
 ## Quotes and quote games
 
 ```irc
-!quote
-!q
+!q random
+!q random
 !quote SomeNick
-!quote add a memorable line
+!q add a memorable line
 !quotecount SomeNick
 !topquote
 !topquote 10
@@ -329,3 +329,7 @@ For a new or quiet channel, a conservative setup is:
 ```
 
 Enable public achievement announcements only where the channel wants them.
+
+## Current detailed references
+
+[Quotes and RandomQuote scheduling](Commands-quotes) · [Statistics and achievements](Commands-statistics) · [Games, karma and factoids](Commands-games) · [Reminder options](Commands-tools#remind).

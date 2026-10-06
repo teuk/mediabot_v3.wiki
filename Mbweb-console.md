@@ -68,3 +68,9 @@ curl --fail --silent http://127.0.0.1:4002/mediabotv3dev/health
 ```
 
 Verify login, channel visibility with ordinary and privileged accounts, logout/session expiry, and CSRF protection. `contrib/mbweb/README.md` in the matching checkout contains the full Apache and rollback examples.
+
+## Current authorization boundaries
+
+The reviewed development console revalidates the account and role before protected access. Deleted/malformed/downgraded identities lose access; a database outage returns a service failure rather than silently granting or fabricating data. Owner and Master keep global quote browsing. Other permitted users see only quote rows, counts and channel choices allowed by their current memberships; literal search escapes SQL wildcard characters. Regular dashboard responses omit database identity and global counts.
+
+This update adds no general write API. Session persistence remains the narrow database write requirement. Validate both HTML and JSON views with ordinary and privileged accounts after deployment; keep source and `/opt/mbweb/app` aligned through the transactional deploy/verify commands above.
