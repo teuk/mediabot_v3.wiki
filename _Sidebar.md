@@ -37,7 +37,7 @@
 
 ## Developers and maintainers
 
-- [Development line 3.6dev](Development-line-3.6dev)
+- [Development line 3.8dev](Development-line-3.8dev)
 - [Database model](Database-model)
 - [Developing plugins](Developing-plugins)
 - [Plugin/script protocol](Plugin-and-script-bridge)

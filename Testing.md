@@ -1,59 +1,125 @@
 # Testing
 
-Use the smallest relevant check while developing. Run the complete suite once, immediately before a release or commit candidate.
+Use targeted checks while changing code, then the full suite once on the final
+candidate. Runtime tests, disposable qualification and live operator checks are
+separate evidence. Documentation-only changes need link, example and patch checks;
+they do not require restarting a bot or rerunning every Perl test.
 
-## Fast development loop
+## Dependencies
+
+Work as an unprivileged account in a dedicated checkout. Runtime dependencies come
+from the project's CPAN workflow. Test fixtures also require `DBD::SQLite`; the
+native suite uses `node`, `tclsh` and `pgrep`.
+
+On Debian, have an administrator install the native prerequisites:
 
 ```bash
-cd /home/mediabot/mediabot_v3
+sudo apt-get install -y cpanminus build-essential pkg-config libmariadb-dev \
+  curl ca-certificates nodejs tcl procps
+```
+
+For an isolated developer module tree, follow
+[the repository developer setup](https://github.com/teuk/mediabot_v3/blob/master/docs/DEVELOPING.md).
+From the checkout root:
+
+```bash
+cpanm --notest --local-lib local --installdeps .
+cpanm --notest --local-lib local DBD::SQLite
+export PERL5LIB="$PWD/local/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+if ! perl -MHailo -e 'exit 0'; then
+  cpanm --notest --local-lib local Hailo ||
+    cpanm --notest --local-lib local \
+      https://cpan.metacpan.org/authors/id/A/AV/AVAR/Hailo-0.75.tar.gz
+fi
+bash install/cpan_install.sh --verify-only
+perl -MDBD::SQLite -e 'print "SQLite test driver available\n"'
+```
+
+`--notest` here affects dependency installation only; run the application tests below.
+Restore `PERL5LIB` in each new shell when using this local tree. A missing dependency
+is a setup failure, not a passing or intentionally skipped test.
+
+In current 3.8dev, also run:
+
+```bash
+bash tools/qualification/native-tools.sh
+```
+
+This helper belongs to the later development tooling, not the stable 3.7 archive.
+
+## Targeted and fast checks
+
+```bash
 perl -I. -c mediabot.pl
-perl t/test_commands.pl --progress --filter '<relevant test or number>'
+perl t/test_commands.pl --filter 'nicklist' --progress
+perl t/test_commands.pl --fast --progress
 git diff --check
 ```
 
-Compile every changed Perl module with `perl -I. -c`. When database or migration code changes, also run:
+Replace `nicklist` with the relevant filename pattern. Use the native runner;
+some historical case files are closure-based and are not direct `prove` tests.
+Check changed modules with `perl -I. -It/lib -c path/to/module.pm`.
+Skip Git-only checks in a release archive without `.git`.
+
+## Full working-tree suite
 
 ```bash
-perl tools/check_schema_drift.pl --conf=mediabot.conf --strict --types --indexes
+perl t/test_commands.pl --progress --profile-top 20
 ```
 
-## Pre-commit validation
+Run this once after targeted checks pass, before committing a runtime change.
+Keep the exit status and report. Diagnose failures before committing; do not
+reinterpret a missing dependency or an unavailable stage as success.
+These fixture tests do not require stopping production or starting `mediabot.pl`.
 
-Stop production instances or use an isolated test configuration before live tests.
+## Disposable qualification — 3.8dev
+
+The runner checks committed HEAD in a temporary source clone. It does not read your
+private deployment config or replace testing of uncommitted changes. Select a new,
+nonexistent output path for every run:
 
 ```bash
-cd /home/mediabot/mediabot_v3
-./t/full_test.sh -d /tmp/mediabot_tests
+reports="$(mktemp -d /tmp/mediabot-qualification.XXXXXXXX)"
+python3 tools/qualification/run.py --lane preflight --output "$reports/preflight"
+python3 tools/qualification/run.py --lane irc --output "$reports/irc"
 ```
 
-The final verdict must report successful static and live tests. Keep the generated logs with the release evidence.
+If dependencies are in a local module tree, add `--perl-lib "$PWD/local/lib/perl5"`
+to each invocation. Other lanes include `fast`, `full` and `load`. Do not run both
+the working-tree full suite and the qualification full lane reflexively: choose
+the evidence needed for the change. Explicit `--provision` installs dependencies
+inside the disposable environment; see the
+[qualification roadmap](https://github.com/teuk/mediabot_v3/blob/master/docs/QUALIFICATION_ROADMAP.md)
+for prerequisites, timeouts and endurance budgets.
 
-## Fresh-install smoke test
+## Database changes
 
-1. Confirm strict schema drift succeeds.
-2. Start Mediabot in the foreground and inspect `mediabot.log`.
-3. Confirm IRC connection, channel join and NickServ authentication.
-4. Register/login the first Owner privately.
-5. Test `!version`, `!uptime`, `!whoami` and `!help`.
-6. On a private channel, enable one chanset and test its gated command.
-7. Restart through systemd and confirm clean recovery.
+Use a disposable database or a restored clone for migration work, then check:
 
-Example IRC checks:
-
-```text
-!help
-!version
-!uptime
-!whoami
-!chanset
+```bash
+perl tools/check_schema_drift.pl --conf=/path/to/test.conf --strict --types --indexes
 ```
 
-Partyline commands retain their dot syntax, for example `.help`, `.who` and `.status`.
+The config selects the database. Never import the fresh schema over an existing
+instance. Follow [Database migrations](Database-migrations).
 
-## Optional components
+## Live operator checks
 
-- mbweb: verify its loopback health endpoint, authentication, authorization, session expiry and reverse proxy.
-- Radio: test the central API health endpoint first, then `!song`, `!queue` and one request on a private `+Radio` channel.
-- Metrics: fetch the loopback metrics endpoint and confirm the scraper target is healthy.
+Use a dedicated instance and test channel for real network checks:
 
-Never test destructive administration commands in a production channel. See [Troubleshooting](Troubleshooting) when a layer fails.
+1. Verify foreground startup and inspect the configured application log.
+2. Confirm IRC registration, channel join and the selected network's authentication.
+3. Register/login the first Owner privately on a new installation.
+4. Check `!version`, `!uptime`, `!whoami` and `!help`.
+5. Enable one intended feature on the test channel and check its output.
+6. Restart only that test instance through systemd and confirm recovery.
+
+The historical `t/full_test.sh` wrapper combines static and live checks, defaults
+to `/home/mediabot/mediabot_v3`, and accepts an IRC server/channel. It is **not**
+the general offline pre-commit command above. Inspect its help and environment
+before deliberately using it for a live rehearsal.
+
+For optional services, separately verify mbweb authentication/session expiry,
+radio health and requests, and the loopback metrics endpoint. Partyline uses dot
+commands such as `.help`, `.who` and `.status`. Never test destructive administration
+commands in production. See [Troubleshooting](Troubleshooting).

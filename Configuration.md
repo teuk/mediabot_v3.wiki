@@ -135,7 +135,7 @@ Changing a chanset requires an authenticated global Administrator or per-channel
 
 ## Validate after a change
 
-Config-only validation:
+Synchronize the config, then check Perl syntax. `--sync-only` **writes the config** and can prompt for missing values; it is not a read-only validation command. For inspection without synchronization, use the strict audit command above.
 
 ```bash
 ./configure --config mediabot.conf --sync-only

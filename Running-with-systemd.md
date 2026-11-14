@@ -111,6 +111,19 @@ Partyline has its own commands:
   unit:    mediabot@undernet.service
 ```
 
+When the config is not `mediabot.conf`, pass it explicitly at installation:
+
+```bash
+sudo ./install/systemd_install.sh \
+  --instance undernet \
+  --bot-dir /home/mediabot/mediabot3 \
+  --bot-conf /home/mediabot/mediabot3/mbundernet.conf
+```
+
+Run the helper from the intended source revision. This example creates the instance
+definition; it does not enable or start it. An existing divergent definition requires
+review before using `--replace-instance`.
+
 Each `/etc/default/mediabot-<instance>` must point `BOT_DIR`, `BOT_BIN` and `BOT_CONF` to the same intended tree.
 
 ## Troubleshooting

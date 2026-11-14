@@ -34,17 +34,19 @@ apt install -y chromium ffmpeg yt-dlp apache2 nodejs npm prometheus
 
 Do not install everything blindly. Chromium, Node.js, Apache, Prometheus, Icecast and Liquidsoap are optional integrations documented on their own pages.
 
-## Path A — install the stable 3.5 release
+Continue in a login shell as the dedicated account (`su - mediabot` from root). The account must have administrator-arranged sudo access for the CPAN/database installer and later systemd installation; `adduser mediabot` alone does not grant it. Do not run `./configure` as root to work around missing sudo access.
 
-Use this path for production. Download the published release archive and its manifest from the [Mediabot 3.5 release](https://github.com/teuk/mediabot_v3/releases/tag/3.5).
+## Path A — install the stable 3.7 release
+
+Use this path for production. Download the published release archive and its manifest from the [Mediabot 3.7 release](https://github.com/teuk/mediabot_v3/releases/tag/3.7).
 
 Expected assets include:
 
 ```text
-mediabot_v3-3.5.tar.gz
-mediabot_v3-3.5.tar.xz
-mediabot_v3-3.5-SHA256SUMS
-mediabot_v3-3.5-SHA512SUMS
+mediabot_v3-3.7.tar.gz
+mediabot_v3-3.7.tar.xz
+mediabot_v3-3.7-SHA256SUMS
+mediabot_v3-3.7-SHA512SUMS
 ```
 
 As `mediabot`, place one archive and both manifests in `/home/mediabot`, then verify and extract exactly one format:
@@ -52,21 +54,26 @@ As `mediabot`, place one archive and both manifests in `/home/mediabot`, then ve
 ```bash
 cd /home/mediabot || exit 1
 
-sha256sum -c mediabot_v3-3.5-SHA256SUMS
-sha512sum -c mediabot_v3-3.5-SHA512SUMS
+set -euo pipefail
+test ! -e mediabot_v3
+test ! -e mediabot_v3-3.7
+grep -E '^[0-9a-fA-F]{64}  mediabot_v3-3\.7\.tar\.gz$' mediabot_v3-3.7-SHA256SUMS |
+  sha256sum -c -
+grep -E '^[0-9a-fA-F]{128}  mediabot_v3-3\.7\.tar\.gz$' mediabot_v3-3.7-SHA512SUMS |
+  sha512sum -c -
 
-tar -xzf mediabot_v3-3.5.tar.gz
-mv mediabot_v3-3.5 mediabot_v3
+tar -xzf mediabot_v3-3.7.tar.gz
+mv mediabot_v3-3.7 mediabot_v3
 cd /home/mediabot/mediabot_v3 || exit 1
 
-test "$(tr -d '\n' < VERSION)" = '3.5'
+test "$(tr -d '\n' < VERSION)" = '3.7'
 ```
 
-If you choose the `.tar.xz` archive, use `tar -xJf` and do not also extract the `.tar.gz` archive.
+The manifests cover both archive formats. The commands above verify only the downloaded `.tar.gz`; checking the whole manifest after downloading one format would report the other as missing. For `.tar.xz`, replace `tar\.gz` with `tar\.xz` in both filters and use `tar -xJf mediabot_v3-3.7.tar.xz`. Extract only one format.
 
 Do not use GitHub's automatically generated source ZIP as a substitute for the project's verified release artifacts.
 
-## Path B — install the 3.6 development line
+## Path B — install the 3.8 development line
 
 Use this path for testing and contribution. The default Git branch is the active development line, not a stable release.
 
@@ -80,12 +87,12 @@ cd /home/mediabot/mediabot_v3 || exit 1
 git status --short
 git branch --show-current
 cat VERSION
-grep -Eq '^3\.6dev-' VERSION
+grep -Eq '^3\.8dev-' VERSION
 ```
 
 Keep development and production in separate directories and separate systemd instances. Do not point two running bots at the same PID file, Partyline status file or IRC identity.
 
-See [Development line 3.6dev](Development-line-3.6dev) before enabling development-only capabilities.
+See [Development line 3.8dev](Development-line-3.8dev) before enabling development-only capabilities.
 
 ## Configure the new instance
 
@@ -141,7 +148,7 @@ perl -I. -c mediabot.pl
 perl t/test_commands.pl --fast --progress
 ```
 
-The complete suite is a release/pre-commit gate, not a routine first-start requirement. See [Testing](Testing).
+The fast lane also needs test dependencies, including the CPAN SQLite driver and native tools. Follow [Testing](Testing#dependencies) before this step; runtime dependency verification alone is insufficient. The complete suite is a release/pre-commit gate, not a routine first-start requirement.
 
 ## First foreground start
 
@@ -178,7 +185,7 @@ Stop the foreground process cleanly before installing systemd.
 
 ## Install the systemd instance
 
-As `mediabot`, using non-interactive sudo when configured:
+As `mediabot`, with sudo access:
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
@@ -230,7 +237,7 @@ Install these only after the IRC bot is healthy:
 
 ## Completion checklist
 
-- [ ] Stable `3.5` or development `3.6dev` was chosen explicitly.
+- [ ] Stable `3.7` or development `3.8dev` was chosen explicitly.
 - [ ] `mediabot.conf` is owned by `mediabot`, mode `0600`, and contains no sample secrets.
 - [ ] Strict schema/type/index drift is clean.
 - [ ] Perl syntax and the fast lane pass.

@@ -6,8 +6,8 @@ This wiki documents two supported source lines:
 
 | Line | Status | Use it when |
 | --- | --- | --- |
-| **3.5** | Current stable release | You want a production installation with a fixed, published source archive. |
-| **3.6dev** | Current development line | You are testing current development or contributing to the project. |
+| **3.7** | Current stable release | You want a production installation with a fixed, published source archive. |
+| **3.8dev** | Current development line | You are testing current development or contributing to the project. |
 
 The commands shown throughout the wiki use `!` as the example IRC prefix:
 
@@ -19,14 +19,16 @@ The commands shown throughout the wiki use `!` as the example IRC prefix:
 
 The real prefix is set by `MAIN_PROG_CMD_CHAR`. Replace `!` only when your instance deliberately uses another prefix. Partyline commands are different and retain their leading dot, for example `.status`.
 
+> Installation and test guidance reviewed on 14 November 2026 against stable 3.7 and development 3.8dev. Individual command pages retain their own audit dates; they are not a fresh audit of every current command.
+
 ## Choose your path
 
 ### Install Mediabot for the first time
 
 Start with [Installation](Installation). It has two separate paths:
 
-- install the current **stable 3.5** release from a verified release archive;
-- install **3.6dev** from the current Git development branch.
+- install the current **stable 3.7** release from a verified release archive;
+- install **3.8dev** from the current Git development branch.
 
 Continue with [Configuration](Configuration), [Chansets](Chansets) and [Running with systemd](Running-with-systemd).
 
@@ -40,7 +42,7 @@ Start with [Using Mediabot](Using-Mediabot), then browse:
 
 - [Public commands](Public-commands) for task-oriented examples;
 - [Command reference start page](Commands-start-here) for notation and task navigation;
-- [Complete command reference](Command-reference) for all 249 built-in IRC names and parameter links;
+- [Complete command reference](Command-reference) for the dated command catalogue and parameter links;
 - [Access levels](Access-levels) for global roles and per-channel numeric levels;
 - [Chansets](Chansets) for per-channel feature switches.
 
@@ -60,7 +62,7 @@ Start with [Using Mediabot](Using-Mediabot), then browse:
 - [Testing](Testing) explains syntax, focused, fast and full validation lanes.
 - [Database model](Database-model) maps the current schema without repeating migration procedures.
 - [Plugin and script bridge](Plugin-and-script-bridge) is the protocol reference for external Perl, Python and Tcl commands.
-- [Development line 3.6dev](Development-line-3.6dev) describes the current development-only surface.
+- [Development line 3.8dev](Development-line-3.8dev) describes the current development-only surface.
 
 ## First successful installation
 
@@ -88,7 +90,7 @@ The complete commands are in [Installation](Installation). This page intentional
 ## Project links
 
 - [Source repository](https://github.com/teuk/mediabot_v3)
-- [Mediabot 3.5 release](https://github.com/teuk/mediabot_v3/releases/tag/3.5)
+- [Mediabot 3.7 release](https://github.com/teuk/mediabot_v3/releases/tag/3.7)
 - [Issues](https://github.com/teuk/mediabot_v3/issues)
 - [Discussions](https://github.com/teuk/mediabot_v3/discussions)
 

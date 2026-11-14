@@ -1,6 +1,6 @@
 # Development line 3.6dev
 
-`3.6dev` is the current development line. It is not the stable 3.5 release.
+This is the historical 3.6dev guide, retained for existing links. That cycle became stable **3.7**. For a new checkout, use [Development line 3.8dev](Development-line-3.8dev) and [Installation](Installation). The commands and feature inventory below describe the older cycle; cloning the default branch no longer produces 3.6dev.
 
 ## Checkout and identity
 

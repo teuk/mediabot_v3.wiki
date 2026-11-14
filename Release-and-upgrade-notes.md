@@ -2,28 +2,24 @@
 
 ## Current lines
 
+Reviewed on 14 November 2026:
+
 | Line | Status | Source |
 | --- | --- | --- |
-| `3.5` | Current stable release | Verified archives from the [3.5 release](https://github.com/teuk/mediabot_v3/releases/tag/3.5) |
-| `3.6dev` | Current development line | Default Git branch; `VERSION` matches `3.6dev-*` |
+| `3.7` | Published stable release | Verified archives from the [3.7 release](https://github.com/teuk/mediabot_v3/releases/tag/3.7) |
+| `3.8dev` | Current development line | Default Git branch; record its exact commit and VERSION |
 
-Use stable 3.5 for a fixed production baseline. Use 3.6dev only when current development features or contribution work justify the moving source.
+Stable 3.7 was published on 30 October 2026. It includes the 3.6 development cycle:
+Perl plugin capabilities and supervised jobs, French Trivia, the optional longest-word
+game, MixCloud/Reddit previews, scoped diagnostics and reliability fixes.
+API v3 remains experimental and opt-in. The optional `DICT.DICT` dictionary is not bundled.
+Read the [tagged release notes](https://github.com/teuk/mediabot_v3/blob/3.7/docs/RELEASE_NOTES_3.7.md)
+and [acceptance record](https://github.com/teuk/mediabot_v3/blob/3.7/docs/RELEASE_ACCEPTANCE_3.7.md)
+for scope and operational limits.
 
-## What stable 3.5 includes
-
-Stable 3.5 consolidates:
-
-- per-channel Hailo brains with bounded learning/respond/chatter policy and optional provider post-editing;
-- opt-in Gemini support;
-- the supported read-only-by-default mbweb console;
-- hardened asynchronous, HTTP, plugin/script and privileged-command boundaries;
-- reproducible release archives and Debian 13 fresh-install/upgrade evidence.
-
-See the repository `docs/RELEASE_NOTES_3.5.md` for the sealed release statement.
-
-## What 3.6dev adds
-
-The supplied development tree adds current work such as shared `+Radio`, `+Wit`, `+Quip`, `+Spark`, `+SparkAction`, native RSS persistence and later transport/routing fixes. See [Development line 3.6dev](Development-line-3.6dev).
+Development 3.8dev adds subsequent corrections, internal refactoring and disposable
+qualification tooling. See [Development line 3.8dev](Development-line-3.8dev).
+A published source release does not upgrade or enable features on your running instance.
 
 ## Safe upgrade sequence
 
@@ -31,11 +27,13 @@ The supplied development tree adds current work such as shared `+Radio`, `+Wit`,
 
 ```bash
 cd /home/mediabot/mediabot_v3 || exit 1
-git rev-parse --short HEAD
+git rev-parse HEAD
 cat VERSION
 git status --short
 sudo systemctl status mediabot@dev.service --no-pager -l
 ```
+
+For an extracted release archive without `.git`, record `VERSION`, the archive name and verified checksums instead of running the Git commands.
 
 Also record the config path, database name, systemd instance and external service versions.
 
@@ -47,7 +45,7 @@ Back up the MariaDB database, private config, service environment and feature-sp
 
 Do not overwrite the only working tree before validation. Extract stable artifacts or check out the selected development commit into a separate candidate directory.
 
-For stable archives, verify both SHA-256 and SHA-512 manifests. For development, record the exact commit and require `VERSION` to match `3.6dev-*`.
+For stable archives, verify the chosen archive against both SHA-256 and SHA-512 manifests using [Installation](Installation). For development, record the exact commit and require `VERSION` to match `3.8dev-*`.
 
 ### 4. Synchronize a copy of the config
 
