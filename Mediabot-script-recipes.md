@@ -1,5 +1,7 @@
 # Cinq commandes Mediabot à essayer et à adapter
 
+[Read in English](Mediabot-script-recipes-EN)
+
 Ces trois scripts à manifeste **API v2** prolongent le
 [tutoriel du premier script](https://github.com/teuk/mediabot_v3/blob/master/docs/WRITE_A_MEDIABOT_SCRIPT.md).
 Ils montrent comment compter du texte en Perl, conserver un mémo de canal

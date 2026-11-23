@@ -1,5 +1,7 @@
 # Écrire son premier script Mediabot en Perl, Python ou Tcl
 
+[Read in English](Writing-a-Mediabot-script-EN)
+
 Dans ce tutoriel, tu vas créer une commande IRC qui salue la personne
 qui l’appelle ou le nom donné en argument. Les trois versions ont le même
 comportement. Tu peux suivre le langage de ton choix ou installer les trois

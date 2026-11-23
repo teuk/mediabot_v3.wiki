@@ -2,7 +2,9 @@
 
 This page documents the Mediabot v3 plugin foundation and the external script bridge used by **ScriptDryRun**.
 
-For the first external command, see the [step-by-step script tutorial in Perl, Python and Tcl (FR)](Writing-a-Mediabot-script). For native Perl plugins and ScriptDryRun routing, see [Developing plugins](Developing-plugins).
+For the first external command, see the Perl, Python and Tcl tutorial in
+[English](Writing-a-Mediabot-script-EN) or [French](Writing-a-Mediabot-script).
+For native Perl plugins and ScriptDryRun routing, see [Developing plugins](Developing-plugins).
 
 The goal of this integration is to let trusted maintainers extend Mediabot with small external scripts written in **Perl**, **Python** or **Tcl**, while keeping the historical IRC bot safe by default.
 

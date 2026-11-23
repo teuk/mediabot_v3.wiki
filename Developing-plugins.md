@@ -1,7 +1,8 @@
 # Developing plugins
 
-To write and test your first external command in Perl, Python or Tcl, follow
-the [step-by-step script tutorial (FR)](Writing-a-Mediabot-script).
+Write and test your first external command in Perl, Python or Tcl with the
+script tutorial in [English](Writing-a-Mediabot-script-EN) or
+[French](Writing-a-Mediabot-script).
 
 This page is the maintainer guide for extending Mediabot v3.
 
