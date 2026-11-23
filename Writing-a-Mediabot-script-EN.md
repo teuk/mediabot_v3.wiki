@@ -1,6 +1,6 @@
 # Write your first Mediabot script in Perl, Python or Tcl
 
-[Lire en français](Writing-a-Mediabot-script)
+[Tutorials](Tutorials) · [Lire en français](Writing-a-Mediabot-script)
 
 In this tutorial, you will build an IRC command that greets the caller or
 a name supplied as an argument. All three versions behave the same way.

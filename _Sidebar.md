@@ -5,6 +5,13 @@
 - [Using Mediabot](Using-Mediabot)
 - [Troubleshooting](Troubleshooting)
 
+## Tutorials
+
+- All tutorials · [English](Tutorials) · [Français](Tutorials-FR)
+- First script · [English](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script)
+- Five script commands · [English](Mediabot-script-recipes-EN) · [Français](Mediabot-script-recipes)
+- Diagnose a script offline · [English](Debug-a-script-offline) · [Français](Debug-a-script-offline-FR)
+
 ## Commands and policy
 
 - [Start: notation and parameters](Commands-start-here)
@@ -40,8 +47,6 @@
 - [Development line 3.8dev](Development-line-3.8dev)
 - [Database model](Database-model)
 - [Developing plugins](Developing-plugins)
-- First script · [English](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script)
-- Five script commands · [English](Mediabot-script-recipes-EN) · [Français](Mediabot-script-recipes)
 - [Plugin/script protocol](Plugin-and-script-bridge)
 - [Command documentation audit](Maintainer-command-audit)
 - [Parser/help discrepancies](Command-audit-notes)

@@ -1,6 +1,6 @@
 # Five Mediabot commands to try and adapt
 
-[Lire en français](Mediabot-script-recipes)
+[Tutorials](Tutorials) · [Lire en français](Mediabot-script-recipes)
 
 These three scripts with **API v2** manifests build on the
 [first-script tutorial](Writing-a-Mediabot-script-EN). They show how to
@@ -132,3 +132,5 @@ To use an example as a starting point, copy its script and both JSON
 files into a new directory under `plugins/scripts`. Keep the full
 script filename before `.manifest.json` and `.test.json`. Choose an
 unused plugin name and unused commands before loading your copy.
+
+[Next tutorial · Diagnose a script offline](Debug-a-script-offline)

@@ -1,9 +1,9 @@
 # Cinq commandes Mediabot à essayer et à adapter
 
-[Read in English](Mediabot-script-recipes-EN)
+[Tutoriels](Tutorials-FR) · [Read in English](Mediabot-script-recipes-EN)
 
 Ces trois scripts à manifeste **API v2** prolongent le
-[tutoriel du premier script](https://github.com/teuk/mediabot_v3/blob/master/docs/WRITE_A_MEDIABOT_SCRIPT.md).
+[tutoriel du premier script](Writing-a-Mediabot-script).
 Ils montrent comment compter du texte en Perl, conserver un mémo de canal
 en Python et répondre en NOTICE en Tcl. Chaque exemple comprend le script,
 son manifeste et un scénario de test.
@@ -132,3 +132,5 @@ Pour réutiliser un exemple comme base, copie son script et ses deux
 fichiers JSON dans un nouveau répertoire sous `plugins/scripts`.
 Garde le nom complet du script devant `.manifest.json` et `.test.json`.
 Choisis un nom de plugin et des commandes libres avant de les charger.
+
+[Tutoriel suivant · Diagnostiquer un script hors ligne](Debug-a-script-offline-FR)

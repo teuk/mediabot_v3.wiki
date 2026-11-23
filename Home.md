@@ -56,13 +56,16 @@ Start with [Using Mediabot](Using-Mediabot), then browse:
 | TCP/DCC administration console | [Partyline](Partyline) |
 | Perl plugins and external scripts | [Developing plugins](Developing-plugins) |
 
+### Learn by doing
+
+Follow the tutorials to write your first script, adapt five IRC commands
+and diagnose a reply offline. [English](Tutorials) · [Français](Tutorials-FR)
+
 ### Diagnose or contribute
 
 - [Troubleshooting](Troubleshooting) starts with a short evidence checklist and routes each problem to the right subsystem.
 - [Testing](Testing) explains syntax, focused, fast and full validation lanes.
 - [Database model](Database-model) maps the current schema without repeating migration procedures.
-- Write your first script in Perl, Python or Tcl with offline tests · [English](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script).
-- Try five script commands for text, channel notes and notices · [English](Mediabot-script-recipes-EN) · [Français](Mediabot-script-recipes).
 - [Plugin and script bridge](Plugin-and-script-bridge) is the protocol reference for external Perl, Python and Tcl commands.
 - [Development line 3.8dev](Development-line-3.8dev) describes the current development-only surface.
 
