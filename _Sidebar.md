@@ -41,6 +41,7 @@
 - [Database model](Database-model)
 - [Developing plugins](Developing-plugins)
 - [Write a script in Perl, Python or Tcl (FR)](Writing-a-Mediabot-script)
+- [Five script commands to try (FR)](Mediabot-script-recipes)
 - [Plugin/script protocol](Plugin-and-script-bridge)
 - [Command documentation audit](Maintainer-command-audit)
 - [Parser/help discrepancies](Command-audit-notes)
