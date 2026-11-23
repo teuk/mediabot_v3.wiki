@@ -61,6 +61,7 @@ Start with [Using Mediabot](Using-Mediabot), then browse:
 - [Troubleshooting](Troubleshooting) starts with a short evidence checklist and routes each problem to the right subsystem.
 - [Testing](Testing) explains syntax, focused, fast and full validation lanes.
 - [Database model](Database-model) maps the current schema without repeating migration procedures.
+- [Write a script in Perl, Python or Tcl (FR)](Writing-a-Mediabot-script) walks through a first IRC command and its offline tests.
 - [Plugin and script bridge](Plugin-and-script-bridge) is the protocol reference for external Perl, Python and Tcl commands.
 - [Development line 3.8dev](Development-line-3.8dev) describes the current development-only surface.
 

@@ -40,6 +40,7 @@
 - [Development line 3.8dev](Development-line-3.8dev)
 - [Database model](Database-model)
 - [Developing plugins](Developing-plugins)
+- [Write a script in Perl, Python or Tcl (FR)](Writing-a-Mediabot-script)
 - [Plugin/script protocol](Plugin-and-script-bridge)
 - [Command documentation audit](Maintainer-command-audit)
 - [Parser/help discrepancies](Command-audit-notes)
