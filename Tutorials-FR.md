@@ -2,9 +2,19 @@
 
 [All tutorials in English](Tutorials)
 
-Suis le parcours scripts depuis un checkout **Mediabot 3.8dev**. Tu peux
-faire les exercices hors ligne, puis essayer les commandes sur une
-instance IRC de développement.
+Utilise un checkout **Mediabot 3.8dev** pour tester ta commande hors
+ligne, puis l’essayer sur une instance IRC de développement.
+
+## Plugins API v3
+
+Crée la même commande de liens en Perl, Python ou Tcl. Modifie la
+réponse, vérifie les réglages par canal et charge ton paquet sur un
+canal de développement.
+
+- [Ton premier plugin API v3](Writing-a-Mediabot-plugin-v3-FR) · [English](Writing-a-Mediabot-plugin-v3)
+- [Exemples par tâche](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
+
+## Scripts API v2
 
 | Étape | Ce que tu vas faire | Lire |
 | --- | --- | --- |

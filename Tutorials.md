@@ -2,9 +2,19 @@
 
 [Tous les tutoriels en français](Tutorials-FR)
 
-Follow the scripting path on a **Mediabot 3.8dev** checkout. You can run
-the exercises offline and try the commands on an IRC development instance
-afterward.
+Use a **Mediabot 3.8dev** checkout to test your command offline and try it
+later on an IRC development instance.
+
+## API v3 plugins
+
+Create the same channel-link command in Perl, Python or Tcl. Change the
+response, verify per-channel settings and load your package on one
+development channel.
+
+- [Your first API v3 plugin](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR)
+- [Examples by task](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
+
+## API v2 scripts
 
 | Step | What you will do | Read |
 | --- | --- | --- |

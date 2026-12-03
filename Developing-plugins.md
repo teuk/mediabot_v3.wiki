@@ -1,12 +1,14 @@
 # Developing plugins
 
-Write and test your first external command in Perl, Python or Tcl with the
-script tutorial in [English](Writing-a-Mediabot-script-EN) or
-[French](Writing-a-Mediabot-script).
+For a new API v3 package in Perl, Python or Tcl, start with the
+[first-plugin tutorial](Writing-a-Mediabot-plugin-v3) or its
+[French version](Writing-a-Mediabot-plugin-v3-FR).
 
-This page is the maintainer guide for extending Mediabot v3.
+This page covers existing in-process modules and the external script bridge.
+The API v2 script tutorial is available in [English](Writing-a-Mediabot-script-EN)
+and [French](Writing-a-Mediabot-script).
 
-Mediabot currently supports two different extension models:
+These existing integrations use two extension models:
 
 1. **trusted in-process Perl plugins** loaded by `Mediabot::PluginManager`;
 2. **trusted external scripts** written in Perl, Python or Tcl and executed through `Mediabot::Plugin::ScriptDryRun`.

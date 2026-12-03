@@ -8,7 +8,9 @@
 ## Tutorials
 
 - All tutorials · [English](Tutorials) · [Français](Tutorials-FR)
-- First script · [English](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script)
+- First API v3 plugin · [English](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR)
+- API v3 examples by task · [Examples](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
+- First API v2 script · [English](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script)
 - Five script commands · [English](Mediabot-script-recipes-EN) · [Français](Mediabot-script-recipes)
 - Diagnose a script offline · [English](Debug-a-script-offline) · [Français](Debug-a-script-offline-FR)
 
