@@ -2,30 +2,31 @@
 
 [Tous les tutoriels en français](Tutorials-FR)
 
-Use a **Mediabot 3.8dev** checkout to test your command offline and try it
-later on an IRC development instance.
+Start from a **Mediabot 3.8dev** checkout. Run the Bash examples at the
+root of that checkout. Each tutorial gives you a result you can check
+offline. Sections marked **IRC** or **Partyline** are for an optional
+trial on a development instance.
 
-## API v3 plugins
+## Choose a starting point
 
-Create the same channel-link command in Perl, Python or Tcl. Change the
-response, verify per-channel settings and load your package on one
-development channel.
-
-- [Your first API v3 plugin](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR)
-- [Plugin workshop and batch tests](Plugin-workshop) · [Français](Plugin-workshop-FR)
-- [Examples by task](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
-
-## API v2 scripts
-
-| Step | What you will do | Read |
+| What you want to do | Start here | What you will check |
 | --- | --- | --- |
-| **1. Write a first script** | Generate a greeting command in Perl, Python or Tcl. Change it to accept a multiword name and verify the reply offline. | [English](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script) |
-| **2. Adapt five commands** | Count words, keep a note per channel and send a link as an IRC NOTICE. Start with scripts that already have test fixtures. | [English](Mediabot-script-recipes-EN) · [Français](Mediabot-script-recipes) |
-| **3. Diagnose a script offline** | Validate a manifest, inspect the exact input sent to the script and check the recipient of a planned NOTICE before loading the script on IRC. | [English](Debug-a-script-offline) · [Français](Debug-a-script-offline-FR) |
+| Write a new command in Perl, Python or Tcl | [Your first API v3 plugin](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR) | Run `!lienscanal` offline, change its label and verify that two channels can have different links. |
+| React to a channel event | [API v3 plugin workshop](Plugin-workshop) · [Français](Plugin-workshop-FR) | Simulate a cleared topic and check exactly when the plugin replies. |
+| Write or adapt a script with a `.manifest.json` next to it | [Your first API v2 script](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script) | Make a greeting accept a multiword name in Perl, Python or Tcl. |
+| Add a behavior to an API v2 script | [Five script commands](Mediabot-script-recipes-EN) · [Français](Mediabot-script-recipes) | Count text, store a channel note or send a private NOTICE. |
+| Diagnose a missing or unexpected script reply | [Diagnose an API v2 script offline](Debug-a-script-offline) · [Français](Debug-a-script-offline-FR) | Inspect the command arguments and check the exact IRC destination before loading anything. |
 
-Already have a script that produces an unexpected reply? Go straight to
-[Diagnose a script offline](Debug-a-script-offline).
+An API v3 package has a `plugin.json` at its root. An API v2 script
+has a companion file named `<script>.manifest.json`. Check for those
+files when you open someone else’s example.
 
-Once you have a working command, use the [plugin and script bridge
-reference](Plugin-and-script-bridge) to look up the JSON protocol. See
-[Testing](Testing) for the repository’s broader test workflow.
+## Look up an example after your first command
+
+- [API v3 examples by task][examples] for commands, settings, state, and
+  channel events.
+- [Plugin and script bridge](Plugin-and-script-bridge) for the JSON
+  messages exchanged with an external script.
+- [Testing](Testing) for the repository’s broader test workflow.
+
+[examples]: https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3

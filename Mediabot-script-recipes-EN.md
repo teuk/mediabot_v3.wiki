@@ -34,6 +34,23 @@ The workshop checks **3, 10 and 4 steps**, respectively. It captures
 replies and uses temporary storage. Each fixture starts with empty
 storage.
 
+Make a working copy before modifying an example, then select the
+filename to retest. The links under each exercise open the original
+source.
+
+```bash
+recipes=$(mktemp -d)
+mkdir -p "$recipes/examples-v2"
+cp -R plugins/scripts/examples-v2/tutorial "$recipes/examples-v2/"
+recipe=tutorial-mesure.pl
+perl tools/plugin_v3_workshop.pl --test-script "examples-v2/tutorial/$recipe" \
+  --directory "$recipes"
+```
+
+For the exercises below, edit the files under
+`$recipes/examples-v2/tutorial/`. Set `recipe` to `tutorial-note.py`
+or `tutorial-liens.tcl` and rerun the last command to test those scripts.
+
 ## 2. Perl · Read and measure the arguments
 
 In your test channel, run `!pmesure` by itself to get the usage message.
@@ -47,9 +64,12 @@ my $text = join ' ', @{ $request->{data}{args} };
 my @words = $text =~ /\S+/g;
 ```
 
-To adapt the command, change the reply format and add a fixture case
-with punctuation or accented characters. Check the expected output in
-the reply triple `["PRIVMSG", "#atelier", "..."]`.
+Add a fourth case to `tutorial-mesure.pl.test.json`. With
+`data.channel` set to `#atelier` and `data.args` set to
+`["Café,","Mina!"]`, expect
+`["PRIVMSG", "#atelier", "Mots : 2 | Caractères : 11"]`.
+The comma and exclamation mark count as characters, as does the space
+added between the arguments. Run the fixture again and expect four passing steps.
 
 [Perl script](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-mesure.pl) · [Perl fixture](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-mesure.pl.test.json)
 
@@ -90,8 +110,13 @@ is shared by members of its channel. In this example, level `0` lets
 anyone read, write or clear it. The script accepts up to 12 notes of
 120 UTF-8 bytes each.
 
-To adapt the memo, add a step that exceeds the size limit. After the
-rejected write, read the previous note again to check that it survived.
+In the fixture, insert a write to `#atelier[1]` just before the write
+of `Nouvelle date.`. Give `pnote` a single argument with 61 copies of
+`é`, or 122 UTF-8 bytes. Generate the text with
+`python3 -c 'print("é" * 61)'`. Use the same expected usage reply as
+the step that calls `pnote` without arguments. Then read from the same
+channel and expect `Note du canal : Démo jeudi à 20 h.` to be intact.
+All 12 steps should pass.
 
 [Python script](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-note.py) · [Python manifest](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-note.py.manifest.json) · [Python fixture](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-note.py.test.json)
 
@@ -102,16 +127,19 @@ up the argument in a dictionary of predefined links and sends a `notice`
 to `data.nick`. The reply goes to the caller. An unknown key or
 multiple arguments produce a usage message, also sent as a NOTICE.
 
-To add a destination, update the Tcl dictionary, the usage message and
-the manifest help. In the fixture, set a nick distinct from the channel
-and check the recipient, for example
-`["NOTICE", "Mina", "https://github.com/teuk/mediabot_v3/wiki"]`.
+Add `releases` to the Tcl dictionary with the URL
+`https://github.com/teuk/mediabot_v3/releases`. Add it to the usage
+message, the manifest help and the usage replies already in the fixture.
+Finish with a call to `plien` with `data.args: ["releases"]` and
+`data.nick: "Mina"`. Expect
+`["NOTICE", "Mina", "https://github.com/teuk/mediabot_v3/releases"]`.
+All five steps should pass.
 
 [Tcl script](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-liens.tcl) · [Tcl fixture](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-liens.tcl.test.json)
 
 ## 5. Load an example on the development instance
 
-In the development instance’s Partyline, use the **Owner** role and run
+This step is optional. In the development instance’s Partyline, use the **Owner** role and run
 the line for the example you chose. Then run its command in a test channel.
 
 ```text

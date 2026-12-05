@@ -90,7 +90,49 @@ perl tools/plugin_v3_workshop.pl --test-script bonjour-tcl/bonjour-tcl.tcl
 
 Pour chaque script, tu dois voir `passed 2 offline test step(s).`
 
-## 3. Accepter un nom de plusieurs mots
+## 3. Faire échouer un test avec le nouveau cas
+
+Garde le script généré pour l’instant et modifie uniquement le scénario.
+Pour Python, remplace le contenu de `bonjour-python.py.test.json` par ce
+scénario. Il teste le nick par défaut, les caractères accentués et le nom
+reçu en deux arguments.
+
+```json
+{
+  "steps": [
+    {
+      "command": "bonjour_python",
+      "replies": [["PRIVMSG", "#workshop", "Bonjour, Pablo!"]]
+    },
+    {
+      "command": "bonjour_python",
+      "data": {"args": ["Élodie \"IRC\""]},
+      "replies": [["PRIVMSG", "#workshop", "Bonjour, Élodie \"IRC\"!"]]
+    },
+    {
+      "command": "bonjour_python",
+      "data": {"channel": "#atelier", "args": ["Élodie", "Martin"]},
+      "replies": [["PRIVMSG", "#atelier", "Bonjour, Élodie Martin!"]]
+    }
+  ]
+}
+```
+
+Pour Perl, utilise `bonjour-perl.pl.test.json` et remplace chaque
+`bonjour_python` par `bonjour_perl`. Pour Tcl, utilise
+`bonjour-tcl.tcl.test.json` et remplace par `bonjour_tcl`. Chaque réponse
+est un triplet `[verbe IRC, cible, texte]`. Le canal de test par défaut
+est `#workshop` et le nick est `Pablo`.
+
+Relance le test de l’étape 2. Les deux premiers cas passent. L’étape 3
+doit échouer avec `reply mismatch`. Le script répond `Bonjour, Élodie!`
+alors que le scénario attend `Bonjour, Élodie Martin!`. Compare les deux
+tableaux d’arguments. `["Élodie \"IRC\""]` contient un seul élément, tandis
+que `["Élodie", "Martin"]` en contient deux. C’est le second cas qui
+révèle la limite du script généré. Dans le diagnostic, le JSON peut
+afficher `É` sous la forme `\u00c9`.
+
+## 4. Accepter un nom de plusieurs mots
 
 Le modèle généré utilise le premier élément de `data.args`. Remplace
 le contenu du script de ton langage par l’exemple correspondant pour
@@ -171,43 +213,9 @@ puts [json::write object protocol [json::write string mediabot-script-v1] \
     ok true actions [json::write array $reply]]
 ```
 
-## 4. Vérifier le nouveau comportement
-
-Pour Python, remplace le contenu de `bonjour-python.py.test.json` par ce
-scénario. Il teste le nick par défaut, les caractères accentués et le nom
-reçu en deux arguments.
-
-```json
-{
-  "steps": [
-    {
-      "command": "bonjour_python",
-      "replies": [["PRIVMSG", "#workshop", "Bonjour, Pablo!"]]
-    },
-    {
-      "command": "bonjour_python",
-      "data": {"args": ["Élodie \"IRC\""]},
-      "replies": [["PRIVMSG", "#workshop", "Bonjour, Élodie \"IRC\"!"]]
-    },
-    {
-      "command": "bonjour_python",
-      "data": {"channel": "#atelier", "args": ["Élodie", "Martin"]},
-      "replies": [["PRIVMSG", "#atelier", "Bonjour, Élodie Martin!"]]
-    }
-  ]
-}
-```
-
-Pour Perl, utilise `bonjour-perl.pl.test.json` et remplace chaque
-`bonjour_python` par `bonjour_perl`. Pour Tcl, utilise
-`bonjour-tcl.tcl.test.json` et remplace par `bonjour_tcl`. Chaque réponse
-est un triplet `[verbe IRC, cible, texte]`. Le canal de test par défaut
-est `#workshop` et le nick est `Pablo`.
-
-Relance le test de l’étape 2. Avec le nouveau script et le nouveau scénario,
-le résultat attendu est `passed 3 offline test step(s).` Si tu conserves
-le script généré, l’étape 3 échoue avec `Bonjour, Élodie!` au lieu de
-`Bonjour, Élodie Martin!`.
+Relance le test de ton langage. Attends-toi à voir
+`passed 3 offline test step(s).` La commande accepte maintenant un nom
+complet et le cas sans argument vérifie toujours le nick par défaut.
 
 Essaie ensuite de passer `GREETING` de `Bonjour` à `Salut` dans le
 manifeste et mets à jour les réponses attendues. Le même code utilisera
@@ -215,7 +223,7 @@ la nouvelle configuration.
 
 ## 5. Essayer la commande sur une instance de développement
 
-Quand le test passe, mets le script et son manifeste dans le répertoire
+Cette étape est facultative. Quand le test passe, mets le script et son manifeste dans le répertoire
 `plugins/scripts` de l’instance de développement. Connecte-toi à sa
 Partyline avec le rôle **Owner**. Charge uniquement les scripts que tu as
 créés.

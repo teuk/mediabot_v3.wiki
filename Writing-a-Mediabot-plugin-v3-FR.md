@@ -1,15 +1,20 @@
 # Écrire son premier plugin Mediabot API v3
 
-[Read in English][translation]
-
-[Poursuis avec l’atelier plugins](Plugin-workshop-FR) pour tester les
-événements, l’admission des commandes et les réponses lors d’une
-reconnexion simulée.
+[Tutoriels](Tutorials-FR) · [Read in English][translation]
 
 Ajoute une commande qui donne les liens de documentation et d’aide de
 ton canal. `!lienscanal` et `!lienscanal doc` affichent la documentation.
 `!lienscanal support` affiche le lien d’aide. Chaque canal peut définir
 ses liens et une option inconnue déclenche un NOTICE privé.
+
+| Dans IRC | Où lire le résultat |
+| --- | --- |
+| `!lienscanal doc` dans `#atelier` | Le lien de documentation apparaît dans `#atelier`. |
+| `!lienscanal support` dans `#atelier` | Le lien d’aide apparaît dans `#atelier`. |
+| `!lienscanal wiki` envoyé par Nadia | Nadia reçoit l’aide en NOTICE privé. |
+
+Tu vas d’abord vérifier ces trois cas hors ligne, puis changer le
+libellé et le réglage d’un canal.
 
 Pars d’un checkout Mediabot **3.8dev** avec les [dépendances Perl][setup]
 habituelles. La version Perl s’exécute dans le processus du bot. La
@@ -22,7 +27,8 @@ du code local de confiance.
 ## 1. Lancer l’exemple
 
 Depuis la racine du dépôt, choisis `perl`, `python` ou `tcl` à la
-première ligne. Tu peux essayer chaque langage à tour de rôle hors ligne.
+première ligne. Garde le même terminal pour les étapes suivantes, qui
+réutilisent les variables `package` et `examples`.
 
 ```bash
 language=python
@@ -53,8 +59,10 @@ sur `#workshop`.
 Documentation : https://github.com/teuk/mediabot_v3/wiki
 ```
 
-Le libellé et le lien sont distincts. Tu peux modifier le libellé dans le
-code et l’opérateur peut régler les deux adresses par canal.
+Suis aussi l’étape 6 avec `args: ["wiki"]` et `nick: "Nadia"`. Le
+triplet attendu commence par `["NOTICE", "Nadia", ...]`. Quand le plugin
+répond au canal, le triplet commence par `["PRIVMSG", "#workshop", ...]`.
+Tu peux donc vérifier le destinataire indépendamment du texte.
 
 ## 3. Modifier la réponse et vérifier ton travail
 
@@ -67,8 +75,10 @@ cp -- "$examples/workshop.test.json" "$practice/"
 printf 'Copie de travail : %s\n' "$practice"
 ```
 
-Dans la copie du code sous `$practice/$package/lib/`, remplace le libellé
-`Documentation` par `Guide`. Lance le test sur ta copie.
+Dans `$practice/$package/lib/`, ouvre `ChannelLinks.pm`,
+`channel_links.py` ou `channel_links.tcl` selon le langage choisi.
+Remplace le libellé `Documentation` par `Guide`. Garde le scénario
+tel quel pour ce premier essai, puis lance le test.
 
 ```bash
 perl tools/plugin_v3_workshop.pl --test "$package" \
@@ -76,19 +86,22 @@ perl tools/plugin_v3_workshop.pl --test "$package" \
   --grant irc.reply --grant irc.notice
 ```
 
-L’étape 1 signale que la réponse a changé. Dans ta copie de
-`workshop.test.json`, remplace chaque `Documentation :` attendu par
-`Guide :`, puis relance la commande. Les 11 étapes doivent repasser.
+Le test doit échouer à l’étape 1 avec `reply mismatch`. Compare le
+texte attendu, qui commence par `Documentation :`, à celui que le plugin
+renvoie, qui commence par `Guide :`. Mets ensuite à jour chaque
+`Documentation :` attendu dans ta copie de `workshop.test.json` et
+relance la commande. Les 11 étapes doivent repasser.
 
-Pour essayer un réglage de canal, repère l’étape qui contient
-`"#atelier"`. Change `config.doc_url` et l’adresse dans sa réponse
-attendue, puis relance le test. L’étape suivante vérifie que `#workshop`
-reçoit toujours son lien par défaut.
+Essaie une modification qui ne touche que les réglages. Dans l’étape 3,
+remplace l’URL de `config.doc_url` et celle de sa réponse attendue par
+`https://example.org/atelier-v2`. Laisse l’étape 4 telle quelle. En
+relançant le test, tu vérifies à la fois le nouveau lien de `#atelier`
+et le lien par défaut de `#workshop`.
 
 ## 4. Essayer le plugin sur un canal de développement
 
-Depuis la racine de ton checkout de développement, copie ton paquet dans
-`plugins/`. Installe une seule variante à la fois, car elles déclarent
+Cette étape est facultative. Depuis la racine du checkout qui sert à ton
+instance IRC de développement, copie ton paquet dans `plugins/`. Installe une seule variante à la fois, car elles déclarent
 toutes la commande `lienscanal`.
 
 ```bash
@@ -121,8 +134,10 @@ Pour terminer l’exercice, décharge le paquet.
 ```
 
 Pour créer ton propre paquet, l’atelier propose `--create NAME
---language perl|python|tcl --command COMMAND`. Pour le prochain besoin,
-consulte les [exemples par tâche][catalogue] ou le [contrat API v3][api].
+--language perl|python|tcl --command COMMAND`. Pour apprendre à réagir
+à un événement IRC, poursuis avec [l’atelier plugins](Plugin-workshop-FR).
+Tu peux aussi consulter les [exemples par tâche][catalogue] ou le
+[contrat API v3][api].
 
 [translation]: Writing-a-Mediabot-plugin-v3
 [setup]: https://github.com/teuk/mediabot_v3/blob/master/docs/DEVELOPING.md#2-prepare-perl-dependencies

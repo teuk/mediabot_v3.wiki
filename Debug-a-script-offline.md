@@ -38,6 +38,12 @@ Mediabot sends no IRC message and writes no plugin state during this run.
 Use scripts you trust, since the script itself runs with your account’s
 permissions.
 
+Check which input controls the destination. Run the same command with
+`--nick Nadia` and keep `--channel '#atelier'`. The NOTICE should now
+target `Nadia` with the same URL. If the destination surprises you,
+check `data.nick` in the envelope first and then the Tcl code that
+sets the target of the `notice` action.
+
 ## 3. Exercise a rejected argument
 
 ```bash
@@ -61,5 +67,12 @@ invalid arguments and the NOTICE destination. When a test reports
 `reply mismatch`, compare the IRC verb, target and text in the expected
 and captured replies. Keep your cases in the adjacent
 `tutorial-liens.tcl.test.json` file.
+
+| Symptom | Where to look |
+| --- | --- |
+| `sidecar accepted` is missing | Compare the script and manifest filenames, then check `commands.plien`. |
+| `data.args` has several items | Use one `--arg` per argument. Quote a value that should remain a single argument. |
+| The script replies, but the NOTICE target is wrong | Compare `data.nick` with the second item of the expected triplet. |
+| The script returns invalid JSON | Read STDERR and check that STDOUT contains one JSON object. |
 
 [Previous tutorial · Five script commands](Mediabot-script-recipes-EN)

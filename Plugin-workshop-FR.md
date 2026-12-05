@@ -14,7 +14,73 @@ L’atelier exécute les plugins locaux de confiance dans un environnement
 hors ligne. Il passe par le registre des commandes, le bus d’événements
 et la file habituels, puis capture les réponses IRC pour les comparer.
 
-## Créer et vérifier un paquet
+## 1. Rejouer l’exemple TOPIC
+
+Depuis la racine du dépôt, choisis `python` ou `tcl` à la première ligne.
+Le plugin surveille le sujet d’un canal. Quand le sujet est effacé, il
+rappelle le texte demandé par l’opérateur.
+
+```bash
+language=python
+examples=plugins/examples-v3/topic-watch
+perl tools/plugin_v3_workshop.pl --test "topic-watch-$language-v3" \
+  --directory "$examples" --fixture "$examples/event-batch.test.json" \
+  --grant events.subscribe --grant irc.reply
+```
+
+Le résultat attendu est `passed 9 offline API v3 command/event step(s).`
+Le `--directory` indique où trouver le paquet. Le `--fixture` choisit
+le scénario. Les deux autorisations correspondent à l’abonnement
+TOPIC et à la réponse sur un canal.
+
+Le scénario complet fait aussi varier les politiques de canal, simule
+des départs et une reconnexion, puis vérifie l’ordre des réponses.
+
+## 2. Suivre une réponse à deux moments
+
+Enregistre le scénario ci-dessous dans `topic-checkpoint.json`, dans un
+répertoire de travail. Utilise son chemin pour `--fixture` dans la
+commande de l’étape 1. Ici le scénario fournit le canal `#test`, le
+sujet vide et le mot obligatoire `Programme`.
+
+```json
+{
+  "steps": [
+    {
+      "event_batch": [
+        {"policy": "#test", "config": {"required_text": "Programme"}},
+        {"event": "irc.channel.topic", "data": {"channel": "#test", "topic": ""}, "expect": "queued"},
+        {"checkpoint": {"completed": 0, "replies": []}},
+        {"drain": true},
+        {"checkpoint": {"completed": 1, "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]}}
+      ],
+      "completed": 1,
+      "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]
+    }
+  ]
+}
+```
+
+Le résultat attendu est **une étape réussie**. À l’intérieur de cette
+étape, lis les trois états suivants.
+
+| Moment | Ce que l’atelier vérifie |
+| --- | --- |
+| Après `event` | `queued` confirme l’entrée en file. |
+| Au premier `checkpoint` | Zéro gestionnaire terminé et aucune réponse. La mise en file a déjà eu lieu. |
+| Après `drain`, au second `checkpoint` | Un gestionnaire terminé et un message envoyé à `#test`. Le résultat en fin de lot doit être identique. |
+
+Change `"expect": "queued"` en `"expect": "ignored"` et relance.
+L’atelier doit indiquer `Step 1.2`, avec `expected 'ignored', saw 'queued'`.
+`1.2` désigne la deuxième action du premier lot. Rétablis `queued`
+avant l’essai suivant.
+
+Ajoute `"mode": "observe"` à l’action `policy`. Le plugin travaille
+toujours, mais sa sortie est retenue. Garde `"completed": 1` et remplace
+les deux listes de réponses après `drain` par `[]`. La réponse reste
+vide au premier point de contrôle. Relance pour vérifier cette différence.
+
+## 3. Créer et vérifier ton paquet
 
 ```bash
 perl tools/plugin_v3_workshop.pl --list-templates
@@ -31,23 +97,7 @@ le scénario. Ajoute `--directory` pour utiliser un répertoire de paquets
 autre que `plugins` et `--fixture` pour choisir un fichier différent du
 `workshop.test.json` du paquet.
 
-## Exécuter le lot TOPIC
-
-```bash
-for language in python tcl; do
-  perl tools/plugin_v3_workshop.pl --test "topic-watch-$language-v3" \
-    --directory plugins/examples-v3/topic-watch \
-    --fixture plugins/examples-v3/topic-watch/event-batch.test.json \
-    --grant events.subscribe --grant irc.reply || exit
-done
-```
-
-Le scénario publié comporte neuf étapes par langage. Il couvre les
-politiques par canal, l’entrée en file, l’interpréteur occupé, les
-départs, la reconnexion et l’ordre des réponses. Il vérifie aussi
-à quel moment une réponse apparaît.
-
-## Écrire un lot
+## Référence des actions et des résultats
 
 Place chaque `event_batch` dans le tableau `steps` du scénario. Un lot
 accepte jusqu’à 64 actions et requiert un abonnement aux événements
@@ -76,31 +126,6 @@ Place une commande concurrente après `start_event` pour vérifier
 attendre `accepted`. Pour vérifier une réponse devenue périmée, simule
 `disconnect` après `start_event` ou après le lancement d’une commande
 externe. La réponse de l’ancienne session est bloquée.
-
-### Vérifier une réponse avant et après le traitement
-
-Enregistre cet exemple sous `topic-checkpoint.json` et indique
-`--fixture topic-checkpoint.json` dans la commande TOPIC ci-dessus.
-L’événement entre en file, le premier point de contrôle vérifie le
-silence et le second compare la réponse UTF-8 exacte.
-
-```json
-{
-  "steps": [
-    {
-      "event_batch": [
-        {"policy": "#test", "config": {"required_text": "Programme"}},
-        {"event": "irc.channel.topic", "data": {"channel": "#test", "topic": ""}, "expect": "queued"},
-        {"checkpoint": {"completed": 0, "replies": []}},
-        {"drain": true},
-        {"checkpoint": {"completed": 1, "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]}}
-      ],
-      "completed": 1,
-      "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]
-    }
-  ]
-}
-```
 
 | Résultat | Signification |
 | --- | --- |

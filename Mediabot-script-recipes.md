@@ -32,6 +32,24 @@ L’atelier vérifie respectivement **3, 10 et 4 étapes**. Il capture les
 réponses et utilise un stockage temporaire. Chaque scénario repart avec
 un stockage vide.
 
+Pour modifier un exemple, prépare une copie à côté du dépôt, puis
+sélectionne le nom du fichier à retester. Les liens sous chaque exercice
+ouvrent le code original.
+
+```bash
+recipes=$(mktemp -d)
+mkdir -p "$recipes/examples-v2"
+cp -R plugins/scripts/examples-v2/tutorial "$recipes/examples-v2/"
+recipe=tutorial-mesure.pl
+perl tools/plugin_v3_workshop.pl --test-script "examples-v2/tutorial/$recipe" \
+  --directory "$recipes"
+```
+
+Dans les exercices suivants, modifie les fichiers sous
+`$recipes/examples-v2/tutorial/`. Pour retester le mémo ou les liens,
+remplace la valeur de `recipe` par `tutorial-note.py` ou
+`tutorial-liens.tcl` et relance la dernière commande.
+
 ## 2. Perl · Lire et mesurer les arguments
 
 Dans ton canal de test, essaie `!pmesure` seul pour afficher l’usage,
@@ -45,9 +63,12 @@ my $text = join ' ', @{ $request->{data}{args} };
 my @words = $text =~ /\S+/g;
 ```
 
-Pour adapter la commande, modifie le format de la réponse puis ajoute un
-cas avec ponctuation ou caractères accentués dans le scénario. Compare la
-sortie attendue dans le triplet `["PRIVMSG", "#atelier", "..."]`.
+Ajoute un quatrième cas à `tutorial-mesure.pl.test.json`. Avec
+`data.channel` à `#atelier` et `data.args` à `["Café,","Mina!"]`,
+attends le triplet `["PRIVMSG", "#atelier", "Mots : 2 | Caractères : 11"]`.
+La virgule et le point d’exclamation comptent comme des caractères, avec
+l’espace ajouté entre les arguments. Relance le test. Il doit passer à
+quatre étapes.
 
 [Script Perl](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-mesure.pl) · [Scénario Perl](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-mesure.pl.test.json)
 
@@ -88,9 +109,13 @@ aux membres du canal. Dans cet exemple, le niveau `0` autorise chacun
 à lire, écrire et effacer. Le script accepte au plus 12 notes de
 120 octets UTF-8 chacune.
 
-Pour adapter le mémo, ajoute un test qui dépasse la limite de taille.
-Fais suivre le refus d’une lecture de la note précédente pour vérifier
-que la validation a protégé les données.
+Dans le scénario, insère un essai d’écriture sur `#atelier[1]` juste
+avant l’écriture de `Nouvelle date.`. Donne à `pnote` un argument de
+61 lettres `é`, soit 122 octets UTF-8. Tu peux produire le texte avec
+`python3 -c 'print("é" * 61)'`. Reprends la réponse attendue de l’étape
+qui appelle `pnote` sans argument. Ajoute ensuite une lecture sur le
+même canal qui attend encore `Note du canal : Démo jeudi à 20 h.`.
+Les 12 étapes doivent passer.
 
 [Script Python](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-note.py) · [Manifeste Python](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-note.py.manifest.json) · [Scénario Python](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-note.py.test.json)
 
@@ -102,16 +127,19 @@ une action `notice` dont la cible est `data.nick`. Le canal ne reçoit
 donc aucune réponse publique. Une clé inconnue ou plusieurs arguments
 déclenchent un message d’usage, lui aussi en NOTICE.
 
-Pour ajouter une destination, complète le dictionnaire Tcl, le message
-d’usage et l’aide du manifeste. Dans le scénario, fixe un nick
-différent du canal et vérifie le destinataire, par exemple
-`["NOTICE", "Mina", "https://github.com/teuk/mediabot_v3/wiki"]`.
+Ajoute la clé `releases` dans le dictionnaire Tcl avec l’adresse
+`https://github.com/teuk/mediabot_v3/releases`. Ajoute-la au message
+d’usage, à l’aide du manifeste et aux messages d’usage déjà attendus
+dans le scénario. Termine par un appel à `plien` avec
+`data.args: ["releases"]` et `data.nick: "Mina"`. Le résultat attendu est
+`["NOTICE", "Mina", "https://github.com/teuk/mediabot_v3/releases"]`.
+Les cinq étapes doivent passer.
 
 [Script Tcl](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-liens.tcl) · [Scénario Tcl](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/examples-v2/tutorial/tutorial-liens.tcl.test.json)
 
 ## 5. Charger un exemple sur l’instance de développement
 
-Dans sa Partyline, avec le rôle Owner, utilise la ligne correspondant à
+Cette étape est facultative. Dans sa Partyline, avec le rôle Owner, utilise la ligne correspondant à
 l’exemple choisi. Tape ensuite sa commande dans un canal de test.
 
 ```text

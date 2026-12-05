@@ -2,30 +2,31 @@
 
 [All tutorials in English](Tutorials)
 
-Utilise un checkout **Mediabot 3.8dev** pour tester ta commande hors
-ligne, puis l’essayer sur une instance IRC de développement.
+Pars d’un checkout **Mediabot 3.8dev** et lance les commandes Bash depuis
+sa racine. Chaque tutoriel donne un résultat à vérifier hors ligne.
+Les sections **IRC** ou **Partyline** servent à un essai facultatif sur
+une instance de développement.
 
-## Plugins API v3
+## Choisir par où commencer
 
-Crée la même commande de liens en Perl, Python ou Tcl. Modifie la
-réponse, vérifie les réglages par canal et charge ton paquet sur un
-canal de développement.
-
-- [Ton premier plugin API v3](Writing-a-Mediabot-plugin-v3-FR) · [English](Writing-a-Mediabot-plugin-v3)
-- [Atelier plugins et tests par lots](Plugin-workshop-FR) · [English](Plugin-workshop)
-- [Exemples par tâche](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
-
-## Scripts API v2
-
-| Étape | Ce que tu vas faire | Lire |
+| Ce que tu veux faire | Commence ici | Ce que tu vas vérifier |
 | --- | --- | --- |
-| **1. Écrire un premier script** | Génère une commande de salutation en Perl, Python ou Tcl. Adapte-la à un nom en plusieurs mots et vérifie la réponse hors ligne. | [Français](Writing-a-Mediabot-script) · [English](Writing-a-Mediabot-script-EN) |
-| **2. Adapter cinq commandes** | Compte des mots, tiens un mémo par canal et envoie un lien en NOTICE. Pars de scripts qui ont déjà leurs scénarios de test. | [Français](Mediabot-script-recipes) · [English](Mediabot-script-recipes-EN) |
-| **3. Diagnostiquer un script hors ligne** | Valide un manifeste, inspecte les données reçues par le script et vérifie le destinataire d’un NOTICE avant de charger le script sur IRC. | [Français](Debug-a-script-offline-FR) · [English](Debug-a-script-offline) |
+| Écrire une commande en Perl, Python ou Tcl | [Ton premier plugin API v3](Writing-a-Mediabot-plugin-v3-FR) · [English](Writing-a-Mediabot-plugin-v3) | Joue `!lienscanal` hors ligne, change son libellé et vérifie que deux canaux peuvent avoir des liens différents. |
+| Réagir à un événement sur un canal | [Atelier plugins API v3](Plugin-workshop-FR) · [English](Plugin-workshop) | Simule l’effacement d’un sujet et vérifie à quel moment le plugin répond. |
+| Écrire ou adapter un script accompagné d’un `.manifest.json` | [Ton premier script API v2](Writing-a-Mediabot-script) · [English](Writing-a-Mediabot-script-EN) | Fais accepter un nom en plusieurs mots à une commande de salutation en Perl, Python ou Tcl. |
+| Ajouter un comportement à un script API v2 | [Cinq commandes à adapter](Mediabot-script-recipes) · [English](Mediabot-script-recipes-EN) | Compte des mots, conserve une note par canal ou envoie un NOTICE privé. |
+| Comprendre une réponse inattendue ou absente | [Diagnostiquer un script API v2 hors ligne](Debug-a-script-offline-FR) · [English](Debug-a-script-offline) | Inspecte les arguments et vérifie la destination IRC avant de charger le script. |
 
-Si tu as déjà un script dont la réponse te surprend, passe directement
-à [Diagnostiquer un script hors ligne](Debug-a-script-offline-FR).
+Un paquet API v3 a un `plugin.json` à sa racine. Un script API v2 est
+accompagné d’un fichier `<script>.manifest.json`. Repère ces fichiers
+si tu pars d’un exemple écrit par quelqu’un d’autre.
 
-Une fois ta commande prête, consulte la [référence du protocole des
-scripts (EN)](Plugin-and-script-bridge) pour le contrat JSON et
-[la page des tests (EN)](Testing) pour le parcours de validation du dépôt.
+## Trouver un exemple après ta première commande
+
+- [Exemples API v3 par tâche][examples] pour les commandes, les réglages,
+  le stockage et les événements de canal.
+- [Protocole des plugins et scripts (EN)](Plugin-and-script-bridge) pour
+  les messages JSON échangés avec un script externe.
+- [Tests du dépôt (EN)](Testing) pour valider plus largement le projet.
+
+[examples]: https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3

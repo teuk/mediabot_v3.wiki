@@ -13,7 +13,73 @@ The workshop runs trusted local plugins in an offline runtime. It invokes
 the normal command registry, event bus and queue, and captures IRC replies
 for comparison.
 
-## Create and check a package
+## 1. Replay the TOPIC example
+
+From the repository root, choose `python` or `tcl` on the first line.
+The plugin watches a channel’s topic. When someone clears it, the
+plugin reminds the channel of the required text set by its operator.
+
+```bash
+language=python
+examples=plugins/examples-v3/topic-watch
+perl tools/plugin_v3_workshop.pl --test "topic-watch-$language-v3" \
+  --directory "$examples" --fixture "$examples/event-batch.test.json" \
+  --grant events.subscribe --grant irc.reply
+```
+
+Expect `passed 9 offline API v3 command/event step(s).`
+The `--directory` option tells the workshop where to find the package.
+The `--fixture` option selects the scenario. The two grants allow TOPIC
+subscriptions and replies to a channel.
+
+The full fixture also changes channel policies, simulates departures
+and a reconnect, and checks the order of the replies.
+
+## 2. Check for a reply at two points
+
+Save the fixture below as `topic-checkpoint.json` in a working
+directory. Use its path as the `--fixture` value in the command from
+step 1. This fixture provides the channel `#test`, an empty topic
+and the required word `Programme`.
+
+```json
+{
+  "steps": [
+    {
+      "event_batch": [
+        {"policy": "#test", "config": {"required_text": "Programme"}},
+        {"event": "irc.channel.topic", "data": {"channel": "#test", "topic": ""}, "expect": "queued"},
+        {"checkpoint": {"completed": 0, "replies": []}},
+        {"drain": true},
+        {"checkpoint": {"completed": 1, "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]}}
+      ],
+      "completed": 1,
+      "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]
+    }
+  ]
+}
+```
+
+Expect **one passing step**. Within that step, the fixture checks
+three points in time.
+
+| Moment | What the workshop checks |
+| --- | --- |
+| After `event` | `queued` confirms admission to the queue. |
+| At the first `checkpoint` | Zero completed handlers and zero replies. The event is already queued. |
+| At the second `checkpoint`, after `drain` | One completed handler and one message to `#test`. The final batch result must match. |
+
+Change `"expect": "queued"` to `"expect": "ignored"` and run the test.
+Look for `Step 1.2` and `expected 'ignored', saw 'queued'`.
+`1.2` means the second action in the first batch. Restore `queued`
+for the next exercise.
+
+Add `"mode": "observe"` to the `policy` action. The handler still runs,
+while its IRC output is held back. Keep `"completed": 1` and replace both
+reply lists after `drain` with `[]`. The first checkpoint stays silent.
+Run the test again to check the difference.
+
+## 3. Create and check your package
 
 ```bash
 perl tools/plugin_v3_workshop.pl --list-templates
@@ -29,23 +95,7 @@ in a disabled runtime. `--test` executes the fixture. Add `--directory`
 when using a package directory other than `plugins`. Add `--fixture` to
 choose a file other than the package’s `workshop.test.json`.
 
-## Run the TOPIC batch
-
-```bash
-for language in python tcl; do
-  perl tools/plugin_v3_workshop.pl --test "topic-watch-$language-v3" \
-    --directory plugins/examples-v3/topic-watch \
-    --fixture plugins/examples-v3/topic-watch/event-batch.test.json \
-    --grant events.subscribe --grant irc.reply || exit
-done
-```
-
-The published fixture contains nine steps for each language. It exercises
-channel policies, queue admission, a busy interpreter, departures,
-reconnection and ordered replies. It also checks the moment at which a
-reply becomes visible.
-
-## Write a batch
+## Action and result reference
 
 Put each `event_batch` in the fixture’s `steps` array. A batch supports
 up to 64 actions and requires a mounted event subscription through
@@ -73,31 +123,6 @@ Use `start_event` followed by a competing command to check
 `accepted`. To test stale output, put `disconnect` after `start_event`
 or a started external command. A result from the old session cannot
 send a reply into the fresh session.
-
-### Check a reply before and after a drain
-
-Save this example as `topic-checkpoint.json` and pass it to the TOPIC
-command above with `--fixture topic-checkpoint.json`. The event enters
-the queue, the first checkpoint checks silence, and the second verifies
-the exact UTF-8 reply.
-
-```json
-{
-  "steps": [
-    {
-      "event_batch": [
-        {"policy": "#test", "config": {"required_text": "Programme"}},
-        {"event": "irc.channel.topic", "data": {"channel": "#test", "topic": ""}, "expect": "queued"},
-        {"checkpoint": {"completed": 0, "replies": []}},
-        {"drain": true},
-        {"checkpoint": {"completed": 1, "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]}}
-      ],
-      "completed": 1,
-      "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]
-    }
-  ]
-}
-```
 
 | Result | Meaning |
 | --- | --- |

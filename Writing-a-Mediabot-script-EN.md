@@ -90,7 +90,49 @@ perl tools/plugin_v3_workshop.pl --test-script bonjour-tcl/bonjour-tcl.tcl
 
 Each script should report `passed 2 offline test step(s).`
 
-## 3. Accept a multiword name
+## 3. Write a test that exposes the missing behavior
+
+Keep the generated script for now and edit its fixture first.
+For Python, replace the contents of `bonjour-python.py.test.json` with
+this fixture. It covers the default nick, accented characters and a name
+passed as two arguments.
+
+```json
+{
+  "steps": [
+    {
+      "command": "bonjour_python",
+      "replies": [["PRIVMSG", "#workshop", "Bonjour, Pablo!"]]
+    },
+    {
+      "command": "bonjour_python",
+      "data": {"args": ["Élodie \"IRC\""]},
+      "replies": [["PRIVMSG", "#workshop", "Bonjour, Élodie \"IRC\"!"]]
+    },
+    {
+      "command": "bonjour_python",
+      "data": {"channel": "#atelier", "args": ["Élodie", "Martin"]},
+      "replies": [["PRIVMSG", "#atelier", "Bonjour, Élodie Martin!"]]
+    }
+  ]
+}
+```
+
+For Perl, use `bonjour-perl.pl.test.json` and replace each
+`bonjour_python` with `bonjour_perl`. For Tcl, use
+`bonjour-tcl.tcl.test.json` and substitute `bonjour_tcl`. Each
+reply is a triple `[IRC verb, target, text]`. The default test channel
+is `#workshop` and the nick is `Pablo`.
+
+Rerun the test from step 2. The first two cases pass. Step 3 should
+fail with `reply mismatch`. The script returns `Bonjour, Élodie!`,
+while the fixture expects `Bonjour, Élodie Martin!`. Compare the two
+argument arrays. `["Élodie \"IRC\""]` has one item, while
+`["Élodie", "Martin"]` has two. The second case exposes the limit of
+the generated script. The diagnostic may display `É` as `\u00c9`
+in JSON.
+
+## 4. Accept a multiword name
 
 The generated template uses the first item in `data.args`. Replace
 the script with the version below for your language to join the arguments
@@ -170,43 +212,9 @@ puts [json::write object protocol [json::write string mediabot-script-v1] \
     ok true actions [json::write array $reply]]
 ```
 
-## 4. Check the new behavior
-
-For Python, replace the contents of `bonjour-python.py.test.json` with
-this fixture. It covers the default nick, accented characters and a name
-passed as two arguments.
-
-```json
-{
-  "steps": [
-    {
-      "command": "bonjour_python",
-      "replies": [["PRIVMSG", "#workshop", "Bonjour, Pablo!"]]
-    },
-    {
-      "command": "bonjour_python",
-      "data": {"args": ["Élodie \"IRC\""]},
-      "replies": [["PRIVMSG", "#workshop", "Bonjour, Élodie \"IRC\"!"]]
-    },
-    {
-      "command": "bonjour_python",
-      "data": {"channel": "#atelier", "args": ["Élodie", "Martin"]},
-      "replies": [["PRIVMSG", "#atelier", "Bonjour, Élodie Martin!"]]
-    }
-  ]
-}
-```
-
-For Perl, use `bonjour-perl.pl.test.json` and replace each
-`bonjour_python` with `bonjour_perl`. For Tcl, use
-`bonjour-tcl.tcl.test.json` and substitute `bonjour_tcl`. Each
-reply is a triple `[IRC verb, target, text]`. The default test channel
-is `#workshop` and the nick is `Pablo`.
-
-Rerun the test from step 2. With the updated script and fixture you should
-see `passed 3 offline test step(s).` With the generated script, step 3
-fails because it returns `Bonjour, Élodie!` where the fixture expects
-`Bonjour, Élodie Martin!`.
+Rerun the test for the language you chose. Expect
+`passed 3 offline test step(s).` The command now accepts a full name, and
+the no-argument case still checks the fallback to the caller’s nick.
 
 Next, change `GREETING` from `Bonjour` to `Salut` in the manifest and
 update the expected replies. The script will pick up the new greeting
@@ -214,7 +222,7 @@ from the configuration.
 
 ## 5. Try the command on a development instance
 
-Once the test passes, put your script and its manifest under
+This step is optional. Once the test passes, put your script and its manifest under
 `plugins/scripts` on the development instance. Connect to its
 Partyline with the **Owner** role and load the scripts you created.
 

@@ -1,14 +1,20 @@
 # Write your first Mediabot API v3 plugin
 
-[Lire en français][translation]
-
-[Continue with the plugin workshop](Plugin-workshop) to test events,
-command admission and replies across a simulated reconnect.
+[Tutorials](Tutorials) · [Lire en français][translation]
 
 Give your channel a command for its documentation and support links.
 `!lienscanal` and `!lienscanal doc` show the documentation link.
 `!lienscanal support` shows the support link. A channel can override
 either setting, and a typo gets a private IRC NOTICE.
+
+| In IRC | Where to read the result |
+| --- | --- |
+| `!lienscanal doc` in `#atelier` | The documentation link appears in `#atelier`. |
+| `!lienscanal support` in `#atelier` | The support link appears in `#atelier`. |
+| `!lienscanal wiki` entered by Nadia | Nadia gets the usage message as a private NOTICE. |
+
+First check those three cases offline. Then change the label and one
+channel’s setting.
 
 Use a Mediabot **3.8dev** checkout with the usual [Perl dependencies][setup].
 The Perl example runs in the bot's process. The Python example uses
@@ -20,7 +26,8 @@ without starting Mediabot, IRC or MariaDB. The local test runs code you trust.
 ## 1. Run the example
 
 From the checkout root, choose `perl`, `python` or `tcl` in the first
-line. You can try each language offline in turn.
+line. Keep the same terminal for the following steps, which reuse
+`package` and `examples`.
 
 ```bash
 language=python
@@ -51,8 +58,10 @@ message on `#workshop`.
 Documentation : https://github.com/teuk/mediabot_v3/wiki
 ```
 
-The example keeps the link separate from the label. The label is yours
-to edit, and the two URLs can be set independently by the channel operator.
+Follow step 6 as well, with `args: ["wiki"]` and `nick: "Nadia"`. The
+expected triplet starts with `["NOTICE", "Nadia", ...]`. A channel
+reply starts with `["PRIVMSG", "#workshop", ...]`. This lets you check
+the recipient independently of the text.
 
 ## 3. Change the answer and check your work
 
@@ -65,8 +74,10 @@ cp -- "$examples/workshop.test.json" "$practice/"
 printf 'Working copy: %s\n' "$practice"
 ```
 
-In the copied source under `$practice/$package/lib/`, change the
-`Documentation` label to `Guide`. Run the test with your copy.
+Under `$practice/$package/lib/`, open `ChannelLinks.pm`,
+`channel_links.py` or `channel_links.tcl` for the language you chose.
+Change the `Documentation` label to `Guide`. Keep the fixture as it
+is for this first run.
 
 ```bash
 perl tools/plugin_v3_workshop.pl --test "$package" \
@@ -74,18 +85,21 @@ perl tools/plugin_v3_workshop.pl --test "$package" \
   --grant irc.reply --grant irc.notice
 ```
 
-Step 1 now shows that the reply changed. In your copy of
-`workshop.test.json`, change every expected `Documentation :` to
-`Guide :` and rerun the test. All 11 steps should pass again.
+Step 1 should fail with `reply mismatch`. Compare the expected text,
+which starts with `Documentation :`, with the actual reply, which
+starts with `Guide :`. Now update every expected `Documentation :`
+in your copy of `workshop.test.json` and rerun the command. All 11
+steps should pass again.
 
-To try a channel setting, find the step with `"#atelier"`. Change its
-`config.doc_url` and the URL in its expected reply, then rerun the same
-command. The next step checks that `#workshop` still gets its own default.
+Try a change that only affects settings. In step 3 set `config.doc_url`
+and the URL in its expected reply to `https://example.org/atelier-v2`.
+Leave step 4 as it is. Rerunning the fixture checks both the new link for
+`#atelier` and the default link for `#workshop`.
 
 ## 4. Try the plugin on a development channel
 
-From the root of your development checkout, copy your package into
-`plugins/`. Deploy one language at a time because they all register
+This step is optional. From the checkout used by your IRC development
+instance, copy your package into `plugins/`. Deploy one language at a time because they all register
 `lienscanal`.
 
 ```bash
@@ -117,8 +131,9 @@ Finish the exercise by unloading the package.
 ```
 
 When you start an original package, use `--create NAME --language perl|python|tcl
---command COMMAND` with the same workshop tool. Browse the [examples by
-task][catalogue] or read the [API v3 contract][api] for the next feature.
+--command COMMAND` with the same workshop tool. To react to an IRC
+event, continue with the [plugin workshop](Plugin-workshop). You can
+also browse the [examples by task][catalogue] or the [API v3 contract][api].
 
 [translation]: Writing-a-Mediabot-plugin-v3-FR
 [setup]: https://github.com/teuk/mediabot_v3/blob/master/docs/DEVELOPING.md#2-prepare-perl-dependencies
