@@ -12,6 +12,7 @@ response, verify per-channel settings and load your package on one
 development channel.
 
 - [Your first API v3 plugin](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR)
+- [Plugin workshop and batch tests](Plugin-workshop) · [Français](Plugin-workshop-FR)
 - [Examples by task](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
 
 ## API v2 scripts

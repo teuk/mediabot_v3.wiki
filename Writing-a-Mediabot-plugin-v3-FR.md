@@ -2,6 +2,10 @@
 
 [Read in English][translation]
 
+[Poursuis avec l’atelier plugins](Plugin-workshop-FR) pour tester les
+événements, l’admission des commandes et les réponses lors d’une
+reconnexion simulée.
+
 Ajoute une commande qui donne les liens de documentation et d’aide de
 ton canal. `!lienscanal` et `!lienscanal doc` affichent la documentation.
 `!lienscanal support` affiche le lien d’aide. Chaque canal peut définir

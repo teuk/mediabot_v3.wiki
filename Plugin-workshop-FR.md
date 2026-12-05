@@ -1,0 +1,127 @@
+# Atelier plugins Mediabot API v3
+
+[Read in English](Plugin-workshop) · [Écrire son premier plugin](Writing-a-Mediabot-plugin-v3-FR)
+
+L’atelier permet de créer un plugin et de tester ses commandes, ses
+événements de canal et ses réponses sur un checkout **Mediabot 3.8dev**.
+Les exemples ci-dessous utilisent MB1496 ([a04b9924][baseline]) ou une
+version ultérieure. Exécute les commandes à la racine du dépôt avec les
+[dépendances Perl][setup] de Mediabot. Les exemples Python utilisent
+`python3`. Les exemples Tcl utilisent `tclsh` et les modules `json` et
+`json::write` de Tcllib.
+
+L’atelier exécute les plugins locaux de confiance dans un environnement
+hors ligne. Il passe par le registre des commandes, le bus d’événements
+et la file habituels, puis capture les réponses IRC pour les comparer.
+
+## Créer et vérifier un paquet
+
+```bash
+perl tools/plugin_v3_workshop.pl --list-templates
+perl tools/plugin_v3_workshop.pl --create topic-practice-v3 --template topic --language python
+perl tools/plugin_v3_workshop.pl --validate topic-practice-v3 --grant events.subscribe --grant irc.reply
+perl tools/plugin_v3_workshop.pl --test topic-practice-v3 --grant events.subscribe --grant irc.reply
+```
+
+Le modèle de commande accepte Perl, Python et Tcl. Les modèles JOIN,
+PART, TOPIC et KICK acceptent Python et Tcl et fournissent un manifeste,
+un gestionnaire et un scénario de test. `--validate` vérifie le montage
+du paquet dans un environnement où il reste désactivé. `--test` exécute
+le scénario. Ajoute `--directory` pour utiliser un répertoire de paquets
+autre que `plugins` et `--fixture` pour choisir un fichier différent du
+`workshop.test.json` du paquet.
+
+## Exécuter le lot TOPIC
+
+```bash
+for language in python tcl; do
+  perl tools/plugin_v3_workshop.pl --test "topic-watch-$language-v3" \
+    --directory plugins/examples-v3/topic-watch \
+    --fixture plugins/examples-v3/topic-watch/event-batch.test.json \
+    --grant events.subscribe --grant irc.reply || exit
+done
+```
+
+Le scénario publié comporte neuf étapes par langage. Il couvre les
+politiques par canal, l’entrée en file, l’interpréteur occupé, les
+départs, la reconnexion et l’ordre des réponses. Il vérifie aussi
+à quel moment une réponse apparaît.
+
+## Écrire un lot
+
+Place chaque `event_batch` dans le tableau `steps` du scénario. Un lot
+accepte jusqu’à 64 actions et requiert un abonnement aux événements
+monté avec `events.subscribe`. Les actions s’exécutent dans l’ordre.
+En fin de lot, l’atelier traite la file et attend la fin des
+interpréteurs actifs.
+
+| Action | Usage |
+| --- | --- |
+| `policy` | Fixe le `mode` d’un canal et les réglages facultatifs `config`. Le mode par défaut est `on`. La politique s’applique aux actions suivantes et reste active entre les lots. |
+| `event` | Publie un événement déclaré dans le manifeste. `version` et `data` sont facultatifs. `expect` permet de vérifier immédiatement l’entrée en file. |
+| `command` | Appelle une commande publique déclarée par le paquet sous la politique en cours. `data` peut fournir `channel`, `nick` et `args`. `caller` peut fournir un `role` standard et le booléen `authenticated`. |
+| `{"start_event": true}` | Lance l’unique événement en file si l’interpréteur Python ou Tcl est libre. Le scénario reprend avant la lecture de sa réponse. |
+| `{"part": "#test"}` | Simule le départ de Mediabot d’un canal dans un lot Python ou Tcl. |
+| `{"disconnect": true}` | Simule une déconnexion sur tous les canaux rejoints dans un lot Python ou Tcl. Le prochain événement ou la prochaine commande sur un `#canal` peut rétablir la connexion et l’entrée sur ce canal. |
+| `{"drain": true}` | Traite la file et attend la fin des interpréteurs actifs avant l’action suivante. |
+| `checkpoint` | Vérifie des compteurs cumulés et les réponses IRC exactes à ce point du lot. La boucle reste en pause. |
+
+| `expect` sur | Valeurs acceptées |
+| --- | --- |
+| `event` | `queued` signifie que l’événement entre en file, `dropped` que la file est pleine et `ignored` que l’événement est filtré, par exemple sur un canal en mode `off`. |
+| `command` | `accepted` signifie que l’interpréteur démarre ou qu’un gestionnaire Perl se termine dans le même tour, `denied` que l’accès est refusé et `package_busy` que le créneau du paquet est occupé malgré l’autorisation. |
+
+Place une commande concurrente après `start_event` pour vérifier
+`"expect": "package_busy"`. Après `drain`, la même commande peut
+attendre `accepted`. Pour vérifier une réponse devenue périmée, simule
+`disconnect` après `start_event` ou après le lancement d’une commande
+externe. La réponse de l’ancienne session est bloquée.
+
+### Vérifier une réponse avant et après le traitement
+
+Enregistre cet exemple sous `topic-checkpoint.json` et indique
+`--fixture topic-checkpoint.json` dans la commande TOPIC ci-dessus.
+L’événement entre en file, le premier point de contrôle vérifie le
+silence et le second compare la réponse UTF-8 exacte.
+
+```json
+{
+  "steps": [
+    {
+      "event_batch": [
+        {"policy": "#test", "config": {"required_text": "Programme"}},
+        {"event": "irc.channel.topic", "data": {"channel": "#test", "topic": ""}, "expect": "queued"},
+        {"checkpoint": {"completed": 0, "replies": []}},
+        {"drain": true},
+        {"checkpoint": {"completed": 1, "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]}}
+      ],
+      "completed": 1,
+      "replies": [["PRIVMSG", "#test", "Sujet effacé. Texte attendu : Programme"]]
+    }
+  ]
+}
+```
+
+| Résultat | Signification |
+| --- | --- |
+| `completed` | Gestionnaires terminés avec succès. Un gestionnaire peut se terminer en silence en mode `observe` ou quand sa réponse est bloquée. Champ obligatoire en fin de lot. |
+| `dropped` | Événements rejetés parce que la file est pleine. L’invalidation par changement de politique laisse le compteur intact. Vaut zéro par défaut en fin de lot. |
+| `package_busy` | Demandes refusées parce qu’un interpréteur du paquet est occupé. Vaut zéro par défaut en fin de lot. |
+| `replies` | Triplets ordonnés contenant le verbe IRC, le destinataire et le texte. Champ obligatoire en fin de lot. Utilise `[]` pour le silence. |
+
+Un point de contrôle accepte au moins un de ces champs. Les compteurs
+et les réponses s’accumulent depuis le début du lot, y compris après
+`drain`. En cas d’écart, l’atelier indique les numéros de l’étape et de
+l’action.
+
+L’atelier couvre aussi les commandes et événements isolés, les tâches
+planifiées, le stockage, les erreurs attendues et les redémarrages
+simulés. Consulte le [guide complet de l’atelier][reference], le
+[contrat API v3][api] et les [exemples][examples]. Pour un script API v2,
+voir [Diagnostiquer un script hors ligne](Debug-a-script-offline-FR).
+
+[baseline]: https://github.com/teuk/mediabot_v3/commit/a04b99240d0f3810cf0806858b0fc3e47f84664d
+[setup]: https://github.com/teuk/mediabot_v3/blob/master/docs/DEVELOPING.md
+[reference]: https://github.com/teuk/mediabot_v3/blob/master/docs/PLUGIN_WORKSHOP.md
+[api]: https://github.com/teuk/mediabot_v3/blob/master/docs/PLUGIN_API_V3.md
+[examples]: https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3

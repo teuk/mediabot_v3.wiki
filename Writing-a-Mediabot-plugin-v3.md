@@ -2,6 +2,9 @@
 
 [Lire en français][translation]
 
+[Continue with the plugin workshop](Plugin-workshop) to test events,
+command admission and replies across a simulated reconnect.
+
 Give your channel a command for its documentation and support links.
 `!lienscanal` and `!lienscanal doc` show the documentation link.
 `!lienscanal support` shows the support link. A channel can override

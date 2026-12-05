@@ -12,6 +12,7 @@ réponse, vérifie les réglages par canal et charge ton paquet sur un
 canal de développement.
 
 - [Ton premier plugin API v3](Writing-a-Mediabot-plugin-v3-FR) · [English](Writing-a-Mediabot-plugin-v3)
+- [Atelier plugins et tests par lots](Plugin-workshop-FR) · [English](Plugin-workshop)
 - [Exemples par tâche](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
 
 ## Scripts API v2
