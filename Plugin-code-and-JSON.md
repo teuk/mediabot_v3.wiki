@@ -61,14 +61,23 @@ or procedure.
 
 ## 3. Follow a command in the three languages
 
-Look for the same decisions in the same order in each implementation.
-The code takes the first argument or uses `doc` by default. It folds the
-argument to lowercase, accepts `doc` or `support`, and reads `doc_url` or
-`support_url`. The regular expression requires an HTTPS URL in the
-format this example accepts. An unknown option, too many arguments or
-an invalid URL produces a NOTICE.
+Line numbers match the source files. Read one block, then follow the
+values under the code. For the first pass, assume Nadia entered
+`!lienscanal doc` in `#atelier` and Mediabot supplied
+`https://example.org/atelier?lang=fr#debut` as `doc_url`.
+
+All three implementations use the same check for the link’s form. It
+requires the `https://` prefix and a name that starts with a letter
+or digit. `[A-Za-z0-9.-]*` then allows letters, digits, dots and hyphens.
+The optional suffix `[/?#][!-~]*` accepts a path, query or fragment
+made of printable ASCII without spaces. The check covers the entire
+string. The plugin displays the link provided by the operator.
 
 ### Native Perl · ChannelLinks.pm
+
+[Full source file](https://github.com/teuk/mediabot_v3/blob/master/plugins/examples-v3/lienscanal/lienscanal-perl-v3/lib/ChannelLinks.pm)
+
+#### Lines 1–10 · Declare and construct the module
 
 ```perl
 package Mediabot::Plugin::V3::TutorialChannelLinks;
@@ -81,7 +90,15 @@ sub new {
     my ($class) = @_;
     return bless {}, $class;
 }
+```
 
+- **Line 1** — `package` declares the module name. It matches `runtime.class` in the Perl manifest.
+- **Lines 3–5** — `strict` requires declarations for variables, among other checks. `warnings` reports suspicious usage. `utf8` allows accented characters in the source file.
+- **Lines 7–9** — `new` is the constructor. The first item of `@_` gives the class name. `bless {}, $class` makes an object from a reference to an empty Perl hash.
+
+#### Lines 12–18 · Read the command and handle a bad argument
+
+```perl
 sub command_links {
     my ($self, $context, $invocation) = @_;
     my $args = $invocation->args;
@@ -89,7 +106,16 @@ sub command_links {
     if (@$args > 1 || ($choice ne 'doc' && $choice ne 'support')) {
         return $context->notice($invocation, 'Usage : lienscanal [doc|support]');
     }
+```
 
+- **Lines 12–13** — `command_links` is the method registered in the manifest. Mediabot supplies the plugin object, the bot’s services and the data for this invocation.
+- **Line 14** — `$invocation->args` returns a reference to the argument list. Nadia’s list contains `doc`.
+- **Line 15** — `->[0]` reads the first item, `//` supplies `doc` if that value is undefined, and `lc` lowercases it. `SUPPORT` becomes `support`.
+- **Lines 16–18** — `@$args > 1` compares the number of arguments with one. `ne` compares strings. The condition allows at most one argument and accepts `doc` or `support` as the choice. `return` ends the handler after requesting the NOTICE.
+
+#### Lines 20–29 · Read the link and request a reply
+
+```perl
     my $url = $invocation->config_value("${choice}_url");
     unless ($url =~ m{\Ahttps://[A-Za-z0-9][A-Za-z0-9.-]*(?:[/?#][!-~]*)?\z}) {
         return $context->notice($invocation, "Lien HTTPS invalide pour $choice.");
@@ -102,17 +128,16 @@ sub command_links {
 1;
 ```
 
-The `new` constructor creates the plugin object. `@_` holds the call
-parameters. `$invocation` represents the current command. `->args`
-returns a reference to the argument list, and `$args->[0]` reads its
-first item. `// 'doc'` uses `doc` when that value is missing.
-
-`$invocation->config_value("${choice}_url")` reads the chosen setting.
-`$context` provides the bot’s authorized services.
-`reply($invocation, ...)` requests a message to the current channel,
-and `notice($invocation, ...)` requests one to the caller.
+- **Line 20** — `"${choice}_url"` becomes `"doc_url"`. `config_value` reads the effective channel setting.
+- **Lines 21–23** — `=~ m{...}` matches the URL against the pattern. `\A` and `\z` mark the beginning and end. `unless` requests a NOTICE when the match fails.
+- **Lines 25–26** — `eq` checks for `doc`, and `? :` chooses the label. Perl interpolates the label and URL into the double-quoted string. `$context->reply` requests delivery in the channel that received the command.
+- **Line 29** — `1;` supplies the true value Perl expects when loading the module.
 
 ### Python · channel_links.py
+
+[Full source file](https://github.com/teuk/mediabot_v3/blob/master/plugins/examples-v3/lienscanal/lienscanal-python-v3/lib/channel_links.py)
+
+#### Lines 1–10 · Import libraries and check the choice
 
 ```python
 import json
@@ -125,15 +150,31 @@ def channel_link(data):
     choice = args[0].lower() if args else "doc"
     if len(args) > 1 or choice not in ("doc", "support"):
         return {"type": "notice", "text": "Usage : lienscanal [doc|support]"}
+```
 
+- **Lines 1–3** — `json` decodes and encodes JSON, `re` provides regular expressions, and `sys` gives access to standard input.
+- **Lines 6–7** — `def` defines the function. `data` is the dictionary passed into it, and `data["args"]` reads the argument list.
+- **Line 8** — `if args else "doc"` checks that the list is nonempty before reading `args[0]`. `.lower()` lowercases that first item.
+- **Lines 9–10** — `len(args)` counts the arguments. `not in` checks whether the choice is absent from the tuple of two accepted options. If either test is true, the function immediately returns a `notice` action dictionary.
+
+#### Lines 12–17 · Build the action
+
+```python
     url = data["config"][f"{choice}_url"]
     if not re.fullmatch(r"https://[A-Za-z0-9][A-Za-z0-9.-]*(?:[/?#][!-~]*)?", url):
         return {"type": "notice", "text": f"Lien HTTPS invalide pour {choice}."}
 
     label = "Documentation" if choice == "doc" else "Support"
     return {"type": "reply", "text": f"{label} : {url}"}
+```
 
+- **Line 12** — `f"{choice}_url"` builds `"doc_url"`. The two bracket lookups read `config` and then the value of that key.
+- **Lines 13–14** — `re.fullmatch` checks the whole URL. The `r` prefix gives the regex engine a raw string. If the check fails, the returned dictionary requests an error NOTICE.
+- **Lines 16–17** — The conditional expression chooses the label. The formatted string builds the message, and `return` gives the action dictionary to the caller of the function.
 
+#### Lines 20–25 · Turn the result into JSON
+
+```python
 request = json.load(sys.stdin.buffer)
 print(json.dumps({
     "protocol": "mediabot-script-v1",
@@ -142,16 +183,14 @@ print(json.dumps({
 }))
 ```
 
-`json.load(sys.stdin.buffer)` reads the object passed to the process.
-`request["data"]` is a dictionary and `data["args"]` is a list.
-`args[0].lower() if args else "doc"` guards the first-item lookup when
-the list is empty. `f"{choice}_url"` builds the key to read from
-`data["config"]`.
-
-The function returns an action dictionary. `json.dumps` serializes it
-inside the `actions` list, with the protocol name and the boolean `ok`.
+- **Line 20** — `json.load(sys.stdin.buffer)` reads the incoming request and turns it into a Python dictionary.
+- **Lines 21–25** — `channel_link(request["data"])` returns one action and the brackets put it in a one-item list. `json.dumps` produces JSON text, converting `True` to `true`. `print` writes the response to standard output.
 
 ### Tcl · channel_links.tcl
+
+[Full source file](https://github.com/teuk/mediabot_v3/blob/master/plugins/examples-v3/lienscanal/lienscanal-tcl-v3/lib/channel_links.tcl)
+
+#### Lines 1–15 · Prepare Tcl and read the arguments
 
 ```tcl
 package require json
@@ -169,7 +208,16 @@ proc channel_link {data} {
     if {[llength $args] > 1 || $choice ni {doc support}} {
         return [list notice {Usage : lienscanal [doc|support]}]
     }
+```
 
+- **Lines 1–2** — `package require` loads the Tcllib modules that read and write JSON.
+- **Lines 4–5** — `fconfigure` sets UTF-8 for decoding `stdin` and encoding `stdout`, so accented messages can pass through both streams.
+- **Lines 7–11** — `proc` defines a procedure with one parameter, `data`. Square brackets execute the enclosed command. Here `dict get` reads `args`, `llength` counts its items, and `lindex` selects the first. With an empty list, `choice` keeps the value `doc`.
+- **Lines 13–15** — `ni` means “not in this list.” The return value contains two items, the `notice` type and the text. Braces around the usage text keep the brackets in `[doc|support]` literal.
+
+#### Lines 17–24 · Choose the link and text
+
+```tcl
     set url [dict get $data config ${choice}_url]
     if {![regexp {^https://[A-Za-z0-9][A-Za-z0-9.-]*([/?#][!-~]*)?$} $url]} {
         return [list notice "Lien HTTPS invalide pour $choice."]
@@ -178,7 +226,15 @@ proc channel_link {data} {
     set label [expr {$choice eq "doc" ? "Documentation" : "Support"}]
     return [list reply "$label : $url"]
 }
+```
 
+- **Line 17** — `dict get $data config ${choice}_url` looks inside `config` and reads the computed key, such as `doc_url`.
+- **Lines 18–20** — `regexp` tests the braced pattern. `^` and `$` anchor its ends, and `!` negates the match result. An invalid link returns a list containing `notice` and the error text.
+- **Lines 22–24** — `expr` evaluates the label selection, and `list` assembles two items, `reply` and the message. The last brace closes the procedure.
+
+#### Lines 26–30 · Write the JSON response
+
+```tcl
 set request [json::json2dict [read stdin]]
 lassign [channel_link [dict get $request data]] type text
 set action [json::write object type [json::write string $type] text [json::write string $text]]
@@ -186,16 +242,25 @@ puts [json::write object protocol [json::write string mediabot-script-v1] \
     ok true actions [json::write array $action]]
 ```
 
-`json::json2dict` decodes the object into a Tcl dictionary.
-`dict get $data config ${choice}_url` looks inside the `config`
-dictionary. `llength` counts the arguments. `lindex $args 0` selects
-the first one and `string tolower` folds it to lowercase.
+- **Line 26** — `read stdin` reads the request. `json::json2dict` decodes it into a Tcl dictionary.
+- **Line 27** — `dict get $request data` gets the request payload for `channel_link`. `lassign` assigns the result to the `type` and `text` variables.
+- **Line 28** — `json::write string` produces properly escaped JSON strings. `json::write object` puts those values into the action object.
+- **Lines 29–30** — `json::write array` wraps the action in the `actions` list. `true` is emitted as a JSON boolean. The `\` continues the command on the next line, and `puts` writes the result to `stdout`.
 
-The procedure returns a two-item list with the action type and text.
-`lassign` assigns them to `type` and `text`. `json::write string`
-escapes those values and `json::write array` puts the action in a JSON
-list. Reserve **STDOUT** for the single JSON response and send debugging
-output to **STDERR** in Tcl and Python alike.
+### Predict the result before you run the test
+
+Keep Nadia as the caller in `#atelier`. Find where execution ends for
+each input.
+
+| Command input | Decision in the code | Workshop result |
+| --- | --- | --- |
+| `!lienscanal` | The empty list selects `doc`. The code reads `doc_url`. | `PRIVMSG` to `#atelier` if the link is valid. |
+| `!lienscanal SUPPORT` | The choice becomes `support`. The code reads `support_url`. | `PRIVMSG` to `#atelier` with the support link. |
+| `!lienscanal doc support` | The list contains two arguments. The usage branch returns before reading settings. | `NOTICE` to Nadia with the usage message. |
+| `!lienscanal doc` with `doc_url` set to `http://example.org/doc` | The choice is valid and the URL check fails. | `NOTICE` to Nadia with the invalid HTTPS link message. |
+
+Use the JSON examples below to check what the script returns, then run
+the workshop to check where Mediabot sends it.
 
 ## 4. Read what a script receives and returns
 

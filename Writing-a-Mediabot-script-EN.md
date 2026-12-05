@@ -143,6 +143,10 @@ arguments and returns one JSON object on **STDOUT**. The `reply` action
 asks Mediabot to respond in the channel where the command was run. Send
 debug output to **STDERR** so STDOUT remains valid JSON.
 
+The numbers below start at the first line of the script for your
+language. Follow `["Élodie", "Martin"]` in `args` to see where two
+words become one name.
+
 ### Perl
 
 Edit `plugins/scripts/bonjour-perl/bonjour-perl.pl`.
@@ -167,10 +171,12 @@ print encode_json({
 });
 ```
 
-`JSON::PP` decodes UTF-8 bytes from STDIN into Perl data.
-`$data->{args}` points to the received list. `@{ ... }` accesses its
-items so they can be joined with a space. `JSON::PP::true` emits the
-JSON boolean `true` in the response.
+- **Lines 1–3** — Enable Perl’s checks and import `decode_json` and `encode_json`.
+- **Lines 5–6** — Both streams stay in byte mode. `JSON::PP` handles UTF-8 decoding and encoding itself.
+- **Line 8** — `local $/` disables the input record separator long enough to read the entire request. `decode_json` turns those bytes into Perl data.
+- **Lines 9–10** — `->{data}` opens the `data` object, then `{config}{GREETING}` reads the greeting defined in the manifest.
+- **Line 11** — `@{ $data->{args} }` accesses the list items. If the list has items, `join` puts a space between them. If it is empty, the name comes from `$data->{nick}`.
+- **Lines 13–17** — `encode_json` prepares the response and `print` writes it. `JSON::PP::true` becomes the boolean `true`. The `actions` array contains a single IRC reply request.
 
 ### Python
 
@@ -192,10 +198,10 @@ print(json.dumps({
 }))
 ```
 
-The `data` dictionary contains `config`, `args` and the nick.
-`" ".join(data["args"])` reads the list in order and joins it into
-text. `json.dumps` maps `True` to JSON `true` and escapes quotes
-inside the reply text.
+- **Lines 1–2** — Import JSON tools and `sys`, which provides access to script input.
+- **Lines 4–6** — Decode the incoming bytes, open the `data` dictionary, then read `GREETING` from `config`.
+- **Line 7** — If `data["args"]` contains `["Élodie", "Martin"]`, `join` gives `Élodie Martin`. With an empty list, the expression uses the nick.
+- **Lines 9–13** — The formatted string inserts the greeting and name into the `reply` action. `json.dumps` converts the dictionary to JSON and `print` sends it to standard output.
 
 ### Tcl
 
@@ -222,10 +228,10 @@ puts [json::write object protocol [json::write string mediabot-script-v1] \
     ok true actions [json::write array $reply]]
 ```
 
-Tcl reads a dictionary with `dict get` and works with a list through
-`llength` and `join`. Build the response with `json::write object`,
-wrap the action in `json::write array`, and pass IRC text through
-`json::write string`.
+- **Lines 1–4** — Load the Tcllib JSON modules and configure both streams to use UTF-8.
+- **Lines 6–9** — Square brackets run the enclosed commands. `read` reads the request, then `json::json2dict` decodes it. The `dict get` calls read `data`, the greeting and the arguments.
+- **Lines 10–13** — Start with the caller’s nick. If `llength` finds arguments, `join` connects them with spaces and replaces that name.
+- **Lines 15–18** — `json::write string` escapes IRC text. `json::write object` creates the action. `json::write array` puts it into the `actions` array, then `puts` writes the response.
 
 Rerun the test for the language you chose. Expect
 `passed 3 offline test step(s).` The command now accepts a full name, and

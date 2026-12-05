@@ -144,6 +144,10 @@ et renvoie un seul objet JSON sur **STDOUT**. L’action `reply` demande à
 Mediabot de répondre sur le canal de la commande. Envoie les traces de
 débogage sur **STDERR** pour garder la sortie JSON lisible.
 
+Les numéros ci-dessous commencent à la première ligne du script de ton
+langage. Suis `["Élodie", "Martin"]` dans `args` pour voir à quel
+moment les deux mots deviennent un seul nom.
+
 ### Perl
 
 Fichier `plugins/scripts/bonjour-perl/bonjour-perl.pl`.
@@ -168,10 +172,12 @@ print encode_json({
 });
 ```
 
-`JSON::PP` convertit les octets UTF-8 lus sur STDIN en données Perl.
-`$data->{args}` désigne la liste reçue. `@{ ... }` accède à ses
-éléments pour les joindre avec un espace. `JSON::PP::true` produit le
-booléen JSON `true` dans la réponse.
+- **Lignes 1–3** — Active les vérifications Perl et importe `decode_json` et `encode_json`.
+- **Lignes 5–6** — Les deux flux restent en mode octets. `JSON::PP` se charge lui-même de décoder et d’encoder les données UTF-8.
+- **Ligne 8** — `local $/` désactive le séparateur de lignes le temps de lire la requête entière. `decode_json` convertit le texte reçu en données Perl.
+- **Lignes 9–10** — `->{data}` ouvre l’objet `data`, puis `{config}{GREETING}` lit le mot de salutation déclaré dans le manifeste.
+- **Ligne 11** — `@{ $data->{args} }` accède aux éléments de la liste. Si elle en contient, `join` ajoute un espace entre eux. Si elle est vide, le nom vient de `$data->{nick}`.
+- **Lignes 13–17** — `encode_json` prépare la réponse et `print` l’écrit. `JSON::PP::true` devient le booléen `true`. Le tableau `actions` contient l’unique demande de réponse IRC.
 
 ### Python
 
@@ -193,10 +199,10 @@ print(json.dumps({
 }))
 ```
 
-Le dictionnaire `data` contient `config`, `args` et le nick.
-`" ".join(data["args"])` parcourt la liste dans l’ordre et la
-reconstitue en texte. `json.dumps` transforme `True` en `true` dans
-le JSON et échappe les guillemets du texte.
+- **Lignes 1–2** — Importe les outils JSON et `sys`, qui donne accès à l’entrée du script.
+- **Lignes 4–6** — Décode les octets reçus, ouvre le dictionnaire `data`, puis récupère `GREETING` dans `config`.
+- **Ligne 7** — Si `data["args"]` contient `["Élodie", "Martin"]`, `join` donne `Élodie Martin`. Avec une liste vide, l’expression prend le nick.
+- **Lignes 9–13** — La chaîne formatée insère la salutation et le nom dans l’action `reply`. `json.dumps` convertit le dictionnaire en JSON et `print` l’envoie sur la sortie standard.
 
 ### Tcl
 
@@ -223,10 +229,10 @@ puts [json::write object protocol [json::write string mediabot-script-v1] \
     ok true actions [json::write array $reply]]
 ```
 
-Tcl lit un dictionnaire avec `dict get` et une liste avec `llength`
-et `join`. `json::write string` échappe le texte destiné à IRC.
-`json::write object` construit les objets et `json::write array`
-place l’objet d’action dans le tableau `actions`.
+- **Lignes 1–4** — Charge les modules JSON de Tcllib et configure l’entrée et la sortie en UTF-8.
+- **Lignes 6–9** — Les crochets lancent les commandes internes. `read` lit la requête, puis `json::json2dict` la décode. Les accès `dict get` récupèrent `data`, puis la salutation et les arguments.
+- **Lignes 10–13** — Le nom commence avec la valeur du nick. Si `llength` trouve des arguments, `join` les relie par un espace et remplace ce nom.
+- **Lignes 15–18** — `json::write string` échappe le texte IRC. `json::write object` construit l’action. `json::write array` la place dans le tableau `actions`, puis `puts` écrit la réponse.
 
 Relance le test de ton langage. Attends-toi à voir
 `passed 3 offline test step(s).` La commande accepte maintenant un nom
