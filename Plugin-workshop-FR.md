@@ -14,6 +14,10 @@ L’atelier exécute les plugins locaux de confiance dans un environnement
 hors ligne. Il passe par le registre des commandes, le bus d’événements
 et la file habituels, puis capture les réponses IRC pour les comparer.
 
+Pour te familiariser avec le manifeste et les messages JSON d’un appel,
+commence par [Lire le code d’un plugin](Plugin-code-and-JSON-FR). Ici tu
+vas surtout manipuler le JSON des scénarios de l’atelier.
+
 ## 1. Rejouer l’exemple TOPIC
 
 Depuis la racine du dépôt, choisis `python` ou `tcl` à la première ligne.

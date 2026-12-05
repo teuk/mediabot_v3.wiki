@@ -9,6 +9,7 @@
 
 - All tutorials · [English](Tutorials) · [Français](Tutorials-FR)
 - First API v3 plugin · [English](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR)
+- Plugin code and JSON · [English](Plugin-code-and-JSON) · [Français](Plugin-code-and-JSON-FR)
 - API v3 plugin workshop · [English](Plugin-workshop) · [Français](Plugin-workshop-FR)
 - API v3 examples by task · [Examples](https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3)
 - First API v2 script · [English](Writing-a-Mediabot-script-EN) · [Français](Writing-a-Mediabot-script)

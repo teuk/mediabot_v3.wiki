@@ -13,6 +13,10 @@ The workshop runs trusted local plugins in an offline runtime. It invokes
 the normal command registry, event bus and queue, and captures IRC replies
 for comparison.
 
+To get familiar with the manifest and the JSON messages of a command
+invocation, start with [Read a plugin’s code](Plugin-code-and-JSON).
+Here you’ll work mainly with the workshop’s JSON fixtures.
+
 ## 1. Replay the TOPIC example
 
 From the repository root, choose `python` or `tcl` on the first line.

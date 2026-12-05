@@ -64,6 +64,9 @@ triplet attendu commence par `["NOTICE", "Nadia", ...]`. Quand le plugin
 répond au canal, le triplet commence par `["PRIVMSG", "#workshop", ...]`.
 Tu peux donc vérifier le destinataire indépendamment du texte.
 
+Pour suivre les instructions Perl, Python et Tcl et rejouer les objets
+JSON échangés avec le bot, ouvre [Lire le code d’un plugin](Plugin-code-and-JSON-FR).
+
 ## 3. Modifier la réponse et vérifier ton travail
 
 Prépare une copie de travail pour pouvoir revenir à l’exemple fourni.

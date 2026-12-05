@@ -63,6 +63,9 @@ expected triplet starts with `["NOTICE", "Nadia", ...]`. A channel
 reply starts with `["PRIVMSG", "#workshop", ...]`. This lets you check
 the recipient independently of the text.
 
+To follow the Perl, Python and Tcl instructions and replay the JSON
+exchanged with the bot, see [Read a plugin’s code](Plugin-code-and-JSON).
+
 ## 3. Change the answer and check your work
 
 Make a working copy so you can keep the shipped sample for reference.

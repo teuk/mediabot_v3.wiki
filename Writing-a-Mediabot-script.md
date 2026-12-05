@@ -168,6 +168,11 @@ print encode_json({
 });
 ```
 
+`JSON::PP` convertit les octets UTF-8 lus sur STDIN en données Perl.
+`$data->{args}` désigne la liste reçue. `@{ ... }` accède à ses
+éléments pour les joindre avec un espace. `JSON::PP::true` produit le
+booléen JSON `true` dans la réponse.
+
 ### Python
 
 Fichier `plugins/scripts/bonjour-python/bonjour-python.py`.
@@ -187,6 +192,11 @@ print(json.dumps({
     "actions": [{"type": "reply", "text": f"{greeting}, {name}!"}],
 }))
 ```
+
+Le dictionnaire `data` contient `config`, `args` et le nick.
+`" ".join(data["args"])` parcourt la liste dans l’ordre et la
+reconstitue en texte. `json.dumps` transforme `True` en `true` dans
+le JSON et échappe les guillemets du texte.
 
 ### Tcl
 
@@ -212,6 +222,11 @@ set reply [json::write object type [json::write string reply] \
 puts [json::write object protocol [json::write string mediabot-script-v1] \
     ok true actions [json::write array $reply]]
 ```
+
+Tcl lit un dictionnaire avec `dict get` et une liste avec `llength`
+et `join`. `json::write string` échappe le texte destiné à IRC.
+`json::write object` construit les objets et `json::write array`
+place l’objet d’action dans le tableau `actions`.
 
 Relance le test de ton langage. Attends-toi à voir
 `passed 3 offline test step(s).` La commande accepte maintenant un nom
@@ -272,5 +287,6 @@ Pour terminer, décharge les scripts essayés.
 ## Pour aller plus loin
 
 - [Cinq commandes à essayer et à adapter](Mediabot-script-recipes) pour analyser du texte, tenir un mémo de canal et envoyer un lien en NOTICE.
+- [Lire le code et les JSON d’un plugin](Plugin-code-and-JSON-FR) pour comparer avec les objets Perl natifs et les scripts externes de l’API v3.
 - [Cookbook des scripts API v2](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/COOKBOOK.md) pour ajouter des événements et du stockage.
 - [Atelier des plugins API v3](https://github.com/teuk/mediabot_v3/blob/master/docs/PLUGIN_WORKSHOP.md) pour créer un paquet avec des droits explicites et une activation par canal. Le paquet Perl v3 utilise un module natif. Les paquets Python et Tcl v3 exécutent leurs commandes dans un processus séparé.

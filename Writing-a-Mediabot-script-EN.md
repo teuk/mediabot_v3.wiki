@@ -167,6 +167,11 @@ print encode_json({
 });
 ```
 
+`JSON::PP` decodes UTF-8 bytes from STDIN into Perl data.
+`$data->{args}` points to the received list. `@{ ... }` accesses its
+items so they can be joined with a space. `JSON::PP::true` emits the
+JSON boolean `true` in the response.
+
 ### Python
 
 Edit `plugins/scripts/bonjour-python/bonjour-python.py`.
@@ -186,6 +191,11 @@ print(json.dumps({
     "actions": [{"type": "reply", "text": f"{greeting}, {name}!"}],
 }))
 ```
+
+The `data` dictionary contains `config`, `args` and the nick.
+`" ".join(data["args"])` reads the list in order and joins it into
+text. `json.dumps` maps `True` to JSON `true` and escapes quotes
+inside the reply text.
 
 ### Tcl
 
@@ -211,6 +221,11 @@ set reply [json::write object type [json::write string reply] \
 puts [json::write object protocol [json::write string mediabot-script-v1] \
     ok true actions [json::write array $reply]]
 ```
+
+Tcl reads a dictionary with `dict get` and works with a list through
+`llength` and `join`. Build the response with `json::write object`,
+wrap the action in `json::write array`, and pass IRC text through
+`json::write string`.
 
 Rerun the test for the language you chose. Expect
 `passed 3 offline test step(s).` The command now accepts a full name, and
@@ -270,5 +285,6 @@ unload the scripts you tried.
 ## Next steps
 
 - [Five commands to try and adapt](Mediabot-script-recipes-EN) for text analysis, channel notes and links sent as a NOTICE.
+- [Read a plugin’s code and JSON](Plugin-code-and-JSON) to compare native Perl objects with API v3 external scripts.
 - [API v2 script cookbook](https://github.com/teuk/mediabot_v3/blob/master/plugins/scripts/COOKBOOK.md) for events and storage.
 - [API v3 plugin workshop (French)](https://github.com/teuk/mediabot_v3/blob/master/docs/PLUGIN_WORKSHOP.md) for packages with explicit capabilities and per-channel activation. Perl v3 packages use a native module. Python and Tcl v3 packages run their commands in a separate process.
