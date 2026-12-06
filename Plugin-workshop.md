@@ -32,6 +32,55 @@ through `--inspect`, offline testing and an IRC trial.
 
 Build on this tutorial with the [Icebreaker lab](Icebreaker-plugin-lab). Add a conversation topic and start by writing its test.
 
+## Rehearse a conversation with a plugin
+
+`--chat` keeps the package loaded in one offline workshop.
+Type public commands such as `!v3compteur +1`. Spaces separate
+arguments. Use `--try --request` to rehearse an event or supply an
+argument containing spaces.
+
+Increment twice in `#workshop`, then read the value in `#club`.
+The example uses `irc.reply` and `storage.kv`. Its workshop storage
+starts empty in each session.
+
+```bash
+dialogue=$(mktemp -d)
+perl tools/plugin_v3_workshop.pl --chat counter-v3 \
+  --directory plugins/examples-v3 --grant irc.reply --grant storage.kv \
+  --record "$dialogue/compteur.json"
+```
+
+```text
+!v3compteur +1
+!v3compteur +1
+:channel #club
+!v3compteur
+:channel #workshop
+:mode observe
+!v3compteur +1
+:mode on
+!v3compteur
+:quit
+```
+
+Expect public values of 1, 2, 0 and 2. The command in observe mode runs
+silently and the counter stays at 2. `:quit` or end of input records
+the commands in order. You can also feed the lines to the console on
+standard input to reproduce the demonstration.
+
+Review the captured replies before treating them as a regression test.
+
+```bash
+perl tools/plugin_v3_workshop.pl --test counter-v3 \
+  --directory plugins/examples-v3 --grant irc.reply --grant storage.kv \
+  --fixture "$dialogue/compteur.json"
+```
+
+The five steps should pass in a fresh workshop. `:mode` and `:config`
+apply to the current channel. `:config {}` restores the manifest
+defaults. The [Icebreaker lab][chat-lab] does the same in Perl, Python
+or Tcl, including a private NOTICE.
+
 ## Try one command and capture a fixture step
 
 Rehearse a public command or a channel event in the same offline
@@ -323,3 +372,4 @@ For scripts using API v2, see [Diagnose a script offline](Debug-a-script-offline
 [reference]: https://github.com/teuk/mediabot_v3/blob/master/docs/PLUGIN_WORKSHOP.md
 [api]: https://github.com/teuk/mediabot_v3/blob/master/docs/PLUGIN_API_V3.md
 [examples]: https://github.com/teuk/mediabot_v3/tree/master/plugins/examples-v3
+[chat-lab]: Icebreaker-plugin-lab
