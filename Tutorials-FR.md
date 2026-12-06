@@ -11,6 +11,7 @@ une instance de développement.
 
 | Ce que tu veux faire | Commence ici | Ce que tu vas vérifier |
 | --- | --- | --- |
+| Choisir un modèle, inspecter et tester un script | [Boîte à outils](Mediabot-script-developer-toolkit-FR) · [English](Mediabot-script-developer-toolkit) | Génère un paquet de travail et vérifie-le avant un essai IRC. |
 | Écrire une commande en Perl, Python ou Tcl | [Ton premier plugin API v3](Writing-a-Mediabot-plugin-v3-FR) · [English](Writing-a-Mediabot-plugin-v3) | Joue `!lienscanal` hors ligne, change son libellé et vérifie que deux canaux peuvent avoir des liens différents. |
 | Comprendre le code d’un plugin et les JSON | [Lire le code en Perl, Python ou Tcl](Plugin-code-and-JSON-FR) · [English](Plugin-code-and-JSON) | Suis une commande du manifeste jusqu’à la réponse IRC et rejoue-la dans les trois langages. |
 | Lire une réponse HTTPS en Tcl ou Python | [Le tutoriel HTTPS](Read-HTTPS-in-a-Mediabot-script-FR) · [English](Read-HTTPS-in-a-Mediabot-script) | Vérifie le transport puis lis un échantillon JSON lunaire. |

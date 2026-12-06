@@ -51,11 +51,9 @@ réponse sur la sortie standard et les diagnostics sur la sortie d’erreur.
 Un paquet Perl peut appeler le [service HTTPS natif][perl-http] depuis
 son gestionnaire.
 
-**Adapte l’exemple.** Copie un paquet sous un autre nom et change
-ensemble le répertoire, `name`, la clé de commande et `command` dans le
-scénario. Choisis une URL HTTPS publique qui renvoie un petit corps.
-Modifie le marqueur ou lis le JSON dont tu as besoin, mets à jour un test
-de succès et un test d’échec, puis relance `--test`.
+**Adapte l’exemple.** Suis la [boîte à outils](Mediabot-script-developer-toolkit-FR) pour créer ton
+paquet avec `--template https` et le nom de commande de ton choix.
+Mets à jour le parser et les scénarios avant de relancer `--test`.
 
 ## 3. Vérifier les deux interpréteurs sur un canal de développement
 

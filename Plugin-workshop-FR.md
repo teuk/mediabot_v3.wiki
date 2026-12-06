@@ -24,6 +24,9 @@ Pour passer de l’atelier à un essai sur IRC, suis
 Pour un script Tcl ou Python qui reçoit directement une réponse HTTPS,
 suis le [tutoriel HTTPS](Read-HTTPS-in-a-Mediabot-script-FR).
 
+La [boîte à outils](Mediabot-script-developer-toolkit-FR) suit une commande du modèle `https`
+jusqu’à l’essai sur IRC, avec `--inspect` et les tests hors ligne.
+
 ## 1. Rejouer l’exemple TOPIC
 
 Depuis la racine du dépôt, choisis `python` ou `tcl` à la première ligne.

@@ -47,10 +47,9 @@ provides a UTF-8 body of up to 2048 bytes. Put your JSON response on STDOUT
 and diagnostics on STDERR. Perl packages can call the [native HTTPS service][perl-http]
 from a handler.
 
-**Try a change.** Copy a package under a new name. Change its directory,
-`name`, command key and `command` in the fixture together. Choose a public,
-small HTTPS endpoint, then replace the text marker or parse its JSON. Update
-both a success step and a failure step before running `--test` again.
+**Try a change.** Use the [developer toolkit](Mediabot-script-developer-toolkit) to create a
+package with `--template https` and your own command name. Update the
+parser and fixture before running `--test` again.
 
 ## 3. Check both interpreters on a development channel
 

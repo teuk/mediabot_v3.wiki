@@ -23,6 +23,9 @@ For an example you can take from the workshop to a live channel, follow
 For a Tcl or Python script that receives a managed response,
 follow the [HTTPS tutorial](Read-HTTPS-in-a-Mediabot-script).
 
+The [developer toolkit](Mediabot-script-developer-toolkit) follows a generated `https` command
+through `--inspect`, offline testing and an IRC trial.
+
 ## 1. Replay the TOPIC example
 
 From the repository root, choose `python` or `tcl` on the first line.
