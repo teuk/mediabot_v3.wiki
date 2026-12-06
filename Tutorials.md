@@ -13,7 +13,7 @@ trial on a development instance.
 | --- | --- | --- |
 | Choose a template, inspect and test a script | [Developer toolkit](Mediabot-script-developer-toolkit) · [Français](Mediabot-script-developer-toolkit-FR) | Generate a package and verify it before an IRC trial. |
 | Write a new command in Perl, Python or Tcl | [Your first API v3 plugin](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR) | Create and test a command, change its reply and update its JSON scenario. |
-| Build something for your channel | [Icebreaker lab](Icebreaker-plugin-lab) · [Français](Icebreaker-plugin-lab-FR) | Add a conversation topic, write its test and let each channel choose a default. |
+| Build a plugin from start to finish | [Icebreaker lab](Icebreaker-plugin-lab) · [Français](Icebreaker-plugin-lab-FR) | Start with a working command, add a topic and a test, and prepare the IRC trial. |
 | Turn a channel conversation into a test | [Offline chat](Plugin-workshop#rehearse-a-conversation-with-a-plugin) · [Français](Plugin-workshop-FR#répéter-une-conversation-avec-un-plugin) | Play a dialogue on two channels and replay the recorded responses in order. |
 | Read a plugin’s code and JSON | [Read the code in Perl, Python or Tcl](Plugin-code-and-JSON) · [Français](Plugin-code-and-JSON-FR) | Follow a command from the manifest to the IRC reply and replay it in all three languages. |
 | Read an HTTPS response in Tcl or Python | [The HTTPS tutorial](Read-HTTPS-in-a-Mediabot-script) · [Français](Read-HTTPS-in-a-Mediabot-script-FR) | Verify the transport and read a lunar JSON sample. |

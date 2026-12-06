@@ -13,7 +13,7 @@ une instance de développement.
 | --- | --- | --- |
 | Choisir un modèle, inspecter et tester un script | [Boîte à outils](Mediabot-script-developer-toolkit-FR) · [English](Mediabot-script-developer-toolkit) | Génère un paquet de travail et vérifie-le avant un essai IRC. |
 | Écrire une commande en Perl, Python ou Tcl | [Ton premier plugin API v3](Writing-a-Mediabot-plugin-v3-FR) · [English](Writing-a-Mediabot-plugin-v3) | Crée et teste une commande, modifie sa réponse et ajuste son scénario JSON. |
-| Construire un plugin pour ton canal | [Atelier Brise-glace](Icebreaker-plugin-lab-FR) · [English](Icebreaker-plugin-lab) | Ajoute un thème de discussion, écris son test et configure le thème de chaque canal. |
+| Développer un plugin de A à Z | [Atelier Brise-glace](Icebreaker-plugin-lab-FR) · [English](Icebreaker-plugin-lab) | Lance une commande qui répond déjà, ajoute un thème et un test, puis prépare l’essai sur IRC. |
 | Transformer un dialogue en test | [Console hors ligne](Plugin-workshop-FR#répéter-une-conversation-avec-un-plugin) · [English](Plugin-workshop#rehearse-a-conversation-with-a-plugin) | Joue un dialogue sur deux canaux puis rejoue les réponses enregistrées dans le même ordre. |
 | Comprendre le code d’un plugin et les JSON | [Lire le code en Perl, Python ou Tcl](Plugin-code-and-JSON-FR) · [English](Plugin-code-and-JSON) | Suis une commande du manifeste jusqu’à la réponse IRC et rejoue-la dans les trois langages. |
 | Lire une réponse HTTPS en Tcl ou Python | [Le tutoriel HTTPS](Read-HTTPS-in-a-Mediabot-script-FR) · [English](Read-HTTPS-in-a-Mediabot-script) | Vérifie le transport puis lis un échantillon JSON lunaire. |

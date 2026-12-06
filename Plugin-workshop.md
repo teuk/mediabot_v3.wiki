@@ -32,6 +32,10 @@ through `--inspect`, offline testing and an IRC trial.
 
 Build on this tutorial with the [Icebreaker lab](Icebreaker-plugin-lab). Add a conversation topic and start by writing its test.
 
+The [Icebreaker lab](Icebreaker-plugin-lab) goes from a first reply to an IRC trial.
+Use `--start` to create and test the starter, edit the code, then use
+`--ready` to run your checks and print the development IRC plan.
+
 ## Rehearse a conversation with a plugin
 
 `--chat` keeps the package loaded in one offline workshop.

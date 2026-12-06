@@ -33,6 +33,10 @@ montre quelle ligne modifier et comment ajuster les réponses attendues.
 
 Poursuis avec l’[atelier Brise-glace](Icebreaker-plugin-lab-FR). Ajoute un thème de discussion en écrivant son test avant le code.
 
+L’[atelier Brise-glace](Icebreaker-plugin-lab-FR) suit un plugin de A à Z.
+Lance `--start` pour créer et tester le paquet, modifie le code, puis
+utilise `--ready` pour vérifier tes tests et obtenir le plan IRC.
+
 ## Répéter une conversation avec un plugin
 
 `--chat` garde le paquet chargé dans un seul atelier hors ligne.
