@@ -28,8 +28,8 @@ through `--inspect`, offline testing and an IRC trial.
 
 ## Try one command and capture a fixture step
 
-Run a single public command with the same access checks used by
-`--test`. Repeat `--arg` for each argument. The example returns Lune's
+Rehearse a public command or a channel event in the same offline
+runtime used by `--test`. Repeat `--arg` for each argument. The example returns Lune's
 usage notice before it attempts a phase lookup.
 
 ```bash
@@ -64,13 +64,52 @@ no public reply. With `"mode": "off"`, it makes zero managed requests
 and omits the unused HTTP fixture from the exported step. A refused
 invocation includes `expect: "denied"` in that step.
 
-Review the output before reusing it as an assertion. If you saved it in
-`trial.json`, `jq '{steps: [.step]}' trial.json` constructs a one-step
-fixture. Run `--test` with that fixture and the same grants.
+Review the captured reply before using it as a reference. Copy `step`
+into an existing fixture or add `--record FILE` to create a one-step
+fixture. Recording requires a new path. Run `--test --fixture FILE`
+with the same grants to replay it.
 
 The workshop simulates IRC and the managed HTTPS service. Code that opens
 its own network connection needs its own stub or a test path that avoids
-the call. Use `--test` fixtures to exercise events and jobs.
+the call. Use `--test` fixtures to exercise sequences, jobs and storage.
+
+### Rehearse a JOIN and save the result
+
+Use one `command` or `event` field at the top level of `--request`.
+This sample uses an event version of `1`. The plugin must declare the
+event and receive `events.subscribe`. The JSON includes the channel,
+the arriving user's nickname and the greeting setting.
+
+```bash
+lab=$(mktemp -d)
+captured="$lab/join.test.json"
+perl tools/plugin_v3_workshop.pl --try join-notice-python-v3 \
+  --directory plugins/examples-v3/join-notice \
+  --grant events.subscribe --grant irc.notice --record "$captured" --request - <<'JSON'
+{
+  "event": "irc.channel.join",
+  "mode": "on",
+  "data": {"channel": "#workshop", "nick": "Élodie"},
+  "config": {"greeting": "Salut"}
+}
+JSON
+cat -- "$captured"
+```
+
+Look for `["NOTICE", "Élodie", "Salut, Élodie !"]` in the fixture.
+Use the same file and grants to assert that behavior.
+
+```bash
+perl tools/plugin_v3_workshop.pl --test join-notice-python-v3 \
+  --directory plugins/examples-v3/join-notice \
+  --grant events.subscribe --grant irc.notice --fixture "$captured"
+```
+
+Expect one passing step. Try a new file in `observe` mode to see
+`ran` with no replies, or in `off` mode to see the policy prevent the
+handler from running. `self-event` means the script runtime ignored
+the bot's own PART or KICK. Use `join-notice-tcl-v3` for the same
+exercise in Tcl.
 
 ## 1. Replay the TOPIC example
 
