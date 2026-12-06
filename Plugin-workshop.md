@@ -20,6 +20,9 @@ Here you’ll work mainly with the workshop’s JSON fixtures.
 For an example you can take from the workshop to a live channel, follow
 [Deploy Lune](Deploy-the-Lune-Tcl-plugin) · [Français](Deploy-the-Lune-Tcl-plugin-FR).
 
+For a Tcl or Python script that receives a managed response,
+follow the [HTTPS tutorial](Read-HTTPS-in-a-Mediabot-script).
+
 ## 1. Replay the TOPIC example
 
 From the repository root, choose `python` or `tcl` on the first line.

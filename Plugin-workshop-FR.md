@@ -21,6 +21,9 @@ vas surtout manipuler le JSON des scénarios de l’atelier.
 Pour passer de l’atelier à un essai sur IRC, suis
 [Déployer Lune](Deploy-the-Lune-Tcl-plugin-FR) · [English](Deploy-the-Lune-Tcl-plugin).
 
+Pour un script Tcl ou Python qui reçoit directement une réponse HTTPS,
+suis le [tutoriel HTTPS](Read-HTTPS-in-a-Mediabot-script-FR).
+
 ## 1. Rejouer l’exemple TOPIC
 
 Depuis la racine du dépôt, choisis `python` ou `tcl` à la première ligne.

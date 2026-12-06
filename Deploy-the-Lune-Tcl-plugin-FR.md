@@ -115,6 +115,11 @@ Le résultat est `reply` puis `🌕 Pleine lune · 2026-12-24 à 01:28 UTC · US
 Le [test du dépôt][test] couvre aussi la réponse en anglais, la réutilisation
 du cache et l’expiration du calendrier.
 
+Exécute `tclsh plugins/lune-tcl-v3/lib/moon.tcl --status` avec le compte
+du bot pour vérifier le cache et le calendrier embarqué hors ligne.
+Le [tutoriel HTTPS](Read-HTTPS-in-a-Mediabot-script-FR) montre aussi comment lire un échantillon
+lunaire JSON avec le transport fourni par Mediabot.
+
 ## 5. Activer le paquet sur un canal de développement
 
 Si tu viens de déployer le code Perl, redémarre l’instance de

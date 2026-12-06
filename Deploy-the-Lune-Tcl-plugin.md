@@ -114,6 +114,11 @@ Expect `reply` followed by `🌕 Full Moon · 2026-12-24 at 01:28 UTC · USNO`.
 The [repository test][test] also covers French output, cache reuse and
 calendar expiry.
 
+Run `tclsh plugins/lune-tcl-v3/lib/moon.tcl --status` as the bot user
+to check its cache and bundled calendar offline. The
+[HTTPS tutorial](Read-HTTPS-in-a-Mediabot-script) shows how to read a lunar JSON sample
+through Mediabot's managed transport.
+
 ## 5. Enable the package on a development channel
 
 If you just deployed new Perl code, restart the development instance so
