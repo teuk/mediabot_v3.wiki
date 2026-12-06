@@ -27,6 +27,10 @@ suis le [tutoriel HTTPS](Read-HTTPS-in-a-Mediabot-script-FR).
 La [boîte à outils](Mediabot-script-developer-toolkit-FR) suit une commande du modèle `https`
 jusqu’à l’essai sur IRC, avec `--inspect` et les tests hors ligne.
 
+Ajoute `--verify` à `--create` pour générer un premier paquet et
+rejouer son scénario avec les capacités du modèle. Le [premier tutoriel](Writing-a-Mediabot-plugin-v3-FR#créer-et-tester-sa-propre-commande)
+montre quelle ligne modifier et comment ajuster les réponses attendues.
+
 ## Rejouer une commande et créer un scénario
 
 `--try` essaie une commande publique ou un événement de canal. Il

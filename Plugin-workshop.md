@@ -13,6 +13,10 @@ The workshop runs trusted local plugins in an offline runtime. It invokes
 the normal command registry, event bus and queue, and captures IRC replies
 for comparison.
 
+Start with `--create --verify` to generate a starter package and replay
+its fixture using the template's grants. The [first plugin tutorial](Writing-a-Mediabot-plugin-v3#create-and-test-your-own-command)
+shows which line to edit and how to update the expected replies.
+
 To get familiar with the manifest and the JSON messages of a command
 invocation, start with [Read a plugin’s code](Plugin-code-and-JSON).
 Here you’ll work mainly with the workshop’s JSON fixtures.

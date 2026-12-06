@@ -12,7 +12,7 @@ trial on a development instance.
 | What you want to do | Start here | What you will check |
 | --- | --- | --- |
 | Choose a template, inspect and test a script | [Developer toolkit](Mediabot-script-developer-toolkit) · [Français](Mediabot-script-developer-toolkit-FR) | Generate a package and verify it before an IRC trial. |
-| Write a new command in Perl, Python or Tcl | [Your first API v3 plugin](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR) | Run `!lienscanal` offline, change its label and verify that two channels can have different links. |
+| Write a new command in Perl, Python or Tcl | [Your first API v3 plugin](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR) | Create and test a command, change its reply and update its JSON scenario. |
 | Read a plugin’s code and JSON | [Read the code in Perl, Python or Tcl](Plugin-code-and-JSON) · [Français](Plugin-code-and-JSON-FR) | Follow a command from the manifest to the IRC reply and replay it in all three languages. |
 | Read an HTTPS response in Tcl or Python | [The HTTPS tutorial](Read-HTTPS-in-a-Mediabot-script) · [Français](Read-HTTPS-in-a-Mediabot-script-FR) | Verify the transport and read a lunar JSON sample. |
 | Deploy a Tcl plugin that reads an API | [Deploy Lune](Deploy-the-Lune-Tcl-plugin) · [Français](Deploy-the-Lune-Tcl-plugin-FR) | Replay a JSON request, simulate a USNO outage and enable the command on one channel. |

@@ -2,6 +2,100 @@
 
 [Tutorials](Tutorials) · [Lire en français][translation]
 
+Start with a greeting command in Perl, Python or Tcl. Edit its reply and
+check it in the offline workshop before moving on to channel settings.
+
+Use a Mediabot **3.8dev** checkout with MB1510 or later and the usual
+[Perl dependencies][setup].
+The Perl example runs in the bot's process. The Python example uses
+`python3` and its standard library. The Tcl example needs `tclsh` and
+the `json` and `json::write` modules from Tcllib. On Debian the Tcl
+packages are `tcl` and `tcllib`. The offline exercises run trusted local code without starting Mediabot,
+IRC or MariaDB.
+
+## Create and test your own command
+
+From the repository root, copy this block. Choose `perl`, `python` or
+`tcl` on the first line. Keep the same terminal for the rest of this
+exercise. Each run of the block creates a fresh working directory.
+
+```bash
+language=perl
+atelier=$(mktemp -d)
+atelier=$(cd "$atelier" && pwd -P)
+printf '%s\n' "$atelier/first-greeting-v3"
+perl tools/plugin_v3_workshop.pl --create first-greeting-v3 \
+  --language "$language" --command first_greeting --directory "$atelier" --verify
+```
+
+Look for `passed 4 offline API v3 command step(s).` The generated fixture
+checks the default greeting, a custom greeting in another channel, and
+silence in `observe` and `off` modes. `--verify` uses the template's
+`irc.reply` grant in the offline workshop. If verification fails,
+the generated files are still available at the printed path.
+
+Open the printed directory. `plugin.json` tells Mediabot which command
+to register, which file to load and which greeting to use by default.
+The handler produces the reply. `workshop.test.json` describes which
+command to run and what reply to expect.
+
+### Add a word to the reply
+
+Find the following line in the file for your chosen language. Add
+` (test)` exactly as shown in the last column, keeping the rest of
+the source file.
+
+| Language and file | Find | Replace with |
+| --- | --- | --- |
+| Perl · `lib/Greeting.pm` | `return $context->reply($invocation,$invocation->config_value('greeting'));` | `return $context->reply($invocation,$invocation->config_value('greeting') . ' (test)');` |
+| Python · `lib/greeting.py` | `"text": f"{greeting}, {name}!"` | `"text": f"{greeting}, {name}! (test)"` |
+| Tcl · `lib/greeting.tcl` | `[json::write string "$greeting, $name!"]` | `[json::write string "$greeting, $name! (test)"]` |
+
+Perl uses `.` to append the text, then sends it through the plugin
+context. Python fills in the braces in the f-string and includes it in
+a `reply` action. Tcl expands the two `$` variables inside the quoted
+text, then `json::write string` encodes it for the same action. In both
+script languages Mediabot reads the action from the program's stdout.
+
+Rehearse just the command to see what the workshop captures.
+
+```bash
+perl tools/plugin_v3_workshop.pl --try first-greeting-v3 \
+  --command first_greeting --arg Camille --directory "$atelier" --grant irc.reply
+```
+
+In `step.replies`, look for `Hello from this channel. (test)` with Perl or
+`Bonjour, Camille! (test)` with Python or Tcl. Perl uses only the
+configured greeting. The two scripts also use the first argument as
+the name to greet.
+
+### Make the scenario expect your new reply
+
+Run the scenario once to see the mismatch in step 1.
+
+```bash
+perl tools/plugin_v3_workshop.pl --test first-greeting-v3 \
+  --directory "$atelier" --grant irc.reply
+```
+
+In `workshop.test.json`, append ` (test)` to the last string of the
+`replies` entry in each of the first two steps. The other strings in
+that entry are the IRC verb and recipient. Keep `config.greeting` as
+`"Salut"` in step 2 and `"replies": []` in the last two steps so that
+the fixture still checks channel settings and silence.
+
+| Language | Step 1 text | Step 2 text |
+| --- | --- | --- |
+| Perl | `Hello from this channel. (test)` | `Salut (test)` |
+| Python or Tcl | `Bonjour, Pablo! (test)` | `Salut, Élodie! (test)` |
+
+The file may spell É as `\u00c9`. Both spellings represent the same
+character in JSON. Run the same `--test` command again. The four steps
+should pass. You can now follow the `!lienscanal` example below to add
+subcommands and channel settings to a handler.
+
+## Next example with channel settings
+
 Give your channel a command for its documentation and support links.
 `!lienscanal` and `!lienscanal doc` show the documentation link.
 `!lienscanal support` shows the support link. A channel can override
@@ -16,14 +110,7 @@ either setting, and a typo gets a private IRC NOTICE.
 First check those three cases offline. Then change the label and one
 channel’s setting.
 
-Use a Mediabot **3.8dev** checkout with the usual [Perl dependencies][setup].
-The Perl example runs in the bot's process. The Python example uses
-`python3` and its standard library. The Tcl example needs `tclsh` and
-the `json` and `json::write` modules from Tcllib. On Debian the Tcl
-packages are `tcl` and `tcllib`. Work through the first three steps
-without starting Mediabot, IRC or MariaDB. The local test runs code you trust.
-
-## 1. Run the example
+### 1. Run the example
 
 From the checkout root, choose `perl`, `python` or `tcl` in the first
 line. Keep the same terminal for the following steps, which reuse
@@ -42,7 +129,7 @@ Look for `passed 11 offline API v3 command step(s).` The workshop
 loads the package, invokes its commands through the regular registry and
 checks the captured replies. All three implementations share one fixture.
 
-## 2. Find the command, settings and expected reply
+### 2. Find the command, settings and expected reply
 
 | File | What to look for |
 | --- | --- |
@@ -66,7 +153,7 @@ the recipient independently of the text.
 To follow the Perl, Python and Tcl instructions and replay the JSON
 exchanged with the bot, see [Read a plugin’s code](Plugin-code-and-JSON).
 
-## 3. Change the answer and check your work
+### 3. Change the answer and check your work
 
 Make a working copy so you can keep the shipped sample for reference.
 
@@ -99,7 +186,7 @@ and the URL in its expected reply to `https://example.org/atelier-v2`.
 Leave step 4 as it is. Rerunning the fixture checks both the new link for
 `#atelier` and the default link for `#workshop`.
 
-## 4. Try the plugin on a development channel
+### 4. Try the plugin on a development channel
 
 This step is optional. From the checkout used by your IRC development
 instance, copy your package into `plugins/`. Deploy one language at a time because they all register
