@@ -145,6 +145,46 @@ An event batch counts as one step for `--through`. A message such as
 a fix, run the same command with `--through` omitted to verify all ten
 steps.
 
+## Keep a JSON test report
+
+`--test --report FILE` saves a JSON report, including on an assertion
+failure. Choose a fresh path. The Workshop retains the diagnostic and
+the test's exit status.
+
+```bash
+report=$(mktemp -d)/lune.json
+perl tools/plugin_v3_workshop.pl --test lune-tcl-v3 --through 2 \
+  --grant irc.reply --grant irc.notice --report "$report"
+cat -- "$report"
+```
+
+The Lune scenario has four steps. The report selects the first two and
+captures the usage notices from `lune` and `moon`.
+
+| Field | What it contains |
+| --- | --- |
+| `version`, `package`, `status` | Report format version, package name and overall result of `passed` or `failed`. |
+| `total_steps`, `selected_steps` | Number of steps in the fixture and number selected by `--through`, or all steps by default. These counts appear once known. |
+| `steps` | Attempted steps, with their original number, kind when known and outcome. `expected_replies` and `captured_replies` hold the IRC reply triplets. |
+| `error` | The Workshop diagnostic on failure. A setup error can leave `steps` empty. |
+
+In CI, keep the generated report even if the command fails. This shell
+block displays the report and returns the test's exit status.
+
+```bash
+report=$(mktemp -d)/workshop.json
+status=0
+perl tools/plugin_v3_workshop.pl --test lune-tcl-v3 \
+  --grant irc.reply --grant irc.notice --report "$report" || status=$?
+if test -f "$report"; then
+  cat -- "$report"
+fi
+exit "$status"
+```
+
+Use `--fixture` for the scenario input and `--report` for the result.
+Review the captured replies before sharing a report.
+
 ## 1. Replay the TOPIC example
 
 From the repository root, choose `python` or `tcl` on the first line.
