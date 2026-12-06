@@ -10,6 +10,7 @@
 - All tutorials · [English](Tutorials) · [Français](Tutorials-FR)
 - Script developer toolkit · [English](Mediabot-script-developer-toolkit) · [Français](Mediabot-script-developer-toolkit-FR)
 - First API v3 plugin · [English](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR)
+- Icebreaker lab · [English](Icebreaker-plugin-lab) · [Français](Icebreaker-plugin-lab-FR)
 - Plugin code and JSON · [English](Plugin-code-and-JSON) · [Français](Plugin-code-and-JSON-FR)
 - Managed HTTPS in Tcl or Python · [English](Read-HTTPS-in-a-Mediabot-script) · [Français](Read-HTTPS-in-a-Mediabot-script-FR)
 - Deploy the Lune Tcl plugin · [English](Deploy-the-Lune-Tcl-plugin) · [Français](Deploy-the-Lune-Tcl-plugin-FR)

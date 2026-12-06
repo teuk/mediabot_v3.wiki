@@ -31,6 +31,8 @@ Ajoute `--verify` à `--create` pour générer un premier paquet et
 rejouer son scénario avec les capacités du modèle. Le [premier tutoriel](Writing-a-Mediabot-plugin-v3-FR#créer-et-tester-sa-propre-commande)
 montre quelle ligne modifier et comment ajuster les réponses attendues.
 
+Poursuis avec l’[atelier Brise-glace](Icebreaker-plugin-lab-FR). Ajoute un thème de discussion en écrivant son test avant le code.
+
 ## Rejouer une commande et créer un scénario
 
 `--try` essaie une commande publique ou un événement de canal. Il

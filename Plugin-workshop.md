@@ -30,6 +30,8 @@ follow the [HTTPS tutorial](Read-HTTPS-in-a-Mediabot-script).
 The [developer toolkit](Mediabot-script-developer-toolkit) follows a generated `https` command
 through `--inspect`, offline testing and an IRC trial.
 
+Build on this tutorial with the [Icebreaker lab](Icebreaker-plugin-lab). Add a conversation topic and start by writing its test.
+
 ## Try one command and capture a fixture step
 
 Rehearse a public command or a channel event in the same offline

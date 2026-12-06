@@ -231,6 +231,8 @@ Pour créer ton propre paquet, l’atelier propose `--create NAME
 Tu peux aussi consulter les [exemples par tâche][catalogue] ou le
 [contrat API v3][api].
 
+Poursuis avec l’[atelier Brise-glace](Icebreaker-plugin-lab-FR). Ajoute un thème de discussion en écrivant son test avant le code.
+
 [translation]: Writing-a-Mediabot-plugin-v3
 [setup]: https://github.com/teuk/mediabot_v3/blob/master/docs/DEVELOPING.md#2-prepare-perl-dependencies
 [perl]: https://github.com/teuk/mediabot_v3/blob/master/plugins/examples-v3/lienscanal/lienscanal-perl-v3/lib/ChannelLinks.pm

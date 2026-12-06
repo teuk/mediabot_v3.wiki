@@ -225,6 +225,8 @@ When you start an original package, use `--create NAME --language perl|python|tc
 event, continue with the [plugin workshop](Plugin-workshop). You can
 also browse the [examples by task][catalogue] or the [API v3 contract][api].
 
+Build on this tutorial with the [Icebreaker lab](Icebreaker-plugin-lab). Add a conversation topic and start by writing its test.
+
 [translation]: Writing-a-Mediabot-plugin-v3-FR
 [setup]: https://github.com/teuk/mediabot_v3/blob/master/docs/DEVELOPING.md#2-prepare-perl-dependencies
 [perl]: https://github.com/teuk/mediabot_v3/blob/master/plugins/examples-v3/lienscanal/lienscanal-perl-v3/lib/ChannelLinks.pm
