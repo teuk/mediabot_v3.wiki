@@ -40,6 +40,9 @@ utilise `--ready` pour vérifier tes tests et obtenir le plan IRC.
 Pour transmettre ton travail, [fabrique puis importe le ZIP de l’atelier](Icebreaker-plugin-lab-FR#7-partage-ton-plugin-et-ses-tests).
 Le destinataire peut relire le code et rejouer les mêmes scénarios.
 
+Pour [vérifier le ZIP reçu](Icebreaker-plugin-lab-FR#8-vérifie-le-zip-reçu-en-une-commande), lance `--check-bundle`.
+Ajoute `--report` pour retrouver le scénario et l’étape qui échouent.
+
 ## Répéter une conversation avec un plugin
 
 `--chat` garde le paquet chargé dans un seul atelier hors ligne.
