@@ -111,6 +111,40 @@ handler from running. `self-event` means the script runtime ignored
 the bot's own PART or KICK. Use `join-notice-tcl-v3` for the same
 exercise in Tcl.
 
+## Find and replay fixture steps
+
+Use `--list-steps` to see the numbers used in failure messages, the
+step types and their commands, events or jobs. Event batches show the
+number of actions. Listing reads the fixture without mounting the plugin.
+Use the same `--directory` and `--fixture` values as in `--test`.
+
+```bash
+directory=plugins/examples-v3
+scenario="$directory/channel-observer-v3/restart.test.json"
+perl tools/plugin_v3_workshop.pl --list-steps channel-observer-v3 \
+  --directory "$directory" --fixture "$scenario"
+```
+
+This fixture has ten steps. The JOIN is step 3, the `pulse` job is step 5,
+and the simulated restart is step 6. Use `--through 6` to run and check the
+first six steps in one workshop session, including the writes and policy
+that precede the restart.
+
+```bash
+grants=(--grant events.subscribe --grant irc.reply --grant irc.channel_message
+        --grant scheduler.jobs --grant storage.kv)
+perl tools/plugin_v3_workshop.pl --test channel-observer-v3 \
+  --directory "$directory" --fixture "$scenario" --through 6 "${grants[@]}"
+```
+
+The report shows `steps 1-6 of 10`. Step 6 checks that `Café` and `Thé`
+are available after the restart. If a failure reports `Step 7`, compare
+`--through 6` and `--through 7` to locate the first failing assertion.
+An event batch counts as one step for `--through`. A message such as
+`Step 2.4` points to the fourth action inside step 2. After checking
+a fix, run the same command with `--through` omitted to verify all ten
+steps.
+
 ## 1. Replay the TOPIC example
 
 From the repository root, choose `python` or `tcl` on the first line.
