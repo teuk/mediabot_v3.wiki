@@ -17,6 +17,9 @@ To get familiar with the manifest and the JSON messages of a command
 invocation, start with [Read a plugin’s code](Plugin-code-and-JSON).
 Here you’ll work mainly with the workshop’s JSON fixtures.
 
+For an example you can take from the workshop to a live channel, follow
+[Deploy Lune](Deploy-the-Lune-Tcl-plugin) · [Français](Deploy-the-Lune-Tcl-plugin-FR).
+
 ## 1. Replay the TOPIC example
 
 From the repository root, choose `python` or `tcl` on the first line.
