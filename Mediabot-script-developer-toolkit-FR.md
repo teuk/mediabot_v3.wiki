@@ -6,6 +6,9 @@ L’[atelier Brise-glace](Icebreaker-plugin-lab-FR) suit un plugin de A à Z.
 Lance `--start` pour créer et tester le paquet, modifie le code, puis
 utilise `--ready` pour vérifier tes tests et obtenir le plan IRC.
 
+Pour transmettre ton travail, [fabrique puis importe le ZIP de l’atelier](Icebreaker-plugin-lab-FR#7-partage-ton-plugin-et-ses-tests).
+Le destinataire peut relire le code et rejouer les mêmes scénarios.
+
 ## Choisir une API et un langage
 
 | Ce que tu veux faire | Point de départ |

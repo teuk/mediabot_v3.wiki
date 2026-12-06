@@ -36,6 +36,9 @@ The [Icebreaker lab](Icebreaker-plugin-lab) goes from a first reply to an IRC tr
 Use `--start` to create and test the starter, edit the code, then use
 `--ready` to run your checks and print the development IRC plan.
 
+To hand off the work, [create and import the workshop ZIP](Icebreaker-plugin-lab#7-share-your-plugin-and-its-tests).
+The recipient can review the code and replay the same scenarios.
+
 ## Rehearse a conversation with a plugin
 
 `--chat` keeps the package loaded in one offline workshop.
