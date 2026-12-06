@@ -26,6 +26,52 @@ follow the [HTTPS tutorial](Read-HTTPS-in-a-Mediabot-script).
 The [developer toolkit](Mediabot-script-developer-toolkit) follows a generated `https` command
 through `--inspect`, offline testing and an IRC trial.
 
+## Try one command and capture a fixture step
+
+Run a single public command with the same access checks used by
+`--test`. Repeat `--arg` for each argument. The example returns Lune's
+usage notice before it attempts a phase lookup.
+
+```bash
+perl tools/plugin_v3_workshop.pl --try lune-tcl-v3 --command moon \
+  --arg tomorrow --grant irc.reply --grant irc.notice
+```
+
+For a channel, configuration, caller or managed HTTPS response, use a JSON
+object with `--request file.json`. Use `-` to read it from standard input.
+
+```bash
+perl tools/plugin_v3_workshop.pl --try http-probe-python-v3 \
+  --directory plugins/examples-v3/http-check \
+  --grant http.fetch --grant irc.reply --request - <<'JSON'
+{
+  "command": "httpcheck_python",
+  "data": {"channel": "#workshop", "nick": "Pablo"},
+  "http_response": {"status": 200, "body": "Contact: https://example.org\n"}
+}
+JSON
+```
+
+| Result field | What it shows |
+| --- | --- |
+| `outcome` | `ran` means the handler completed, `denied` means access was refused and `off` means the channel policy prevented invocation. A script error exits with a nonzero status. |
+| `http_requests` | Number of calls to the simulated managed HTTPS service. |
+| `step` | Captured IRC replies and the command inputs to review and add to `steps` in a fixture. |
+
+The probe produces one simulated HTTPS call and a `PRIVMSG` containing
+`HTTPS 200` and `Contact OK`. With `"mode": "observe"`, it can run with
+no public reply. With `"mode": "off"`, it makes zero managed requests
+and omits the unused HTTP fixture from the exported step. A refused
+invocation includes `expect: "denied"` in that step.
+
+Review the output before reusing it as an assertion. If you saved it in
+`trial.json`, `jq '{steps: [.step]}' trial.json` constructs a one-step
+fixture. Run `--test` with that fixture and the same grants.
+
+The workshop simulates IRC and the managed HTTPS service. Code that opens
+its own network connection needs its own stub or a test path that avoids
+the call. Use `--test` fixtures to exercise events and jobs.
+
 ## 1. Replay the TOPIC example
 
 From the repository root, choose `python` or `tcl` on the first line.

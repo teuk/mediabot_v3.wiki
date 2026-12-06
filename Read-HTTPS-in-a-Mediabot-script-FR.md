@@ -29,6 +29,8 @@ IRC capturés. Le scénario vérifie le succès, HTTP 503, HTTP 200 avec un
 contenu sans marqueur, puis les politiques `observe` et `off`. Tout
 l’essai se fait hors ligne.
 
+Pour essayer un autre corps avec `--try`, suis l’[exemple du Workshop](Plugin-workshop-FR#rejouer-une-commande-et-créer-un-scénario).
+
 ## 2. Suivre la réponse dans le code
 
 | Où | Ce que fait le code |

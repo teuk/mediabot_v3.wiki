@@ -26,6 +26,8 @@ status and a body, runs the interpreter and compares the captured IRC
 messages. The fixture covers a good response, HTTP 503, HTTP 200 without the
 marker, `observe` and `off`. It runs without a network or an IRC connection.
 
+To try a different response body with `--try`, follow the [workshop example](Plugin-workshop#try-one-command-and-capture-a-fixture-step).
+
 ## 2. Follow the data through the code
 
 | Where | What to look for |
