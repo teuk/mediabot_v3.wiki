@@ -7,6 +7,8 @@ root of that checkout. Each tutorial gives you a result you can check
 offline. Sections marked **IRC** or **Partyline** are for an optional
 trial on a development instance.
 
+New to Mediabot plugins? [Create a package and write your first fixture](Start-developing-plugins).
+
 ## Build a plugin in your language
 
 | Language or guide | English | Français |

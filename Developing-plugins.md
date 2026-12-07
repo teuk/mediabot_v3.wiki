@@ -1,8 +1,8 @@
 # Developing plugins
 
 For a new API v3 package in Perl, Python or Tcl, start with the
-[first-plugin tutorial](Writing-a-Mediabot-plugin-v3) or its
-[French version](Writing-a-Mediabot-plugin-v3-FR).
+[offline starter](Start-developing-plugins) or its
+[French version](Start-developing-plugins-FR).
 
 Use the [plugin workshop](Plugin-workshop) to replay events, commands and
 reconnections offline. The guide is also [available in French](Plugin-workshop-FR).

@@ -7,6 +7,7 @@
 
 ## Tutorials
 
+- Start developing plugins · [English](Start-developing-plugins) · [Français](Start-developing-plugins-FR)
 - All tutorials · [English](Tutorials) · [Français](Tutorials-FR)
 - Perl plugin lab · [English](Perl-plugin-lab) · [Français](Perl-plugin-lab-FR)
 - Python plugin lab · [English](Python-plugin-lab) · [Français](Python-plugin-lab-FR)

@@ -7,6 +7,8 @@ sa racine. Chaque tutoriel donne un résultat à vérifier hors ligne.
 Les sections **IRC** ou **Partyline** servent à un essai facultatif sur
 une instance de développement.
 
+Tu découvres les plugins Mediabot ? [Crée un paquet et écris ton premier scénario](Start-developing-plugins-FR).
+
 ## Créer un plugin dans ton langage
 
 | Langage ou guide | Français | English |
