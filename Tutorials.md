@@ -7,6 +7,15 @@ root of that checkout. Each tutorial gives you a result you can check
 offline. Sections marked **IRC** or **Partyline** are for an optional
 trial on a development instance.
 
+## Build a plugin in your language
+
+| Language or guide | English | Français |
+| --- | --- | --- |
+| Perl | [English](Perl-plugin-lab) | [Français](Perl-plugin-lab-FR) |
+| Python | [English](Python-plugin-lab) | [Français](Python-plugin-lab-FR) |
+| Tcl | [English](Tcl-plugin-lab) | [Français](Tcl-plugin-lab-FR) |
+| Package layout and JSON | [English](Plugin-structure-and-JSON) | [Français](Plugin-structure-and-JSON-FR) |
+
 ## Choose a starting point
 
 | What you want to do | Start here | What you will check |

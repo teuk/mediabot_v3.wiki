@@ -8,6 +8,8 @@ reply. If Nadia enters `!lienscanal wiki`, she gets the usage message
 as a private NOTICE. Open the files from the
 [first plugin tutorial](Writing-a-Mediabot-plugin-v3) to follow along.
 
+For the files and their roles, start with [Package layout and JSON](Plugin-structure-and-JSON).
+
 ## 1. Where does JSON fit?
 
 | Item | Who reads it | What it describes |

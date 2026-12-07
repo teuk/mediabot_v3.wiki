@@ -7,6 +7,15 @@ sa racine. Chaque tutoriel donne un résultat à vérifier hors ligne.
 Les sections **IRC** ou **Partyline** servent à un essai facultatif sur
 une instance de développement.
 
+## Créer un plugin dans ton langage
+
+| Langage ou guide | Français | English |
+| --- | --- | --- |
+| Perl | [Français](Perl-plugin-lab-FR) | [English](Perl-plugin-lab) |
+| Python | [Français](Python-plugin-lab-FR) | [English](Python-plugin-lab) |
+| Tcl | [Français](Tcl-plugin-lab-FR) | [English](Tcl-plugin-lab) |
+| Arborescence et JSON | [Français](Plugin-structure-and-JSON-FR) | [English](Plugin-structure-and-JSON) |
+
 ## Choisir par où commencer
 
 | Ce que tu veux faire | Commence ici | Ce que tu vas vérifier |

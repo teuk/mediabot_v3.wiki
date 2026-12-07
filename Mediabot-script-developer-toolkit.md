@@ -12,6 +12,15 @@ The recipient can review the code and replay the same scenarios.
 To [verify the received ZIP](Icebreaker-plugin-lab#8-check-the-received-zip-in-one-command), run `--check-bundle`.
 Add `--report` to see which fixture and step failed.
 
+## Build a plugin in your language
+
+| Language or guide | English | Français |
+| --- | --- | --- |
+| Perl | [English](Perl-plugin-lab) | [Français](Perl-plugin-lab-FR) |
+| Python | [English](Python-plugin-lab) | [Français](Python-plugin-lab-FR) |
+| Tcl | [English](Tcl-plugin-lab) | [Français](Tcl-plugin-lab-FR) |
+| Package layout and JSON | [English](Plugin-structure-and-JSON) | [Français](Plugin-structure-and-JSON-FR) |
+
 ## Choose an API and a language
 
 | What you want to build | Starting point |

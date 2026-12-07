@@ -8,6 +8,10 @@
 ## Tutorials
 
 - All tutorials · [English](Tutorials) · [Français](Tutorials-FR)
+- Perl plugin lab · [English](Perl-plugin-lab) · [Français](Perl-plugin-lab-FR)
+- Python plugin lab · [English](Python-plugin-lab) · [Français](Python-plugin-lab-FR)
+- Tcl plugin lab · [English](Tcl-plugin-lab) · [Français](Tcl-plugin-lab-FR)
+- Package layout and JSON · [English](Plugin-structure-and-JSON) · [Français](Plugin-structure-and-JSON-FR)
 - Script developer toolkit · [English](Mediabot-script-developer-toolkit) · [Français](Mediabot-script-developer-toolkit-FR)
 - First API v3 plugin · [English](Writing-a-Mediabot-plugin-v3) · [Français](Writing-a-Mediabot-plugin-v3-FR)
 - Icebreaker lab · [English](Icebreaker-plugin-lab) · [Français](Icebreaker-plugin-lab-FR)

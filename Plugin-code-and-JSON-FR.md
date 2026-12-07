@@ -8,6 +8,8 @@ et demandent une réponse. Si Nadia tape `!lienscanal wiki`, elle reçoit
 le message d’usage en NOTICE privé. Tu peux reprendre les fichiers du
 [premier plugin](Writing-a-Mediabot-plugin-v3-FR) pour suivre le code.
 
+Pour repérer les fichiers et leurs rôles, commence par [Arborescence et JSON](Plugin-structure-and-JSON-FR).
+
 ## 1. Où intervient le JSON ?
 
 | Élément | Qui le lit | Ce qu’il décrit |
