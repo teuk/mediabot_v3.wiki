@@ -68,7 +68,7 @@ Registered channel/PM discovery name routed to the help handler. Bare invocation
 
 [Complete guide · Guide complet](Convert) · [Français](Convert#français) · [English](Convert#english)
 
-Public channel command. On 3.10dev from MB1656, convert compatible units or currencies. Help and errors are private.
+Public channel command. Convert compatible units or currencies. MB1657 also supports [binary, octal, decimal and hex](Convert#bases) and [UTF-8 text](Convert#utf-8) in both directions. Help and errors are private.
 
 ```irc
 !convert 12.5 USD to CAD
@@ -76,6 +76,10 @@ Public channel command. On 3.10dev from MB1656, convert compatible units or curr
 !convert 12 in cm
 !convert unités longueur
 !convert currencies C
+!convert bases fr
+!convert 255 dec to hex
+!convert 4869 hex to string
+!convert Salut texte en hexa
 ```
 
 ## date

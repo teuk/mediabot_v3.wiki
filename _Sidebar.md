@@ -30,7 +30,7 @@
 - [Start: notation and parameters](Commands-start-here)
 - [Public commands](Public-commands)
 - [Complete command reference](Command-reference)
-- [!convert · Unités et devises / Units and currencies](Convert)
+- [!convert · Unités, devises, bases et texte / Units, currencies, bases and text](Convert)
 - [Private and admin commands](Private-and-admin-commands)
 - [News and RSS](Commands-news-and-rss)
 - [Quotes and automatic quotes](Commands-quotes)
