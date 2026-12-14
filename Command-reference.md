@@ -289,7 +289,7 @@ Examples use `!`; replace it with the configured trigger (`m`, `#`, etc.). See [
 | `calclast` | `!calclast [1-3]` | public | channel | [Details](Commands-tools#calclast) |
 | `colors` | `!colors <text...>` | public | channel | [Details](Commands-tools#colors) |
 | `commands` | `!commands` | public | channel/PM | [Details](Commands-tools#commands) |
-| `convert` | `!convert <value> <from> [to\|in] <to>` | public | channel | [Details](Commands-tools#convert) |
+| `convert` | `!convert <value> <source> [to/in/en/vers] <target>` | public | channel | [Units and currencies · FR / EN](Convert) |
 | `date` | `!date [timezone\|handle\|fr\|moscow\|la\|dk\|me\|list]` | public | channel | [Details](Commands-tools#date) |
 | `define` | `!define <word>` | public | channel | [Details](Commands-tools#define) |
 | `f` | `!f <player>` | public | channel | [Details](Commands-tools#f) |

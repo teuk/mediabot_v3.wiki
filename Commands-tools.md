@@ -66,15 +66,17 @@ Registered channel/PM discovery name routed to the help handler. Bare invocation
 
 ## convert
 
-Convert units: length, mass, temperature, volume, speed, data (e.g. convert 100 km mi).
+[Complete guide · Guide complet](Convert) · [Français](Convert#français) · [English](Convert#english)
 
-**Access:** public. **IRC surfaces:** channel.
+Public channel command. On 3.10dev from MB1656, convert compatible units or currencies. Help and errors are private.
 
 ```irc
-!convert <value> <from> [to|in] <to>
+!convert 12.5 USD to CAD
+!convert 10,5 euros en francs suisses
+!convert 12 in cm
+!convert unités longueur
+!convert currencies C
 ```
-
-Input max 64 joined characters. Units must share a supported family (length, mass, temperature, volume, speed, data). Examples `100 km mi`, `100 c f`. Optional English `to`/`in` separators are ignored by the parser.
 
 ## date
 
